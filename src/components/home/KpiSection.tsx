@@ -1,0 +1,115 @@
+import { ActionPill } from "./ActionPill";
+import { CountUpNumber } from "./CountUpNumber";
+import { Reveal } from "./Reveal";
+
+const KPIS = [
+  { value: 6, label: "Line of Business" },
+  { value: 250, label: "Global Clients" },
+  { value: 2000, label: "Projects Delivered" },
+  { value: 6, label: "Years in Business" },
+];
+
+export function KpiSection() {
+  return (
+    <section
+      aria-labelledby="kpi-heading"
+      className="w-full bg-white px-6 py-[72px] md:px-10 xl:py-[120px]"
+    >
+      <div className="relative mx-auto flex min-h-[620px] max-w-[1520px] flex-col items-center justify-center overflow-hidden rounded-[32px] border border-[rgba(17,17,17,0.05)] bg-gradient-to-b from-white via-white via-[35%] to-[#faf8f6] px-6 py-[80px] md:min-h-[756px] md:px-12">
+        {/* Pastel ambient glows */}
+        <div
+          aria-hidden="true"
+          className="animate-float-slow pointer-events-none absolute -left-[200px] top-[180px] h-[520px] w-[720px] rounded-full opacity-90 blur-3xl"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(207,232,218,0.85) 0%, rgba(207,232,218,0) 70%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[12%] top-[240px] h-[500px] w-[720px] rounded-full opacity-90 blur-3xl"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(249,220,196,0.85) 0%, rgba(249,220,196,0) 70%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[35%] top-[180px] h-[520px] w-[720px] rounded-full opacity-85 blur-3xl"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(220,214,244,0.8) 0%, rgba(220,214,244,0) 70%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="animate-float-slow pointer-events-none absolute -right-[100px] top-[260px] h-[480px] w-[620px] rounded-full opacity-85 blur-3xl [animation-delay:3s]"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(211,231,242,0.85) 0%, rgba(211,231,242,0) 70%)",
+          }}
+        />
+
+        {/* Watermark */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -bottom-[40px] flex justify-center overflow-hidden select-none md:-bottom-[75px]"
+        >
+          <span className="font-inter text-[130px] font-semibold leading-[1] tracking-[-0.05em] text-[rgba(17,17,17,0.05)] md:text-[240px] xl:text-[300px]">
+            Growth
+          </span>
+        </div>
+
+        <div className="relative z-10 flex w-full max-w-[1200px] flex-col items-center gap-[36px] text-center">
+          <Reveal variant="up" className="flex max-w-[900px] flex-col items-center gap-[15px]">
+            <h2 id="kpi-heading" className="text-[#111111]">
+              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
+                Creating Value.
+              </span>
+              <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+                Delivering Outcomes.
+              </span>
+            </h2>
+            <p className="max-w-[760px] text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
+              Combining human ingenuity with intelligent AI to create smarter
+              solutions, accelerate growth, and deliver outcomes that matter.
+            </p>
+          </Reveal>
+
+          <div className="grid w-full grid-cols-2 gap-y-8 py-4 md:grid-cols-4 md:gap-y-0">
+            {KPIS.map((kpi, idx) => (
+              <Reveal
+                key={kpi.label}
+                variant="up"
+                delay={idx * 90}
+                className={`flex flex-col items-center justify-center px-3 py-4 md:min-h-[190px] lg:px-5 ${
+                  idx > 0
+                    ? "md:border-l md:border-[rgba(17,17,17,0.08)]"
+                    : ""
+                }`}
+              >
+                <div className="flex items-baseline gap-[5px] text-[40px] text-[#111111] md:text-[46px] lg:text-[56px] xl:text-[64px]">
+                  <CountUpNumber
+                    target={kpi.value}
+                    className="font-semibold leading-[1.15]"
+                  />
+                  <span className="font-serif-italic leading-[1] tracking-[-1.28px]">
+                    +
+                  </span>
+                </div>
+                <p className="mt-2 text-[16px] font-semibold leading-[normal] text-[#111111] md:text-[18px]">
+                  {kpi.label}
+                </p>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal variant="up" delay={240}>
+            <ActionPill href="#contact">Collaborate With Us</ActionPill>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+

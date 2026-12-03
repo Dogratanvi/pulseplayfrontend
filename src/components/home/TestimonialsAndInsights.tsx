@@ -1,0 +1,689 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ActionPill } from "./ActionPill";
+import { Reveal } from "./Reveal";
+
+interface VideoTestimonial {
+  name: string;
+  role: string;
+  image: string;
+  videoUrl: string;
+  bgClass: string;
+}
+
+interface WrittenTestimonial {
+  id: string;
+  company: string;
+  companyLogo?: string;
+  badgeBg?: string;
+  badgeText?: string;
+  quote: string;
+  author: string;
+  role: string;
+  avatar: string;
+}
+
+const VIDEO_ROW_1: VideoTestimonial[] = [
+  {
+    name: "Sreenivas Kanumuru",
+    role: "CEO | Vtiger CRM",
+    image: "/images/home/ac965.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#efeafd]",
+  },
+  {
+    name: "Niranjan Reddy",
+    role: "President | ANG Infotech",
+    image: "/images/home/b68f5.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#fdf4ec]",
+  },
+  {
+    name: "Jennifer Baxtrom",
+    role: "Owner | Baxtrom Consulting Services",
+    image: "/images/home/d5fef.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#fdeff3]",
+  },
+  {
+    name: "Nitin Chitkara",
+    role: "CEO | Meta Materials Circular Markets (MMCM)",
+    image: "/images/home/abea0.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#eef7f2]",
+  },
+  {
+    name: "Sauvik Banerjjee",
+    role: "Group CTO | Rezolve Ai PLC",
+    image: "/images/home/38dd5.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#efeafd]",
+  },
+  {
+    name: "K Naresh Kumar",
+    role: "Co Founder | Wealocity Analytics",
+    image: "/images/home/84f32.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#fdf4ec]",
+  },
+  {
+    name: "Zalak Naker",
+    role: "Vice President (Client Relations) | Suvetah",
+    image: "/images/home/6b01e.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#fdeff3]",
+  },
+];
+
+const VIDEO_ROW_2: VideoTestimonial[] = [
+  {
+    name: "Shaonie Maitrra",
+    role: "The Builder | UNTAM3D",
+    image: "/images/home/fa73b.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#fdf4ec]",
+  },
+  {
+    name: "Maninder Singh N.",
+    role: "Founder | Gamithya Consulting",
+    image: "/images/home/af43e.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#fdeff3]",
+  },
+  {
+    name: "Sweta Bidwai",
+    role: "Vice President | Tanmaya Wellness",
+    image: "/images/home/0af7d.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#eef7f2]",
+  },
+  {
+    name: "Aidan Tappert",
+    role: "Executive Assistant | McCarthy Duffy LLP",
+    image: "/images/home/499ca.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#efeafd]",
+  },
+  {
+    name: "Dr. Garima Biswas",
+    role: "Consultant Physiotherapist Founder | Omansh Health and Fitness",
+    image: "/images/home/5245f.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#fdf4ec]",
+  },
+  {
+    name: "Tanmaya Varma",
+    role: "Co-Founder & CEO | Prezien",
+    image: "/images/home/4e6c7.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#fdeff3]",
+  },
+  {
+    name: "Hardik Patel",
+    role: "Chief Financial Officer & Board Member | El Dorado Capital",
+    image: "/images/home/8bff2.png",
+    videoUrl: "/images/hero-section-video.mp4",
+    bgClass: "bg-[#eef7f2]",
+  },
+];
+
+const WRITTEN_TESTIMONIALS: WrittenTestimonial[] = [
+  {
+    id: "audici",
+    company: "audici",
+    badgeBg: "bg-[#f5f5f5]",
+    badgeText: "text-[#111111]",
+    quote:
+      "Dear Pulse100x Team, I hope this message finds you in great spirits. I am writing on behalf of Audici Technologies Private Limited to express our heartfelt appreciation for the outstanding work, dedication, and strategic clarity your team brought to our digital transformation.",
+    author: "SUNIL DUTT SHARMA",
+    role: "Director, Audici Technologies Private Limited",
+    avatar: "/images/home/b68f5.png",
+  },
+  {
+    id: "wealocity",
+    company: "Wealocity Analytics",
+    quote:
+      "The PulsePlay Digital team is always on dot particularly on what the customer expects, they come out with solutions that suit the business and the true representation of the businesses. Delivering the desired output within the timelines is simply exemplary. We at Wealocity Analytics had an amazing experience working with the PulsePlay Digital team. Importantly, the way they provide solutions to some of the unarticulated problems, as if they read our minds. That's the command they exhibit not just on their trade but ours too. I wish them best wishes to scale newer heights and continue to create cherishing experiences to their customers. Thank you and all the best!!!",
+    author: "NARESH KUMAR K",
+    role: "Partner, Wealocity Analytics",
+    avatar: "/images/home/84f32.png",
+  },
+  {
+    id: "untam3d",
+    company: "UNTAM3D",
+    companyLogo: "/images/home/f2075.png",
+    badgeBg: "bg-[#5a1e5c]",
+    badgeText: "text-white",
+    quote:
+      "Pulseplay Digital (PPD) has just been the team that we didn't have. As an entrepreneur, one must wear many hats, while it's liberating to handle everything, having a dependable partner who anticipates needs and executes with precision makes all the difference.",
+    author: "SHAONIE MAITRA",
+    role: "Co-founder, Untam3d",
+    avatar: "/images/home/fa73b.png",
+  },
+  {
+    id: "webkart",
+    company: "Webkart",
+    badgeBg: "bg-[#f7b924]",
+    badgeText: "text-[#111111]",
+    quote:
+      "Dear Pulse100x Team, Greetings from Webkart Media Experts Private Limited! We wanted to take a moment to express our sincere gratitude for your seamless collaboration, consistent quality, and commitment to delivering measurable outcomes.",
+    author: "BUSINESS TEAM",
+    role: "Business Development, Webkart Media Private Limited",
+    avatar: "/images/home/ac965.png",
+  },
+  {
+    id: "aetna",
+    company: "Aetna",
+    quote:
+      "The custom agentic workflows they built reduced our manual data entry by 90%, saving us hundreds of hours weekly.",
+    author: "MARCUS CHENG",
+    role: "Head of AI, Aetna",
+    avatar: "/images/home/38dd5.png",
+  },
+  {
+    id: "ang-infotech",
+    company: "ANG Infotech",
+    companyLogo: "/images/home/4755e.png",
+    quote:
+      "Working with PulsePlay Digital elevated both our brand presence and engineering velocity. Their team operates as a true extension of ours—always proactive, transparent, and deeply invested in long-term results.",
+    author: "NIRANJAN REDDY",
+    role: "President, ANG Infotech",
+    avatar: "/images/home/b68f5.png",
+  },
+];
+
+const INSIGHTS = [
+  {
+    tag: "AI Agents",
+    date: "Nov 30, 2026",
+    readTime: "5 min read",
+    title: "What Is Agentic AI? How Intelligent Agents Are Changing Business",
+    excerpt:
+      "Discover how AI agents move beyond traditional chatbots to understand goals, make decisions and execute multi-step business tasks with human oversight.",
+    image: "/images/home/bd229.png",
+    cardBg: "bg-[#f3f8f5]",
+  },
+  {
+    tag: "AI & Marketing",
+    date: "Sep 18, 2026",
+    readTime: "6 min read",
+    title: "AI Agents for Sales & Marketing: From Lead Generation to Conversion",
+    excerpt:
+      "Explore how intelligent AI agents can identify prospects, qualify leads, personalize customer interactions and optimize marketing campaigns to drive business growth.",
+    image: "/images/home/c6ffc.png",
+    cardBg: "bg-[#fdf3f4]",
+  },
+  {
+    tag: "AI Automation",
+    date: "Aug 27, 2026",
+    readTime: "4 min read",
+    title: "Beyond Automation: How Agentic AI Connects Your Business Workflows",
+    excerpt:
+      "Discover how connected AI agents work across business tools and teams to streamline operations, eliminate repetitive tasks and create smarter workflows.",
+    image: "/images/home/e4994.png",
+    cardBg: "bg-[#f7f3fb]",
+  },
+];
+
+const TOPICS = ["Strategy", "Filming", "Editing", "Captions & posting"];
+
+function VideoSliderRow({
+  rowId,
+  items,
+  direction = "left",
+  playingCardId,
+  isVideoPlaying,
+  onSelectCard,
+  onVideoStateChange,
+  onStop,
+}: {
+  rowId: string;
+  items: VideoTestimonial[];
+  direction?: "left" | "right";
+  playingCardId: string | null;
+  isVideoPlaying: boolean;
+  onSelectCard: (cardId: string) => void;
+  onVideoStateChange: (playing: boolean) => void;
+  onStop: () => void;
+}) {
+  const trackItems = [...items, ...items];
+
+  return (
+    <div className="group flex w-full overflow-hidden">
+      <div
+        style={isVideoPlaying ? { animationPlayState: "paused" } : undefined}
+        className={`flex w-max shrink-0 gap-[14px] pr-[14px] group-hover:[animation-play-state:paused] ${
+          direction === "right" ? "animate-marquee-reverse" : "animate-marquee"
+        }`}
+      >
+        {trackItems.map((person, idx) => {
+          const cardId = `${rowId}-${idx}`;
+          const isThisCard = playingCardId === cardId;
+
+          return (
+            <article
+              key={cardId}
+              className={`group/card relative aspect-[3/4] w-[190px] shrink-0 overflow-hidden rounded-[16px] ${person.bgClass} sm:w-[215px] xl:w-[225px]`}
+            >
+              {isThisCard ? (
+                <>
+                  <video
+                    src={person.videoUrl}
+                    poster={person.image}
+                    autoPlay
+                    controls
+                    playsInline
+                    onPlay={() => onVideoStateChange(true)}
+                    onPause={() => onVideoStateChange(false)}
+                    onEnded={onStop}
+                    className="size-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={onStop}
+                    aria-label={`Close ${person.name} video`}
+                    className="absolute right-3 top-3 z-10 flex size-[34px] cursor-pointer items-center justify-center rounded-full bg-black/65 text-[14px] text-white shadow-sm transition-colors hover:bg-black/90"
+                  >
+                    ✕
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onSelectCard(cardId)}
+                  aria-label={`Play video testimonial from ${person.name}`}
+                  className="relative size-full cursor-pointer text-left"
+                >
+                  <img
+                    src={person.image}
+                    alt={person.name}
+                    className="size-full object-cover object-top transition-transform duration-300 group-hover/card:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-3 top-3 flex size-[36px] items-center justify-center rounded-full bg-white/95 shadow-md transition-transform duration-200 group-hover/card:scale-110"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="size-[16px] translate-x-[1px] text-[#111111]"
+                    >
+                      <path d="M8 5.14v14l11-7-11-7z" />
+                    </svg>
+                  </span>
+                  <div className="absolute inset-x-0 bottom-0 p-3 text-white">
+                    <h3 className="text-[14px] font-semibold leading-[1.2]">
+                      {person.name}
+                    </h3>
+                    <p className="mt-0.5 line-clamp-2 text-[11px] font-normal leading-[1.35] text-white/80">
+                      {person.role}
+                    </p>
+                  </div>
+                </button>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function WrittenSlider({
+  items,
+  isPaused,
+  onReadMore,
+}: {
+  items: WrittenTestimonial[];
+  isPaused: boolean;
+  onReadMore: (item: WrittenTestimonial) => void;
+}) {
+  const trackItems = [...items, ...items, ...items];
+
+  return (
+    <div className="group flex w-full overflow-hidden py-2">
+      <div
+        style={isPaused ? { animationPlayState: "paused" } : undefined}
+        className="animate-marquee flex w-max shrink-0 gap-[18px] pr-[18px] group-hover:[animation-play-state:paused]"
+      >
+        {trackItems.map((item, idx) => (
+          <article
+            key={`${item.id}-${idx}`}
+            className="flex h-[340px] w-[280px] shrink-0 flex-col justify-between rounded-[16px] border border-[rgba(17,17,17,0.08)] bg-white p-6 shadow-[0_2px_12px_rgba(17,17,17,0.04)] transition-shadow duration-200 hover:shadow-[0_6px_24px_rgba(17,17,17,0.08)] sm:w-[300px]"
+          >
+            <div>
+              {/* Company badge / logo */}
+              <div className="mb-5 flex h-[34px] items-center">
+                {item.companyLogo ? (
+                  <div
+                    className={`inline-flex h-[32px] items-center rounded-full px-4 ${
+                      item.badgeBg ?? "border border-black/10 bg-[#fafafa]"
+                    }`}
+                  >
+                    <img
+                      src={item.companyLogo}
+                      alt={item.company}
+                      className="max-h-[18px] w-auto object-contain"
+                    />
+                  </div>
+                ) : (
+                  <span
+                    className={`inline-flex h-[32px] items-center rounded-full border border-black/8 px-4 text-[13px] font-bold tracking-tight ${
+                      item.badgeBg ?? "bg-[#fafafa]"
+                    } ${item.badgeText ?? "text-[#111111]"}`}
+                  >
+                    {item.company}
+                  </span>
+                )}
+              </div>
+
+              {/* Quote icon */}
+              <div
+                aria-hidden="true"
+                className="mb-2 text-[28px] font-serif leading-none text-[#e2e2e2] select-none"
+              >
+                &ldquo;
+              </div>
+
+              {/* Excerpt */}
+              <p className="line-clamp-5 text-[14px] font-normal leading-[1.55] text-[#111111]">
+                {item.quote}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => onReadMore(item)}
+                className="mt-2 cursor-pointer text-[12px] font-medium text-[#6f6f6f] transition-colors hover:text-[#111111]"
+              >
+                Read More
+              </button>
+            </div>
+
+            {/* Author */}
+            <div className="pt-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#111111]">
+                {item.author}
+              </p>
+              <p className="mt-0.5 line-clamp-2 text-[11px] leading-[1.35] text-[#6f6f6f]">
+                {item.role}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function TestimonialsAndInsights() {
+  const [mode, setMode] = useState<"Video" | "Written">("Video");
+  const [playingCardId, setPlayingCardId] = useState<string | null>(null);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [activeWritten, setActiveWritten] = useState<WrittenTestimonial | null>(
+    null
+  );
+
+  // Close modals on Escape key
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPlayingCardId(null);
+        setIsVideoPlaying(false);
+        setActiveWritten(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const handleSelectCard = (cardId: string) => {
+    setPlayingCardId(cardId);
+    setIsVideoPlaying(true);
+  };
+
+  const handleStopVideo = () => {
+    setPlayingCardId(null);
+    setIsVideoPlaying(false);
+  };
+
+  return (
+    <>
+      {/* Testimonials Section */}
+      <section
+        aria-labelledby="testimonials-heading"
+        className="w-full overflow-hidden bg-white py-[80px] xl:py-[100px]"
+      >
+        <div className="mx-auto flex max-w-[1520px] flex-col items-center gap-[32px] px-6">
+          <Reveal
+            variant="up"
+            className="flex max-w-[900px] flex-col items-center gap-[15px] text-center"
+          >
+            <h2 id="testimonials-heading" className="text-[#111111]">
+              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
+                The Trust We&apos;ve Earned
+              </span>
+              <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+                Hear It From Our Clients.
+              </span>
+            </h2>
+            <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
+              Every partnership has a story. Discover how trust, collaboration,
+              and shared ambition translate into lasting relationships and
+              meaningful results.
+            </p>
+          </Reveal>
+
+          {/* Video / Written pill toggle */}
+          <div
+            role="tablist"
+            aria-label="Testimonial format"
+            className="inline-flex items-center rounded-full border border-[rgba(17,17,17,0.1)] bg-[#f5f4f2] p-1"
+          >
+            {(["Video", "Written"] as const).map((tab) => {
+              const active = mode === tab;
+              return (
+                <button
+                  key={tab}
+                  role="tab"
+                  aria-selected={active}
+                  type="button"
+                  onClick={() => {
+                    setMode(tab);
+                    setPlayingCardId(null);
+                    setIsVideoPlaying(false);
+                    setActiveWritten(null);
+                  }}
+                  className={`cursor-pointer rounded-full px-6 py-2 text-[14px] font-semibold transition-all ${
+                    active
+                      ? "bg-[#161616] text-white shadow-sm"
+                      : "text-[#555555] hover:text-[#111111]"
+                  }`}
+                >
+                  {tab}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Full-bleed horizontal sliders */}
+        <div className="mt-[32px] w-full">
+          {mode === "Video" ? (
+            <div className="flex flex-col gap-[14px]">
+              <VideoSliderRow
+                rowId="row1"
+                items={VIDEO_ROW_1}
+                direction="left"
+                playingCardId={playingCardId}
+                isVideoPlaying={isVideoPlaying}
+                onSelectCard={handleSelectCard}
+                onVideoStateChange={setIsVideoPlaying}
+                onStop={handleStopVideo}
+              />
+              <VideoSliderRow
+                rowId="row2"
+                items={VIDEO_ROW_2}
+                direction="right"
+                playingCardId={playingCardId}
+                isVideoPlaying={isVideoPlaying}
+                onSelectCard={handleSelectCard}
+                onVideoStateChange={setIsVideoPlaying}
+                onStop={handleStopVideo}
+              />
+            </div>
+          ) : (
+            <WrittenSlider
+              items={WRITTEN_TESTIMONIALS}
+              isPaused={activeWritten !== null}
+              onReadMore={setActiveWritten}
+            />
+          )}
+        </div>
+      </section>
+
+      {/* Written Testimonial Dialog */}
+      {activeWritten && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Testimonial from ${activeWritten.author}`}
+          onClick={() => setActiveWritten(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-[680px] rounded-[20px] bg-white p-8 shadow-2xl md:p-10"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveWritten(null)}
+              aria-label="Close testimonial dialog"
+              className="absolute right-5 top-5 flex size-8 cursor-pointer items-center justify-center rounded-full border border-black/10 text-[14px] text-[#555555] transition-colors hover:bg-black/5 hover:text-[#111111]"
+            >
+              ✕
+            </button>
+
+            {/* Large quote mark */}
+            <div
+              aria-hidden="true"
+              className="mb-3 font-serif text-[44px] leading-none text-[#e5e5e5] select-none"
+            >
+              &ldquo;
+            </div>
+
+            <p className="text-[15px] font-normal leading-[1.7] text-[#3a3a3a]">
+              {activeWritten.quote}
+            </p>
+
+            <div className="my-6 h-px w-full bg-[rgba(17,17,17,0.08)]" />
+
+            <div className="flex items-center gap-3.5">
+              <img
+                src={activeWritten.avatar}
+                alt={activeWritten.author}
+                className="size-11 rounded-full object-cover"
+              />
+              <div>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#111111]">
+                  {activeWritten.author}
+                </p>
+                <p className="mt-0.5 text-[12px] text-[#6f6f6f]">
+                  {activeWritten.role}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Insights / Blog Section */}
+      <section
+        id="insights"
+        aria-labelledby="insights-heading"
+        className="w-full bg-white py-[80px] xl:py-[110px]"
+      >
+        <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-[40px] px-6">
+          <Reveal
+            variant="blur"
+            className="flex max-w-[900px] flex-col items-center gap-[15px] text-center"
+          >
+            <h2 id="insights-heading" className="text-[#111111]">
+              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
+                Beyond the Trends,
+              </span>
+              <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+                Into What&apos;s Next.
+              </span>
+            </h2>
+            <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
+              Ideas, insights, and perspectives on strategy, creativity,
+              technology, and AI — exploring what&apos;s changing, what matters,
+              and what comes next.
+            </p>
+          </Reveal>
+
+          <div className="grid w-full grid-cols-1 gap-[24px] md:grid-cols-3">
+            {INSIGHTS.map((post, idx) => (
+              <Reveal
+                key={post.title}
+                variant="card"
+                delay={idx * 90}
+                className="flex"
+              >
+                <article className="flex w-full flex-col overflow-hidden rounded-[20px] border border-[rgba(17,17,17,0.08)] bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+                  <div
+                    className={`relative h-[220px] w-full overflow-hidden ${post.cardBg} p-4`}
+                  >
+                    <img
+                      src={post.image}
+                      alt={post.title}
+                      className="size-full rounded-[12px] object-cover"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col gap-3 p-6">
+                    <div className="flex items-center justify-between text-[12px] font-medium leading-[18px] text-[#6f6f6f]">
+                      <span className="rounded-full bg-[#f5f4f2] px-3 py-1 text-[#111111]">
+                        {post.tag}
+                      </span>
+                      <span>
+                        {post.date} · {post.readTime}
+                      </span>
+                    </div>
+                    <h3 className="text-[18px] font-semibold leading-[1.35] text-[#111111]">
+                      {post.title}
+                    </h3>
+                    <p className="text-[14px] font-normal leading-[22px] tracking-[0.5px] text-[#6f6f6f]">
+                      {post.excerpt}
+                    </p>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+
+          {/* Topics strip */}
+          <Reveal variant="up" delay={120} className="flex flex-wrap items-center justify-center gap-3">
+            <span className="text-[14px] font-semibold text-[#111111]">
+              More Topics
+            </span>
+            {TOPICS.map((topic) => (
+              <span
+                key={topic}
+                className="rounded-full border border-[rgba(17,17,17,0.1)] bg-[#faf8f6] px-4 py-1.5 text-[12px] font-medium leading-[18px] tracking-[0.5px] text-[#3a3a3a] transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                {topic}
+              </span>
+            ))}
+          </Reveal>
+
+          <ActionPill href="#insights">View Blog</ActionPill>
+        </div>
+      </section>
+    </>
+  );
+}
