@@ -1,5 +1,6 @@
 import { ActionPill } from "./ActionPill";
 import { Reveal } from "./Reveal";
+import { TiltCard } from "./PremiumMotion";
 
 interface ServiceItem {
   title: string;
@@ -124,7 +125,7 @@ export function ServicesSection() {
               delay={(idx % 3) * 80}
               className={`flex ${service.colSpan || ""}`}
             >
-              <article
+              <TiltCard
                 className={`flex w-full flex-col justify-between rounded-[20px] border border-[rgba(17,17,17,0.06)] bg-gradient-to-br ${service.gradient} p-[28px] transition-all duration-200 hover:-translate-y-1 hover:shadow-md`}
               >
               <div className="flex flex-col gap-[12px]">
@@ -171,7 +172,7 @@ export function ServicesSection() {
                   </span>
                 </div>
               </div>
-              </article>
+              </TiltCard>
             </Reveal>
           ))}
         </div>

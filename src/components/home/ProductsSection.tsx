@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { ActionPill } from "./ActionPill";
 import { Reveal } from "./Reveal";
+import { ImageReveal } from "./PremiumMotion";
 
 interface ProductItem {
   number: string;
@@ -262,10 +263,10 @@ export function ProductsSection() {
 
               {/* Right image column */}
               <div className="relative h-[300px] w-full overflow-hidden rounded-[16px] bg-white sm:h-[400px] lg:h-[612px] lg:flex-1">
-                <img
+                <ImageReveal
                   src={product.image}
                   alt={product.title}
-                  className={`size-full transition-transform duration-500 group-hover:scale-[1.03] ${
+                  className={`size-full transition-transform duration-700 ${
                     product.imageFit === "contain"
                       ? "object-contain p-2"
                       : "object-cover"
