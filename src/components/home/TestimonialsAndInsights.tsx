@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { ActionPill } from "./ActionPill";
 import { Reveal } from "./Reveal";
+import { usePublicTestimonials } from "@/apollo/actions";
+import type { PublicTestimonial } from "@/apollo/queries";
 
 interface VideoTestimonial {
   name: string;
@@ -24,109 +26,38 @@ interface WrittenTestimonial {
   avatar: string;
 }
 
-const VIDEO_ROW_1: VideoTestimonial[] = [
-  {
-    name: "Sreenivas Kanumuru",
-    role: "CEO | Vtiger CRM",
-    image: "/images/home/ac965.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#efeafd]",
-  },
-  {
-    name: "Niranjan Reddy",
-    role: "President | ANG Infotech",
-    image: "/images/home/b68f5.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#fdf4ec]",
-  },
-  {
-    name: "Jennifer Baxtrom",
-    role: "Owner | Baxtrom Consulting Services",
-    image: "/images/home/d5fef.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#fdeff3]",
-  },
-  {
-    name: "Nitin Chitkara",
-    role: "CEO | Meta Materials Circular Markets (MMCM)",
-    image: "/images/home/abea0.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#eef7f2]",
-  },
-  {
-    name: "Sauvik Banerjjee",
-    role: "Group CTO | Rezolve Ai PLC",
-    image: "/images/home/38dd5.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#efeafd]",
-  },
-  {
-    name: "K Naresh Kumar",
-    role: "Co Founder | Wealocity Analytics",
-    image: "/images/home/84f32.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#fdf4ec]",
-  },
-  {
-    name: "Zalak Naker",
-    role: "Vice President (Client Relations) | Suvetah",
-    image: "/images/home/6b01e.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#fdeff3]",
-  },
-];
+const TESTIMONIAL_IMAGE_BASE = (
+  process.env.NEXT_PUBLIC_IMG ||
+  "https://pulseplaydigital.sgp1.cdn.digitaloceanspaces.com/"
+).replace(/\/+$/, "");
 
-const VIDEO_ROW_2: VideoTestimonial[] = [
-  {
-    name: "Shaonie Maitrra",
-    role: "The Builder | UNTAM3D",
-    image: "/images/home/fa73b.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#fdf4ec]",
-  },
-  {
-    name: "Maninder Singh N.",
-    role: "Founder | Gamithya Consulting",
-    image: "/images/home/af43e.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#fdeff3]",
-  },
-  {
-    name: "Sweta Bidwai",
-    role: "Vice President | Tanmaya Wellness",
-    image: "/images/home/0af7d.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#eef7f2]",
-  },
-  {
-    name: "Aidan Tappert",
-    role: "Executive Assistant | McCarthy Duffy LLP",
-    image: "/images/home/499ca.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#efeafd]",
-  },
-  {
-    name: "Dr. Garima Biswas",
-    role: "Consultant Physiotherapist Founder | Omansh Health and Fitness",
-    image: "/images/home/5245f.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#fdf4ec]",
-  },
-  {
-    name: "Tanmaya Varma",
-    role: "Co-Founder & CEO | Prezien",
-    image: "/images/home/4e6c7.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#fdeff3]",
-  },
-  {
-    name: "Hardik Patel",
-    role: "Chief Financial Officer & Board Member | El Dorado Capital",
-    image: "/images/home/8bff2.png",
-    videoUrl: "/images/hero-section-video.mp4",
-    bgClass: "bg-[#eef7f2]",
-  },
-];
+function resolveTestimonialAsset(path: string | null | undefined): string {
+  if (!path) return "";
+  if (/^(https?:|blob:|data:)/i.test(path)) return path;
+  return `${TESTIMONIAL_IMAGE_BASE}/${path.replace(/^\/+/, "")}`;
+}
+
+function getYouTubeEmbedUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    let videoId = "";
+
+    if (parsed.hostname.includes("youtu.be")) {
+      videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
+    } else if (parsed.hostname.includes("youtube.com") || parsed.hostname.includes("youtube-nocookie.com")) {
+      if (parsed.pathname.startsWith("/shorts/") || parsed.pathname.startsWith("/embed/")) {
+        videoId = parsed.pathname.split("/")[2] || "";
+      } else {
+        videoId = parsed.searchParams.get("v") || "";
+      }
+    }
+
+    if (!videoId) return null;
+    return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0`;
+  } catch {
+    return null;
+  }
+}
 
 const WRITTEN_TESTIMONIALS: WrittenTestimonial[] = [
   {
@@ -268,17 +199,27 @@ function VideoSliderRow({
             >
               {isThisCard ? (
                 <>
-                  <video
-                    src={person.videoUrl}
-                    poster={person.image}
-                    autoPlay
-                    controls
-                    playsInline
-                    onPlay={() => onVideoStateChange(true)}
-                    onPause={() => onVideoStateChange(false)}
-                    onEnded={onStop}
-                    className="size-full object-cover"
-                  />
+                  {getYouTubeEmbedUrl(person.videoUrl) ? (
+                    <iframe
+                      src={getYouTubeEmbedUrl(person.videoUrl) || undefined}
+                      title={`Video testimonial from ${person.name}`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      className="size-full border-0"
+                    />
+                  ) : (
+                    <video
+                      src={person.videoUrl}
+                      poster={person.image}
+                      autoPlay
+                      controls
+                      playsInline
+                      onPlay={() => onVideoStateChange(true)}
+                      onPause={() => onVideoStateChange(false)}
+                      onEnded={onStop}
+                      className="size-full object-cover"
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={onStop}
@@ -377,7 +318,7 @@ function WrittenSlider({
                       item.badgeBg ?? "bg-[#fafafa]"
                     } ${item.badgeText ?? "text-[#111111]"}`}
                   >
-                    {item.company}
+                    {toPlainText(item.company)}
                   </span>
                 )}
               </div>
@@ -420,13 +361,76 @@ function WrittenSlider({
   );
 }
 
+function toPlainText(value: string | null | undefined): string {
+  if (!value) return "";
+
+  let decoded = value
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) =>
+      String.fromCharCode(parseInt(code, 16))
+    )
+    .replace(/&#(\d+);/g, (_, code: string) =>
+      String.fromCharCode(Number(code))
+    );
+
+  return decoded
+    .replace(/<\/?(?:p|div)>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\n\s*\n/g, "\n")
+    .replace(/[\t ]+/g, " ")
+    .trim();
+}
+
 export function TestimonialsAndInsights() {
   const [mode, setMode] = useState<"Video" | "Written">("Video");
   const [playingCardId, setPlayingCardId] = useState<string | null>(null);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-  const [activeWritten, setActiveWritten] = useState<WrittenTestimonial | null>(
-    null
+  const [activeWritten, setActiveWritten] = useState<WrittenTestimonial | null>(null);
+
+  const { data } = usePublicTestimonials();
+  const apiTestimonials: PublicTestimonial[] =
+    data?.getTestimonialClientWeb ?? [];
+
+  const usableTestimonials = apiTestimonials.filter(
+    (testimonial) =>
+      testimonial.testimonialName?.trim() ||
+      testimonial.testimonialDescription?.trim() ||
+      testimonial.youtubeUrl?.trim()
   );
+  const apiVideos: VideoTestimonial[] = usableTestimonials
+    .filter((testimonial) => testimonial.youtubeUrl?.trim())
+    .map((testimonial, index) => ({
+      name: toPlainText(testimonial.testimonialName) || "Client",
+      role: toPlainText(testimonial.testimoniaDesignation) || "",
+      image: resolveTestimonialAsset(testimonial.testimonialImage) || "/images/home/ac965.png",
+      videoUrl: resolveTestimonialAsset(testimonial.youtubeUrl),
+      bgClass: ["bg-[#efeafd]", "bg-[#fdf4ec]", "bg-[#fdeff3]", "bg-[#eef7f2]"][index % 4],
+    }));
+  const apiWritten: WrittenTestimonial[] = usableTestimonials
+    .filter((testimonial) => testimonial.testimonialDescription?.trim())
+    .map((testimonial, index) => {
+      const name = toPlainText(testimonial.testimonialName) || "Client";
+      const image = resolveTestimonialAsset(testimonial.testimonialImage);
+      return {
+        id: testimonial.id || `testimonial-${index}`,
+        company: name,
+        quote: toPlainText(testimonial.testimonialDescription),
+        author: name,
+        role: toPlainText(testimonial.testimoniaDesignation) || "",
+        avatar: image || "/images/home/ac965.png",
+      };
+    });
+  const videoTestimonials = apiVideos;
+  const writtenTestimonials = apiWritten.length ? apiWritten : WRITTEN_TESTIMONIALS;
+  const videoSplit = Math.ceil(videoTestimonials.length / 2);
+  const videoRow1 = videoTestimonials.slice(0, videoSplit);
+  const videoRow2 = videoTestimonials.slice(videoSplit);
 
   // Close modals on Escape key
   useEffect(() => {
@@ -514,31 +518,39 @@ export function TestimonialsAndInsights() {
         {/* Full-bleed horizontal sliders */}
         <div className="mt-[32px] w-full">
           {mode === "Video" ? (
-            <div className="flex flex-col gap-[14px]">
-              <VideoSliderRow
-                rowId="row1"
-                items={VIDEO_ROW_1}
-                direction="left"
-                playingCardId={playingCardId}
-                isVideoPlaying={isVideoPlaying}
-                onSelectCard={handleSelectCard}
-                onVideoStateChange={setIsVideoPlaying}
-                onStop={handleStopVideo}
-              />
-              <VideoSliderRow
-                rowId="row2"
-                items={VIDEO_ROW_2}
-                direction="right"
-                playingCardId={playingCardId}
-                isVideoPlaying={isVideoPlaying}
-                onSelectCard={handleSelectCard}
-                onVideoStateChange={setIsVideoPlaying}
-                onStop={handleStopVideo}
-              />
-            </div>
+            videoTestimonials.length > 0 ? (
+              <div className="flex flex-col gap-[14px]">
+                <VideoSliderRow
+                  rowId="row1"
+                  items={videoRow1}
+                  direction="left"
+                  playingCardId={playingCardId}
+                  isVideoPlaying={isVideoPlaying}
+                  onSelectCard={handleSelectCard}
+                  onVideoStateChange={setIsVideoPlaying}
+                  onStop={handleStopVideo}
+                />
+                {videoRow2.length > 0 && (
+                  <VideoSliderRow
+                  rowId="row2"
+                  items={videoRow2}
+                  direction="right"
+                  playingCardId={playingCardId}
+                  isVideoPlaying={isVideoPlaying}
+                  onSelectCard={handleSelectCard}
+                  onVideoStateChange={setIsVideoPlaying}
+                  onStop={handleStopVideo}
+                />
+                )}
+              </div>
+            ) : (
+              <p className="px-6 py-12 text-center text-[15px] text-[#6f6f6f]">
+                No video testimonials are available yet.
+              </p>
+            )
           ) : (
             <WrittenSlider
-              items={WRITTEN_TESTIMONIALS}
+              items={writtenTestimonials}
               isPaused={activeWritten !== null}
               onReadMore={setActiveWritten}
             />

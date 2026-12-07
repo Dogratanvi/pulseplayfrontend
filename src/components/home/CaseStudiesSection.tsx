@@ -250,11 +250,10 @@ export function CaseStudiesSection() {
               type="button"
               aria-label={`Highlight ${cs.brand} case study`}
               onClick={() => setActiveIndex(idx)}
-              className={`h-[6px] cursor-pointer rounded-full transition-all duration-300 ${
-                idx === activeIndex
-                  ? "w-[26px] bg-[#111111]"
-                  : "w-[6px] bg-black/25 hover:bg-black/45"
-              }`}
+              className={`h-[6px] cursor-pointer rounded-full transition-all duration-300 ${idx === activeIndex
+                ? "w-[26px] bg-[#111111]"
+                : "w-[6px] bg-black/25 hover:bg-black/45"
+                }`}
             />
           ))}
         </div>
