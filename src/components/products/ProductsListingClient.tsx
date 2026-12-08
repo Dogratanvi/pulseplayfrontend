@@ -210,9 +210,9 @@ export function ProductsListingClient() {
 
                       {visibleTags.length > 0 && (
                         <div className="flex flex-wrap gap-[8px]">
-                          {visibleTags.map((tag) => (
+                          {visibleTags.map((tag, tIdx) => (
                             <span
-                              key={tag}
+                              key={`${tag}-${tIdx}`}
                               className="inline-flex items-center justify-center rounded-full bg-white px-[15px] py-[6px] text-[12px] font-medium leading-[16px] tracking-[0.5px] text-[#111218]"
                             >
                               {tag}

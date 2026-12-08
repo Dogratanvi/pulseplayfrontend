@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useAllServices } from "@/apollo/actions";
+import { useAllClientsWeb, useAllServices } from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
@@ -78,6 +78,7 @@ const FAQS = [
 
 export function ServicesLandingClient() {
   const { data, loading } = useAllServices();
+  const { data: clientsData } = useAllClientsWeb();
   const [openFaq, setOpenFaq] = useState(0);
 
   const mainServices = useMemo(() => {
@@ -87,6 +88,16 @@ export function ServicesLandingClient() {
     const mains = all.filter((svc) => !svc.parentCategory?.id);
     return mains.length > 0 ? mains : all;
   }, [data]);
+
+  const allClients = useMemo(
+    () => (clientsData?.getAllClientsWeb ?? []).filter((c) => c.slug),
+    [clientsData]
+  );
+
+  const allServicesList = useMemo(
+    () => (data?.getAllServices ?? []).filter((s) => s.status !== false),
+    [data]
+  );
 
   return (
     <div className="relative w-full overflow-hidden bg-white">
@@ -165,6 +176,23 @@ export function ServicesLandingClient() {
                 .map((c) => c.label?.trim())
                 .filter((label): label is string => Boolean(label));
 
+              const childSubServices = allServicesList.filter(
+                (s) => s.parentCategory?.id === service.id
+              );
+              const targets = [service, ...childSubServices];
+              const matchedClients = allClients.filter((cl) =>
+                cl.services?.some((cs) =>
+                  targets.some(
+                    (t) =>
+                      (cs.value && t.id && cs.value === t.id) ||
+                      (cs.label &&
+                        t.servicesName &&
+                        cs.label.trim().toLowerCase() ===
+                          t.servicesName.trim().toLowerCase())
+                  )
+                )
+              );
+
               return (
                 <div
                   key={service.id}
@@ -199,9 +227,9 @@ export function ServicesLandingClient() {
                     {/* Main service's own capability tags only (sub-services are shown inside the main service detail page) */}
                     {capabilityTags.length > 0 && (
                       <div className="mt-5 flex flex-wrap gap-2">
-                        {capabilityTags.slice(0, 4).map((tag) => (
+                        {capabilityTags.slice(0, 4).map((tag, tIdx) => (
                           <span
-                            key={tag}
+                            key={`${tag}-${tIdx}`}
                             className="rounded-full border border-black/[0.08] bg-white/75 px-3 py-1 text-[12px] font-medium text-[#111218]"
                           >
                             {tag}
@@ -219,6 +247,47 @@ export function ServicesLandingClient() {
                       <span>View Service</span>
                       <span aria-hidden="true">↗</span>
                     </Link>
+
+                    {matchedClients.length > 0 && (
+                      <div className="flex items-center gap-2">
+                        <div className="flex -space-x-2">
+                          {matchedClients.slice(0, 3).map((cl, cIdx) => {
+                            const logo = buildCdnUrl(
+                              cl.projectLogoTransparent || cl.projectLogo
+                            );
+                            return (
+                              <span
+                                key={cl.id}
+                                className="flex size-[22px] items-center justify-center overflow-hidden rounded-full border border-white bg-white"
+                                style={{
+                                  zIndex: 3 - cIdx,
+                                  backgroundColor:
+                                    cl.clientColorTheme || "#ffffff",
+                                }}
+                              >
+                                {logo ? (
+                                  <img
+                                    src={logo}
+                                    alt={cl.projectName || ""}
+                                    className="size-full object-contain p-0.5"
+                                  />
+                                ) : (
+                                  <span className="text-[9px] font-bold text-[#111111]">
+                                    {cl.projectName?.charAt(0)}
+                                  </span>
+                                )}
+                              </span>
+                            );
+                          })}
+                        </div>
+                        <span className="text-[12px] font-medium text-[#555555]">
+                          {matchedClients.length}{" "}
+                          {matchedClients.length === 1
+                            ? "Case Study"
+                            : "Case Studies"}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
               );
