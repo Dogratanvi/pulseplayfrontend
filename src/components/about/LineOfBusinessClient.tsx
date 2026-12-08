@@ -447,7 +447,7 @@ function MobileSideFan() {
   );
 }
 
-export function AboutClient() {
+export function LineOfBusinessClient() {
   return (
     <div className="relative w-full overflow-hidden bg-white">
       {/* Shared ambient pastel radial glow background */}
