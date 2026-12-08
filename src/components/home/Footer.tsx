@@ -234,7 +234,7 @@ export function Footer() {
             technology, and AI together to turn it into reality.
           </p>
           <div className="flex flex-col items-center gap-[18px] pt-[8px] sm:flex-row">
-            <ActionPill href="#contact">Book a Strategy Call</ActionPill>
+            <ActionPill href="/contact">Book a Strategy Call</ActionPill>
             <span className="font-serif-italic text-[20px] leading-[24px] tracking-[-0.2px] text-[#1e1e1e]">
               30 minutes. No pressure. Just possibilities.
             </span>

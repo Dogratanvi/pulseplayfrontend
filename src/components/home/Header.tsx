@@ -5,7 +5,7 @@ const NAV_ITEMS = [
   { label: "Services", href: "/services" },
   { label: "Products", href: "/products" },
   { label: "AI", href: "/#ai-capability" },
-  { label: "About us", href: "/#team" },
+  { label: "About us", href: "/about/line-of-business" },
   { label: "Resources", href: "/blogs" },
 ];
 
@@ -41,7 +41,7 @@ export function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
-          <ActionPill href="/#contact" className="h-[42px] px-[18px] text-[14px] md:h-[48px] md:px-[22px] md:text-[16px]">
+          <ActionPill href="/contact" className="h-[42px] px-[18px] text-[14px] md:h-[48px] md:px-[22px] md:text-[16px]">
             Book a Call
           </ActionPill>
         </div>

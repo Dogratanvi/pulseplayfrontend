@@ -44,6 +44,22 @@ body {
   50% { transform: translateY(-14px) scale(1.03); }
 }
 
+@keyframes sidefan-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sidefan-fill {
+  0% { stroke-dashoffset: 100; opacity: 1; }
+  8%, 24% { stroke-dashoffset: 0; opacity: 1; }
+  30%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes sidefan-edge {
+  0%, 8% { stroke-dasharray: 0 100 0 0; opacity: 1; }
+  18%, 24% { stroke-dasharray: 50 0 50 0; opacity: 1; }
+  30%, 100% { stroke-dasharray: 50 0 50 0; opacity: 0; }
+}
+
 .animate-marquee {
   animation: marquee-scroll 38s linear infinite;
 }
@@ -56,10 +72,29 @@ body {
   animation: float-slow 10s ease-in-out infinite;
 }
 
+.sidefan-spin {
+  transform-origin: 49.42% 50%;
+  animation: sidefan-spin 18s linear infinite;
+}
+
+.sidefan-fill {
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  animation: sidefan-fill 9s ease-in-out infinite;
+}
+
+.sidefan-edge {
+  stroke-dasharray: 0 100 0 0;
+  animation: sidefan-edge 9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
   .animate-marquee-reverse,
-  .animate-float-slow {
+  .animate-float-slow,
+  .sidefan-spin,
+  .sidefan-fill,
+  .sidefan-edge {
     animation: none;
   }
 }
