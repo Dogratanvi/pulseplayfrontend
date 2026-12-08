@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useAllPublishedBlogs } from "@/apollo/actions";
+import { ActionPill } from "@/components/home/ActionPill";
+import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import {
   buildCdnUrl,
   estimateReadTime,
@@ -76,25 +78,28 @@ export function BlogsListingClient() {
   const hasMore = visibleCount < filteredBlogs.length;
 
   return (
-    <div className="w-full bg-white">
+    <div className="relative w-full overflow-hidden bg-white">
+      {/* Ambient pastel radial mesh matching Figma Frame 154 */}
+      <AmbientPastelBg />
+
       {/* Hero */}
-      <section className="mx-auto flex max-w-[1520px] flex-col items-center px-6 pb-10 pt-14 text-center md:pt-20">
+      <section className="relative z-10 mx-auto flex max-w-[1520px] flex-col items-center gap-[20px] px-6 pb-10 pt-10 text-center md:pt-14">
         <h1 className="text-[#111111]">
-          <span className="block text-[38px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[48px] xl:text-[56px]">
+          <span className="block text-[40px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[54px] xl:text-[64px] xl:leading-[1.12]">
             Beyond the Trends,
           </span>
-          <span className="font-serif-italic mt-1 block text-[40px] font-normal leading-[1.1] md:text-[50px] xl:text-[58px]">
+          <span className="font-serif-italic mt-1 block text-[44px] font-normal leading-[1.15] md:text-[58px] xl:text-[64px] xl:leading-[1.15]">
             Into What&apos;s Next.
           </span>
         </h1>
-        <p className="mt-5 max-w-[660px] text-[15px] font-normal leading-[1.6] text-[#6f6f6f] md:text-[16px]">
+        <p className="max-w-[900px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
           Ideas, insights, and perspectives on strategy, creativity, technology,
           and AI — exploring what&apos;s changing, what matters, and what comes
           next.
         </p>
 
         {categories.length > 1 && (
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -103,10 +108,10 @@ export function BlogsListingClient() {
                   setSelectedCategory(cat);
                   setVisibleCount(8);
                 }}
-                className={`cursor-pointer rounded-full px-4 py-1.5 text-[12px] font-medium transition ${
+                className={`cursor-pointer rounded-full px-4 py-1.5 text-[12px] font-medium tracking-[0.3px] transition ${
                   selectedCategory === cat
                     ? "bg-[#111111] text-white"
-                    : "border border-black/10 bg-white text-[#4a4a4a] hover:bg-black/[0.04]"
+                    : "border border-[#e2dcd0] bg-white/85 text-[#4a4a4a] hover:bg-[#f4f1ea]"
                 }`}
               >
                 {cat}
@@ -117,29 +122,25 @@ export function BlogsListingClient() {
       </section>
 
       {/* Blog Grid */}
-      <section className="relative mx-auto max-w-[1520px] px-6 pb-20 pt-4">
-        {/* Soft ambient radial glow behind grid */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-10 mx-auto h-[420px] max-w-[1100px] rounded-full bg-gradient-to-r from-[#ece7ff]/40 via-[#dff2ea]/35 to-[#fde8df]/40 blur-3xl"
-        />
-
+      <section className="relative z-10 mx-auto max-w-[1520px] px-6 pb-20 pt-2">
         {loading && blogs.length === 0 ? (
-          <div className="relative grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="relative grid grid-cols-1 gap-[20px] sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
-                className="animate-pulse rounded-[18px] border border-black/[0.06] bg-white p-3.5"
+                className="animate-pulse rounded-[20px] border border-[#e2dcd0] bg-white px-[10px] pb-[20px] pt-[10px]"
               >
-                <div className="aspect-[16/10] w-full rounded-[12px] bg-black/[0.05]" />
-                <div className="mt-3.5 h-3 w-28 rounded bg-black/[0.05]" />
-                <div className="mt-2 h-4 w-full rounded bg-black/[0.07]" />
-                <div className="mt-2 h-3 w-4/5 rounded bg-black/[0.04]" />
+                <div className="h-[200px] w-full rounded-[15px] bg-[#eae4d8]" />
+                <div className="mt-[18px] px-[8px]">
+                  <div className="h-3.5 w-32 rounded bg-black/[0.06]" />
+                  <div className="mt-3 h-5 w-full rounded bg-black/[0.08]" />
+                  <div className="mt-2.5 h-3.5 w-4/5 rounded bg-black/[0.05]" />
+                </div>
               </div>
             ))}
           </div>
         ) : displayedBlogs.length === 0 ? (
-          <div className="relative flex flex-col items-center justify-center rounded-[20px] border border-black/[0.06] bg-white py-16 text-center">
+          <div className="relative flex flex-col items-center justify-center rounded-[20px] border border-[#e2dcd0] bg-white py-16 text-center">
             <p className="text-[16px] font-medium text-[#111111]">
               No blog posts published yet
             </p>
@@ -149,7 +150,7 @@ export function BlogsListingClient() {
           </div>
         ) : (
           <>
-            <div className="relative grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="relative grid grid-cols-1 gap-[20px] sm:grid-cols-2 lg:grid-cols-4">
               {displayedBlogs.map((post) => {
                 const imgSrc = buildCdnUrl(post.blogAvatar);
                 const categoryLabel =
@@ -167,9 +168,9 @@ export function BlogsListingClient() {
                   <Link
                     key={post.id}
                     href={`/blogs/${post.slug}`}
-                    className="group flex flex-col rounded-[18px] border border-black/[0.06] bg-white p-3.5 shadow-[0_6px_24px_rgba(0,0,0,0.04)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(0,0,0,0.08)]"
+                    className="group flex flex-col gap-[18px] rounded-[20px] border border-[#e2dcd0] bg-white px-[10px] pb-[20px] pt-[10px] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(0,0,0,0.07)]"
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-[#f4f4f4]">
+                    <div className="relative h-[200px] w-full overflow-hidden rounded-[15px] bg-[#eae4d8]">
                       {imgSrc ? (
                         <img
                           src={imgSrc}
@@ -177,30 +178,30 @@ export function BlogsListingClient() {
                           className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex size-full items-center justify-center text-[13px] font-medium text-[#888888]">
+                        <div className="flex size-full items-center justify-center text-[13px] font-medium text-[#858792]">
                           PulsePlay Insights
                         </div>
                       )}
-                      <span className="absolute left-2.5 top-2.5 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-medium text-[#111111] shadow-xs">
+                      <span className="absolute left-[14px] top-[14px] rounded-full bg-[#f4f1ea]/80 px-[15px] py-[6px] text-[12px] font-medium leading-[16px] tracking-[0.5px] text-[#111218] backdrop-blur-sm">
                         {categoryLabel}
                       </span>
                     </div>
 
-                    <div className="mt-3.5 flex flex-1 flex-col px-1 pb-1">
-                      <div className="flex items-center gap-1.5 text-[11px] text-[#888888]">
+                    <div className="flex flex-1 flex-col gap-[10px] px-[8px]">
+                      <div className="flex items-center gap-[8px] text-[14px] leading-[20.3px] tracking-[-0.07px] text-[#858792]">
                         {dateLabel && <span>{dateLabel}</span>}
                         {dateLabel && (
-                          <span className="text-[#e27a53]">•</span>
+                          <span className="size-[6px] rounded-full bg-[#e27a53]" />
                         )}
                         <span>{readTime}</span>
                       </div>
 
-                      <h2 className="mt-2 line-clamp-2 text-[15px] font-semibold leading-[1.35] text-[#111111] transition-colors group-hover:text-black/75">
+                      <h2 className="line-clamp-2 text-[18px] font-bold leading-[1.35] text-[#111218] transition-colors group-hover:text-black/75">
                         {post.blogTitle}
                       </h2>
 
                       {excerpt && (
-                        <p className="mt-1.5 line-clamp-2 text-[12px] leading-[1.55] text-[#6f6f6f]">
+                        <p className="line-clamp-2 text-[14px] font-normal leading-[22px] tracking-[0.5px] text-[#858792]">
                           {excerpt}
                         </p>
                       )}
@@ -211,14 +212,14 @@ export function BlogsListingClient() {
             </div>
 
             {hasMore && (
-              <div className="relative mt-12 flex justify-center">
-                <button
+              <div className="relative mt-[50px] flex justify-center">
+                <ActionPill
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + 8)}
-                  className="cursor-pointer rounded-full bg-[#111111] px-7 py-3 text-[13px] font-medium text-white shadow-sm transition hover:bg-black/85"
+                  className="px-[28px]"
                 >
                   Load More
-                </button>
+                </ActionPill>
               </div>
             )}
           </>
@@ -230,14 +231,14 @@ export function BlogsListingClient() {
         <div className="mx-auto flex max-w-[820px] flex-col items-center gap-[40px] px-6">
           <div className="flex flex-col items-center gap-3 text-center">
             <h2 className="text-[#111111]">
-              <span className="block text-[32px] font-bold leading-[1.15] md:text-[40px]">
+              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
                 Everything You Need to Know,
               </span>
-              <span className="font-serif-italic block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+              <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
                 All in One Place.
               </span>
             </h2>
-            <p className="max-w-[560px] text-[15px] leading-[1.6] text-[#6f6f6f]">
+            <p className="max-w-[620px] text-[16px] leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
               Everything you need to know about our services, products, AI
               capabilities, and how we turn ambitious ideas into meaningful
               outcomes.
@@ -266,7 +267,7 @@ export function BlogsListingClient() {
                       <span className="font-serif-italic text-[14px] text-[#b0b0b0]">
                         {faq.num}
                       </span>
-                      <span className="text-[15px] font-medium text-[#111111] md:text-[16px]">
+                      <span className="text-[16px] font-medium text-[#111111] md:text-[18px]">
                         {faq.question}
                       </span>
                     </div>
@@ -281,7 +282,7 @@ export function BlogsListingClient() {
                     </span>
                   </button>
                   {isOpen && (
-                    <p className="mt-3 pl-10 text-[14px] leading-[22px] text-[#6f6f6f]">
+                    <p className="mt-3 pl-10 text-[15px] leading-[24px] text-[#6f6f6f]">
                       {faq.answer}
                     </p>
                   )}

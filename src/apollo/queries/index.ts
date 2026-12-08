@@ -181,6 +181,9 @@ export interface ClientServiceImpactItem {
   description?: string | null;
   image?: string | null;
   metrics?: ClientServiceImpactMetric[] | null;
+  sections?: ClientCaseStudySectionItem[] | null;
+  sliderHeading?: string | null;
+  sliderMedia?: ClientSocialSliderItem[] | null;
 }
 
 export interface ClientSocialSliderItem {
@@ -215,6 +218,7 @@ export interface CaseStudyClient {
   slug?: string | null;
   projectLogo?: string | null;
   projectLogoTransparent?: string | null;
+  sliderImage?: string | null;
   location?: string | null;
   year?: string | null;
   clientColorTheme?: string | null;
@@ -261,6 +265,7 @@ export const ALL_CLIENTS_WEB = gql`
       slug
       projectLogo
       projectLogoTransparent
+      sliderImage
       location
       year
       clientColorTheme
@@ -304,6 +309,7 @@ export const SINGLE_CLIENT_BY_SLUG = gql`
       slug
       projectLogo
       projectLogoTransparent
+      sliderImage
       projectDescription
       landingDescription
       location
@@ -379,6 +385,19 @@ export const SINGLE_CLIENT_BY_SLUG = gql`
           metrics {
             value
             label
+          }
+          sections {
+            heading
+            subHeading
+            paragraph
+          }
+          sliderHeading
+          sliderMedia {
+            mediaType
+            url
+            thumbnail
+            views
+            caption
           }
         }
       }
@@ -530,5 +549,222 @@ export const SINGLE_BLOG_BY_SLUG = gql`
     }
   }
 `;
+
+export interface CareerJob {
+  id: string;
+  carrer?: string | null;
+}
+
+export interface GetAllCareersData {
+  getAllCarrer: CareerJob[];
+}
+
+export const ALL_CAREERS = gql`
+  query GetAllCarrer {
+    getAllCarrer {
+      id
+      carrer
+    }
+  }
+`;
+
+export interface ServiceCapability {
+  id?: string | null;
+  label?: string | null;
+  description?: string | null;
+}
+
+export interface ServiceExpertRef {
+  value?: string | null;
+  label?: string | null;
+}
+
+export interface ServiceParentRef {
+  id: string;
+  servicesName?: string | null;
+  slug?: string | null;
+}
+
+export interface ServiceItemData {
+  id: string;
+  servicesName?: string | null;
+  servicesCover?: string | null;
+  servicesVideo?: string | null;
+  servicesHeading?: string | null;
+  servicesHeading1?: string | null;
+  servicesHeading2?: string | null;
+  servicesPara1?: string | null;
+  servicesPara2?: string | null;
+  servicesImg1?: string | null;
+  servicesImg2?: string | null;
+  servicesAvatar?: string | null;
+  svg?: string | null;
+  slug?: string | null;
+  sort?: string | null;
+  status?: boolean | null;
+  parentCategory?: ServiceParentRef | null;
+  capabilitiesHeading?: string | null;
+  capabilitiesSubHeading?: string | null;
+  capabilitiesDescription?: string | null;
+  capabilities?: ServiceCapability[] | null;
+  expert?: ServiceExpertRef[] | null;
+  seo?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    keyword?: (string | null)[] | null;
+  } | null;
+}
+
+export interface GetAllServicesData {
+  getAllServices: ServiceItemData[];
+}
+
+export const ALL_SERVICES = gql`
+  query GetAllServices {
+    getAllServices {
+      id
+      servicesName
+      servicesCover
+      servicesVideo
+      servicesHeading
+      servicesHeading1
+      servicesHeading2
+      servicesPara1
+      servicesPara2
+      servicesImg1
+      servicesImg2
+      servicesAvatar
+      svg
+      slug
+      sort
+      status
+      parentCategory {
+        id
+        servicesName
+        slug
+      }
+      capabilitiesHeading
+      capabilitiesSubHeading
+      capabilitiesDescription
+      capabilities {
+        id
+        label
+        description
+      }
+      expert {
+        value
+        label
+      }
+    }
+  }
+`;
+
+export interface GetServiceBySlugVars {
+  slug: string;
+}
+
+export interface GetServiceBySlugData {
+  getServicesBySlug: ServiceItemData | null;
+}
+
+export const SERVICE_BY_SLUG = gql`
+  query GetServicesBySlug($slug: String!) {
+    getServicesBySlug(slug: $slug) {
+      id
+      servicesName
+      servicesCover
+      servicesVideo
+      servicesHeading
+      servicesHeading1
+      servicesHeading2
+      servicesPara1
+      servicesPara2
+      servicesImg1
+      servicesImg2
+      servicesAvatar
+      svg
+      slug
+      sort
+      status
+      capabilitiesHeading
+      capabilitiesSubHeading
+      capabilitiesDescription
+      capabilities {
+        id
+        label
+        description
+      }
+      expert {
+        value
+        label
+      }
+      seo {
+        metaTitle
+        metaDescription
+        keyword
+      }
+    }
+  }
+`;
+
+export interface GetServicesExpertVars {
+  id: string;
+}
+
+export interface GetServicesExpertData {
+  getServicesExpert: BackendTeamMember[];
+}
+
+export const SERVICES_EXPERT = gql`
+  query GetServicesExpert($id: ID!) {
+    getServicesExpert(id: $id) {
+      id
+      memberName
+      memberAvatar
+      memberCover
+      memberDesignation
+      slug
+    }
+  }
+`;
+
+export interface GetServicesWorkVars {
+  id: string;
+}
+
+export interface GetServicesWorkData {
+  getServicesWork: CaseStudyClient[];
+}
+
+export const SERVICES_WORK = gql`
+  query GetServicesWork($id: ID!) {
+    getServicesWork(id: $id) {
+      id
+      slug
+      projectName
+      projectLogo
+      projectLogoTransparent
+      sliderImage
+      clientColorTheme
+      landingDescription
+      projectIndustry {
+        label
+      }
+      services {
+        label
+      }
+      kpi {
+        kpi
+        list {
+          heading
+          number
+          text
+          subText
+        }
+      }
+    }
+  }
+`;
+
 
 

@@ -6,6 +6,7 @@ import {
   useAllPublishedBlogs,
   useSingleBlogBySlug,
 } from "@/apollo/actions";
+import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import {
   buildCdnUrl,
   estimateReadTime,
@@ -18,6 +19,12 @@ interface TocItem {
   text: string;
   level: number;
 }
+
+const WAVEFORM_BARS = [
+  21, 22, 18, 19, 14, 16, 5, 21, 21, 23, 20, 24, 21, 23, 21, 20, 20, 23, 16,
+  23, 19, 20, 9, 16, 7, 22, 20, 22, 19, 18, 15, 16, 23, 17, 18, 15, 24, 21,
+  17, 17, 20, 12, 23, 20,
+];
 
 function normalizeArticleHtml(rawHtml: string): string {
   const trimmed = rawHtml.trim();
@@ -89,6 +96,7 @@ export function BlogDetailClient({ slug }: { slug: string }) {
   const { data, loading } = useSingleBlogBySlug(slug);
   const { data: allBlogsData } = useAllPublishedBlogs();
   const [activeHeadingId, setActiveHeadingId] = useState<string>("");
+  const [tocOpen, setTocOpen] = useState(true);
   const [copied, setCopied] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
 
@@ -101,6 +109,23 @@ export function BlogDetailClient({ slug }: { slug: string }) {
     () => processArticleHtml(rawBody),
     [rawBody]
   );
+
+  const inShortPoints = useMemo(() => {
+    const points: { lead?: string; text: string }[] = [];
+    if (post?.blogSubTitle?.trim()) {
+      points.push({
+        lead: "Key takeaway:",
+        text: post.blogSubTitle.trim(),
+      });
+    }
+    const h2Items = toc.filter((item) => item.level === 2).slice(0, 3);
+    h2Items.forEach((item) => {
+      if (points.length < 3) {
+        points.push({ text: item.text });
+      }
+    });
+    return points;
+  }, [post, toc]);
 
   const authors = useMemo(() => {
     const list: { name: string; avatar: string }[] = [];
@@ -130,6 +155,32 @@ export function BlogDetailClient({ slug }: { slug: string }) {
       .filter((b) => b.slug && b.id !== post?.id && b.slug !== slug)
       .slice(0, 3);
   }, [allBlogsData, post?.id, slug]);
+
+  // Scroll-spy for TOC active heading
+  useEffect(() => {
+    if (toc.length === 0 || typeof window === "undefined") return;
+
+    const elements = toc
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible?.target?.id) {
+          setActiveHeadingId(visible.target.id);
+        }
+      },
+      { rootMargin: "-110px 0px -65% 0px", threshold: 0.1 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [toc]);
+
+  const currentActiveHeadingId = activeHeadingId || toc[0]?.id || "";
 
   useEffect(() => {
     return () => {
@@ -169,7 +220,7 @@ export function BlogDetailClient({ slug }: { slug: string }) {
 
   if (loading && !post) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-[1520px] items-center justify-center px-6">
+      <div className="mx-auto flex min-h-[60vh] max-w-[1280px] items-center justify-center px-6">
         <span className="size-10 animate-spin rounded-full border-[3px] border-[#111111]/15 border-t-[#111111]" />
       </div>
     );
@@ -202,27 +253,27 @@ export function BlogDetailClient({ slug }: { slug: string }) {
   const shareTitle = encodeURIComponent(post.blogTitle || "");
 
   return (
-    <div className="w-full bg-white">
-      {/* Hero */}
-      <section className="relative mx-auto max-w-[1120px] px-6 pb-12 pt-12 md:pt-16">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-20 top-0 size-[340px] rounded-full bg-[#ece7ff]/50 blur-3xl"
-        />
+    <div className="relative w-full overflow-hidden bg-white">
+      {/* Ambient pastel radial mesh matching Figma Frame 154 */}
+      <AmbientPastelBg />
 
-        <div className="relative">
-          <h1 className="max-w-[820px] text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-[#111111] md:text-[42px]">
-            {post.blogTitle}
-          </h1>
+      {/* Hero matching Figma Header (53:6703) */}
+      <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-4 pt-10 md:pt-[72px]">
+        <div className="flex flex-col gap-[30px]">
+          <div className="flex flex-col gap-[15px]">
+            <h1 className="max-w-[1040px] text-[34px] font-bold leading-[1.18] tracking-[-0.01em] text-[#1c1d1f] md:text-[48px] md:leading-[1.15]">
+              {post.blogTitle}
+            </h1>
 
-          {post.blogSubTitle && (
-            <p className="mt-4 max-w-[760px] text-[14px] leading-[1.6] text-[#6f6f6f] md:text-[15px]">
-              {post.blogSubTitle}
-            </p>
-          )}
+            {post.blogSubTitle && (
+              <p className="max-w-[1040px] text-[16px] font-normal leading-[28px] text-[#494c52] md:text-[18px] md:leading-[30px]">
+                {post.blogSubTitle}
+              </p>
+            )}
+          </div>
 
           {coverImg && (
-            <div className="mt-8 aspect-[16/9] w-full overflow-hidden rounded-[22px] border border-black/[0.06] bg-[#f4f4f4] shadow-xs">
+            <div className="aspect-[16/9] max-h-[720px] w-full overflow-hidden rounded-[16px] bg-[#111111]">
               <img
                 src={coverImg}
                 alt={post.blogTitle || "Blog cover"}
@@ -233,178 +284,333 @@ export function BlogDetailClient({ slug }: { slug: string }) {
         </div>
       </section>
 
-      {/* 3-column Editorial Body */}
-      <section className="mx-auto max-w-[1280px] px-6 pb-24">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[220px_minmax(0,1fr)_240px]">
-          {/* Left Sticky Sidebar: Author + TOC + Date */}
-          <aside className="flex flex-col gap-6 lg:sticky lg:top-28">
-            <div>
-              <span className="text-[11px] font-medium text-[#888888]">
+      {/* 3-Column Editorial Body matching Figma Section (53:6710) */}
+      <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-24 pt-10 md:pt-[56px]">
+        <div className="grid grid-cols-1 items-start justify-between gap-10 lg:grid-cols-[256px_minmax(0,680px)_256px]">
+          {/* Left Sticky Sidebar: Author + Collapsible TOC + Date */}
+          <aside className="flex flex-col gap-[32px] lg:sticky lg:top-28">
+            <div className="flex flex-col gap-[12px]">
+              <span className="font-[var(--font-inter)] text-[14px] font-normal leading-[20px] tracking-[-0.176px] text-[#626366]">
                 Written by
               </span>
-              {authors.length > 0 && (
-                <div className="mt-2.5 flex -space-x-2">
-                  {authors.map((a, idx) =>
-                    a.avatar ? (
-                      <img
-                        key={`${a.name}-${idx}`}
-                        src={a.avatar}
-                        alt={a.name}
-                        className="size-8 rounded-full border-2 border-white object-cover object-top"
-                      />
-                    ) : (
-                      <span
-                        key={`${a.name}-${idx}`}
-                        className="flex size-8 items-center justify-center rounded-full border-2 border-white bg-[#111111] text-[11px] font-semibold text-white"
-                      >
-                        {a.name.charAt(0)}
-                      </span>
-                    )
-                  )}
-                </div>
-              )}
-              <p className="mt-2 text-[12px] font-semibold text-[#111111]">
-                {formatAuthorNames(authors.map((a) => a.name))}
-              </p>
+              <div className="flex flex-col gap-[10px]">
+                {authors.length > 0 && (
+                  <div className="flex -space-x-2">
+                    {authors.map((a, idx) =>
+                      a.avatar ? (
+                        <img
+                          key={`${a.name}-${idx}`}
+                          src={a.avatar}
+                          alt={a.name}
+                          className="size-[32px] rounded-full border-2 border-white bg-[#f5f1eb] object-cover object-top"
+                        />
+                      ) : (
+                        <span
+                          key={`${a.name}-${idx}`}
+                          className="flex size-[32px] items-center justify-center rounded-full border-2 border-white bg-[#1c1d1f] text-[12px] font-semibold text-white"
+                        >
+                          {a.name.charAt(0)}
+                        </span>
+                      )
+                    )}
+                  </div>
+                )}
+                <p className="font-[var(--font-inter)] text-[15px] font-medium leading-[22px] tracking-[-0.176px] text-[#1c1d1f]">
+                  {formatAuthorNames(authors.map((a) => a.name))}
+                </p>
+              </div>
             </div>
 
             {toc.length > 0 && (
-              <div className="border-t border-black/[0.08] pt-5">
-                <span className="text-[11px] font-semibold text-[#111111]">
-                  In this article
-                </span>
-                <nav className="mt-3 flex flex-col gap-2 border-l border-black/[0.08] pl-3">
-                  {toc.map((item) => {
-                    const isActive = activeHeadingId === item.id;
-                    return (
-                      <a
-                        key={item.id}
-                        href={`#${item.id}`}
-                        onClick={() => setActiveHeadingId(item.id)}
-                        className={`text-[12px] leading-[1.4] transition-colors ${
-                          item.level === 3 ? "pl-2" : ""
-                        } ${
-                          isActive
-                            ? "font-semibold text-[#111111]"
-                            : "text-[#777777] hover:text-[#111111]"
-                        }`}
-                      >
-                        {item.text}
-                      </a>
-                    );
-                  })}
-                </nav>
+              <div className="flex flex-col gap-[12px]">
+                <button
+                  type="button"
+                  onClick={() => setTocOpen((prev) => !prev)}
+                  aria-expanded={tocOpen}
+                  className="flex w-full cursor-pointer items-center gap-[8px] text-left font-[var(--font-inter)] text-[14px] font-normal leading-[20px] tracking-[-0.176px] text-[#626366] transition hover:text-[#1c1d1f]"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    className="shrink-0"
+                  >
+                    <path
+                      d="M2.5 4h11M2.5 8h8M2.5 12h11"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <span>In this article</span>
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    className={`ml-auto shrink-0 transition-transform ${
+                      tocOpen ? "rotate-180" : ""
+                    }`}
+                  >
+                    <path
+                      d="M3 4.5L6 7.5L9 4.5"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+
+                {tocOpen && (
+                  <nav className="relative flex flex-col border-l border-[#d6d6d6]">
+                    {toc.map((item) => {
+                      const isActive = currentActiveHeadingId === item.id;
+                      return (
+                        <a
+                          key={item.id}
+                          href={`#${item.id}`}
+                          onClick={() => setActiveHeadingId(item.id)}
+                          className={`relative py-[6px] pl-[16px] font-[var(--font-inter)] text-[15px] leading-[22px] tracking-[-0.176px] transition-colors ${
+                            item.level === 3 ? "pl-[24px] text-[14px]" : ""
+                          } ${
+                            isActive
+                              ? "font-medium text-[#1c1d1f]"
+                              : "font-normal text-[#8c8e91] hover:text-[#1c1d1f]"
+                          }`}
+                        >
+                          {isActive && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute inset-y-0 left-[-1px] w-[2px] bg-[#1c1d1f]"
+                            />
+                          )}
+                          {item.text}
+                        </a>
+                      );
+                    })}
+                  </nav>
+                )}
               </div>
             )}
 
-            <div className="border-t border-black/[0.08] pt-4 text-[11px] text-[#888888]">
+            <div className="flex items-center gap-[6px] font-[var(--font-inter)] text-[14px] font-normal leading-[20px] tracking-[-0.176px] text-[#626366]">
               {dateLabel && <span>{dateLabel}</span>}
-              {dateLabel && <span> · </span>}
+              {dateLabel && <span>·</span>}
               <span>{readTime}</span>
             </div>
           </aside>
 
-          {/* Center Article Content */}
-          <article className="min-w-0">
+          {/* Center Article Content matching Figma Article (53:6777) */}
+          <article className="min-w-0 max-w-[680px]">
+            {/* "In short." warm summary box */}
+            {inShortPoints.length > 0 && (
+              <div className="mb-[40px] rounded-[12px] bg-[#fbf3ec] p-[20px]">
+                <h2 className="text-[24px] font-semibold leading-[1.2] text-[#1c1d1f]">
+                  In short.
+                </h2>
+                <ul className="mt-[14px] flex flex-col gap-[10px]">
+                  {inShortPoints.map((pt, idx) => (
+                    <li
+                      key={idx}
+                      className="relative pl-[20px] text-[16px] leading-[26px] text-[#494c52]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-[9px] size-[6px] rounded-[3px] bg-[#f92810]"
+                      />
+                      {pt.lead && (
+                        <strong className="font-semibold tracking-[0.2px] text-[#1c1d1f]">
+                          {pt.lead}{" "}
+                        </strong>
+                      )}
+                      <span>{pt.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {processedHtml ? (
               <div
-                className="blog-content text-[15px] leading-[1.75] text-[#3a3a3a] [&_a]:font-medium [&_a]:text-[#111111] [&_a]:underline [&_blockquote]:my-6 [&_blockquote]:border-l-2 [&_blockquote]:border-[#e27a53] [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mb-4 [&_h2]:mt-10 [&_h2]:scroll-mt-28 [&_h2]:text-[24px] [&_h2]:font-bold [&_h2]:leading-[1.25] [&_h2]:text-[#111111] [&_h3]:mb-3 [&_h3]:mt-7 [&_h3]:scroll-mt-28 [&_h3]:text-[19px] [&_h3]:font-semibold [&_h3]:text-[#111111] [&_img]:my-6 [&_img]:rounded-[16px] [&_li]:mb-2 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-5 [&_strong]:font-semibold [&_strong]:text-[#111111] [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-5"
+                className="blog-content text-[18px] font-normal leading-[30px] text-[#1c1d1f] [&_a]:font-medium [&_a]:text-[#1c1d1f] [&_a]:underline [&_blockquote]:my-6 [&_blockquote]:border-l-2 [&_blockquote]:border-[#f92810] [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mb-[16px] [&_h2]:mt-[40px] [&_h2]:scroll-mt-28 [&_h2]:text-[28px] [&_h2]:font-bold [&_h2]:leading-[1.25] [&_h2]:text-[#1c1d1f] [&_h3]:mb-[12px] [&_h3]:mt-[32px] [&_h3]:scroll-mt-28 [&_h3]:text-[22px] [&_h3]:font-bold [&_h3]:leading-[1.3] [&_h3]:text-[#1c1d1f] [&_img]:my-6 [&_img]:rounded-[16px] [&_li]:mb-[8px] [&_ol]:mb-[20px] [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-[14px] [&_strong]:font-bold [&_strong]:text-[#1c1d1f] [&_ul]:mb-[20px] [&_ul]:list-disc [&_ul]:pl-6"
                 dangerouslySetInnerHTML={{ __html: processedHtml }}
               />
             ) : (
-              <p className="text-[15px] text-[#6f6f6f]">
+              <p className="text-[18px] leading-[30px] text-[#6f6f6f]">
                 No article body content available.
               </p>
             )}
           </article>
 
-          {/* Right Sticky Sidebar: Listen + Share + Quick Links */}
-          <aside className="flex flex-col gap-6 lg:sticky lg:top-28">
-            <div className="rounded-[14px] border border-black/[0.08] bg-white p-4 shadow-2xs">
-              <div className="flex items-center gap-3">
+          {/* Right Sticky Sidebar: Listen + Share + Quick Links (53:6847) */}
+          <aside className="flex flex-col gap-[32px] lg:sticky lg:top-28">
+            {/* Listen to this post audio card */}
+            <div className="flex flex-col gap-[12px] rounded-[12px] border border-[#eaedea] bg-white p-[14px]">
+              <div className="flex items-center gap-[10px]">
                 <button
                   type="button"
                   onClick={handleToggleListen}
                   aria-label={
                     isSpeaking ? "Stop listening" : "Listen to this post"
                   }
-                  className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#f4f4f4] text-[12px] text-[#111111] transition hover:bg-[#111111] hover:text-white"
+                  className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#d6d6d6] bg-white text-[#1c1d1f] transition hover:border-[#1c1d1f] hover:bg-[#1c1d1f] hover:text-white"
                 >
-                  {isSpeaking ? "■" : "▶"}
+                  {isSpeaking ? (
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
+                      <rect x="1" y="1" width="3" height="8" rx="0.8" />
+                      <rect x="6" y="1" width="3" height="8" rx="0.8" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="10"
+                      height="10"
+                      viewBox="0 0 10 10"
+                      fill="currentColor"
+                      className="translate-x-[1px]"
+                    >
+                      <path d="M2 1.2L8.8 5L2 8.8V1.2Z" />
+                    </svg>
+                  )}
                 </button>
                 <div className="min-w-0">
-                  <p className="text-[12px] font-semibold text-[#111111]">
+                  <p className="truncate font-[var(--font-inter)] text-[14px] font-medium leading-[20px] tracking-[-0.176px] text-[#1c1d1f]">
                     {isSpeaking ? "Listening..." : "Listen to this post"}
                   </p>
-                  <p className="text-[11px] text-[#888888]">{readTime}</p>
+                  <p className="font-[var(--font-inter)] text-[13px] font-normal leading-[18px] tracking-[-0.176px] text-[#8c8e91]">
+                    {readTime}
+                  </p>
                 </div>
+              </div>
+
+              {/* Waveform visualizer matching Figma 53:6858 */}
+              <div
+                aria-hidden="true"
+                className="flex h-[24px] w-full items-center justify-between gap-[2px]"
+              >
+                {WAVEFORM_BARS.map((height, idx) => (
+                  <span
+                    key={idx}
+                    style={{ height: `${height}px` }}
+                    className={`w-[2px] rounded-[2px] transition-colors duration-300 ${
+                      isSpeaking
+                        ? idx % 3 === 0
+                          ? "bg-[#1c1d1f]/75"
+                          : "bg-[#1c1d1f]/35"
+                        : "bg-[rgba(28,29,31,0.14)]"
+                    }`}
+                  />
+                ))}
               </div>
             </div>
 
-            <div>
-              <span className="text-[11px] font-medium text-[#888888]">
+            {/* Share */}
+            <div className="flex flex-col gap-[12px]">
+              <span className="font-[var(--font-inter)] text-[14px] font-normal leading-[20px] tracking-[-0.176px] text-[#626366]">
                 Share
               </span>
-              <div className="mt-2.5 flex items-center gap-2.5">
+              <div className="flex items-center gap-[8px]">
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  title="Copy link"
+                  title={copied ? "Copied!" : "Copy link"}
                   aria-label="Copy article link"
-                  className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[12px] text-[#111111] transition hover:bg-[#111111] hover:text-white"
+                  className="flex size-[36px] cursor-pointer items-center justify-center rounded-full border border-[#d6d6d6] bg-white text-[#1c1d1f] transition hover:border-[#1c1d1f] hover:bg-[#1c1d1f] hover:text-white"
                 >
-                  {copied ? "✓" : "🔗"}
+                  {copied ? (
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                      <path
+                        d="M3.5 8.5L6.5 11.5L12.5 4.5"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  ) : (
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                      <path
+                        d="M6.8 9.2L9.2 6.8M5.2 10.8L4.1 11.9a2.2 2.2 0 01-3.1-3.1l1.8-1.8a2.2 2.2 0 013.1 0M10.8 5.2l1.1-1.1a2.2 2.2 0 013.1 3.1l-1.8 1.8a2.2 2.2 0 01-3.1 0"
+                        stroke="currentColor"
+                        strokeWidth="1.35"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
                 </button>
                 <a
                   href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Share on LinkedIn"
-                  className="flex size-9 items-center justify-center rounded-full border border-black/10 bg-white text-[12px] font-semibold text-[#111111] transition hover:bg-[#111111] hover:text-white"
+                  className="flex size-[36px] items-center justify-center rounded-full border border-[#d6d6d6] bg-white text-[#1c1d1f] transition hover:border-[#1c1d1f] hover:bg-[#1c1d1f] hover:text-white"
                 >
-                  in
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M3.5 5.8H1.2V14h2.3V5.8zM2.35 2a1.35 1.35 0 100 2.7 1.35 1.35 0 000-2.7zM14 14h-2.3V9.7c0-1.03-.02-2.35-1.43-2.35-1.43 0-1.65 1.12-1.65 2.28V14H6.3V5.8h2.2v1.12h.03c.31-.58 1.06-1.2 2.18-1.2 2.33 0 2.76 1.53 2.76 3.53V14H14z" />
+                  </svg>
                 </a>
                 <a
                   href={`https://twitter.com/intent/tweet?url=${shareUrl}&text=${shareTitle}`}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Share on X"
-                  className="flex size-9 items-center justify-center rounded-full border border-black/10 bg-white text-[12px] font-semibold text-[#111111] transition hover:bg-[#111111] hover:text-white"
+                  className="flex size-[36px] items-center justify-center rounded-full border border-[#d6d6d6] bg-white text-[#1c1d1f] transition hover:border-[#1c1d1f] hover:bg-[#1c1d1f] hover:text-white"
                 >
-                  𝕏
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M9.52 6.77L14.48 1h-1.18L9 6.01 5.56 1H1.58l5.2 7.57L1.58 14.6h1.18l4.54-5.28 3.63 5.28h3.98L9.52 6.77zm-1.61 1.87l-.53-.76L3.18 1.89h1.81l3.4 4.86.53.76 4.41 6.31h-1.81L7.91 8.64z" />
+                  </svg>
                 </a>
               </div>
             </div>
 
-            <div className="flex flex-col border-t border-black/[0.08] pt-3">
+            {/* Quick Links matching Figma 53:6916 */}
+            <div className="flex flex-col border-t border-[#eaedea]">
               <Link
                 href="/#contact"
-                className="flex items-center justify-between border-b border-black/[0.06] py-3 text-[12px] font-semibold text-[#111111] transition hover:text-black/70"
+                className="flex items-center justify-between border-b border-[#eaedea] py-[12px] text-[16px] font-semibold leading-[24px] tracking-[0.5px] text-[#1c1d1f] transition hover:text-black/65"
               >
                 <span>Schedule a demo</span>
-                <span>↗</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </Link>
               <Link
                 href="/"
-                className="flex items-center justify-between py-3 text-[12px] font-semibold text-[#111111] transition hover:text-black/70"
+                className="flex items-center justify-between border-b border-[#eaedea] py-[12px] text-[16px] font-semibold leading-[24px] tracking-[0.5px] text-[#1c1d1f] transition hover:text-black/65"
               >
                 <span>Explore PulsePlay Digital</span>
-                <span>↗</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </Link>
             </div>
           </aside>
         </div>
       </section>
 
-      {/* Related Blogs */}
+      {/* Related Articles matching Figma 53:6932 */}
       {relatedBlogs.length > 0 && (
-        <section className="mx-auto max-w-[1200px] px-6 pb-20">
-          <h2 className="mb-10 text-center text-[32px] font-bold text-[#111111] md:text-[38px]">
+        <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-20">
+          <h2 className="mb-[30px] text-center text-[34px] font-bold text-[#111111] md:text-[42px] xl:text-[48px]">
             Related{" "}
-            <span className="font-serif-italic font-normal">Blogs</span>
+            <span className="font-serif-italic font-normal">Articles</span>
           </h2>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-[20px] md:grid-cols-3">
             {relatedBlogs.map((rel) => {
               const relImg = buildCdnUrl(rel.blogAvatar);
               const relCategory =
@@ -420,32 +626,38 @@ export function BlogDetailClient({ slug }: { slug: string }) {
                 <Link
                   key={rel.id}
                   href={`/blogs/${rel.slug}`}
-                  className="group flex flex-col rounded-[18px] border border-black/[0.06] bg-white p-3.5 shadow-[0_6px_24px_rgba(0,0,0,0.04)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(0,0,0,0.08)]"
+                  className="group flex flex-col gap-[18px] rounded-[20px] border border-[#e2dcd0] bg-white px-[10px] pb-[20px] pt-[10px] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(0,0,0,0.07)]"
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-[#f4f4f4]">
-                    {relImg && (
+                  <div className="relative h-[200px] w-full overflow-hidden rounded-[15px] bg-[#eae4d8]">
+                    {relImg ? (
                       <img
                         src={relImg}
-                        alt={rel.blogTitle || "Related blog"}
+                        alt={rel.blogTitle || "Related article"}
                         className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
+                    ) : (
+                      <div className="flex size-full items-center justify-center text-[13px] font-medium text-[#858792]">
+                        PulsePlay Insights
+                      </div>
                     )}
-                    <span className="absolute left-2.5 top-2.5 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-medium text-[#111111] shadow-xs">
+                    <span className="absolute left-[14px] top-[14px] rounded-full bg-[#f4f1ea]/80 px-[15px] py-[6px] text-[12px] font-medium leading-[16px] tracking-[0.5px] text-[#111218] backdrop-blur-sm">
                       {relCategory}
                     </span>
                   </div>
 
-                  <div className="mt-3.5 flex flex-1 flex-col px-1 pb-1">
-                    <div className="flex items-center gap-1.5 text-[11px] text-[#888888]">
+                  <div className="flex flex-1 flex-col gap-[10px] px-[8px]">
+                    <div className="flex items-center gap-[8px] text-[14px] leading-[20.3px] tracking-[-0.07px] text-[#858792]">
                       {relDate && <span>{relDate}</span>}
-                      {relDate && <span className="text-[#e27a53]">•</span>}
+                      {relDate && (
+                        <span className="size-[6px] rounded-full bg-[#e27a53]" />
+                      )}
                       <span>{relRead}</span>
                     </div>
-                    <h3 className="mt-2 line-clamp-2 text-[15px] font-semibold leading-[1.35] text-[#111111]">
+                    <h3 className="line-clamp-2 text-[18px] font-bold leading-[1.35] text-[#111218] transition-colors group-hover:text-black/75">
                       {rel.blogTitle}
                     </h3>
                     {relExcerpt && (
-                      <p className="mt-1.5 line-clamp-2 text-[12px] leading-[1.55] text-[#6f6f6f]">
+                      <p className="line-clamp-2 text-[14px] font-normal leading-[22px] tracking-[0.5px] text-[#858792]">
                         {relExcerpt}
                       </p>
                     )}
@@ -456,36 +668,6 @@ export function BlogDetailClient({ slug }: { slug: string }) {
           </div>
         </section>
       )}
-
-      {/* Bottom CTA */}
-      <section className="mx-auto max-w-[900px] px-6 pb-20 pt-6 text-center">
-        <h2 className="text-[#111111]">
-          <span className="block text-[30px] font-bold leading-[1.15] md:text-[38px]">
-            Ready to Make Your Next Move?
-          </span>
-          <span className="font-serif-italic mt-1 block text-[30px] font-normal leading-[1.15] md:text-[38px]">
-            Let&apos;s make it meaningful.
-          </span>
-        </h2>
-        <p className="mx-auto mt-3 max-w-[560px] text-[14px] leading-[1.6] text-[#6f6f6f]">
-          Have an ambitious idea, a business challenge, or a vision for
-          what&apos;s next? Let&apos;s bring the right strategy, creativity,
-          technology, and AI together to turn it into reality.
-        </p>
-
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
-          <Link
-            href="/#contact"
-            className="rounded-full bg-[#111111] px-6 py-3 text-[13px] font-medium text-white shadow-sm transition hover:bg-black/85"
-          >
-            Book a Strategy Call
-          </Link>
-          <span className="font-serif-italic text-[14px] text-[#6f6f6f]">
-            30 minutes. No pressure. Just possibilities.
-          </span>
-        </div>
-      </section>
     </div>
   );
 }
-

@@ -7,6 +7,8 @@ import {
   useAllClientsWeb,
   useSingleClientBySlug,
 } from "@/apollo/actions";
+import { ActionPill } from "@/components/home/ActionPill";
+import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
 
 function extractYouTubeId(url: string): string | null {
@@ -32,7 +34,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
   const [collapsedServices, setCollapsedServices] = useState<Set<number>>(
     () => new Set()
   );
-  const [playingVideos, setPlayingVideos] = useState<Set<number>>(
+  const [playingVideos, setPlayingVideos] = useState<Set<string>>(
     () => new Set()
   );
   const [relatedPage, setRelatedPage] = useState(0);
@@ -151,9 +153,6 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
     );
   }
 
-  const logoSrc = buildCdnUrl(
-    client.projectLogoTransparent || client.projectLogo
-  );
   const categoryBadge =
     client.services?.[0]?.label?.trim() ||
     client.projectIndustry?.[0]?.label?.trim() ||
@@ -189,12 +188,22 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
       ? client.servicesImpact?.list ?? []
       : [];
 
-  const renderSocialWorkGrid = () => (
+  const renderMediaGrid = (
+    items: {
+      mediaType: "image" | "video";
+      url: string;
+      thumbnail: string;
+      views: string;
+      caption: string;
+    }[],
+    keyPrefix: string
+  ) => (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-      {socialItems.map((item, idx) => {
+      {items.map((item, idx) => {
+        const videoKey = `${keyPrefix}-${idx}`;
         const ytId =
           item.mediaType === "video" ? extractYouTubeId(item.url) : null;
-        const isPlaying = playingVideos.has(idx);
+        const isPlaying = playingVideos.has(videoKey);
         const thumbSrc = item.thumbnail
           ? buildCdnUrl(item.thumbnail)
           : ytId
@@ -224,7 +233,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                     onClick={() =>
                       setPlayingVideos((prev) => {
                         const next = new Set(prev);
-                        next.add(idx);
+                        next.add(videoKey);
                         return next;
                       })
                     }
@@ -293,59 +302,52 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
   );
 
   return (
-    <div className="w-full bg-white">
+    <div className="relative w-full overflow-hidden bg-white">
+      {/* Ambient pastel radial mesh matching Figma Frame 154 */}
+      <AmbientPastelBg />
+
       {/* Hero Section */}
-      <section className="relative overflow-hidden pb-16 pt-12 md:pt-16">
+      <section className="relative z-10 overflow-hidden pb-16 pt-12 md:pt-16">
         <div className="mx-auto grid max-w-[1520px] grid-cols-1 items-center gap-12 px-6 lg:grid-cols-[1.05fr_0.95fr]">
           {/* Left */}
           <div className="flex flex-col items-start">
-            <span className="rounded-full border border-black/10 bg-white px-3.5 py-1 text-[10px] font-semibold tracking-[1.2px] text-[#4a4a4a] uppercase">
+            <span className="rounded-full bg-[#f4f1ea] px-[15px] py-[6px] text-[12px] font-medium tracking-[0.5px] text-[#111218]">
               {categoryBadge}
             </span>
 
             <div className="mt-5">
-              {logoSrc ? (
-                <div className="inline-flex rounded-[12px] border border-black/[0.06] bg-white px-5 py-3 shadow-2xs">
-                  <img
-                    src={logoSrc}
-                    alt={client.projectName || "Client"}
-                    className="h-[36px] w-auto max-w-[200px] object-contain"
-                  />
-                </div>
-              ) : (
-                <h1 className="text-[36px] font-bold leading-[1.15] text-[#111111] md:text-[44px]">
-                  {client.projectName}
-                </h1>
-              )}
+              <h1 className="text-[36px] font-bold leading-[1.15] text-[#1c1d1f] md:text-[48px] xl:text-[54px]">
+                {client.projectName}
+              </h1>
             </div>
 
             {description && (
-              <p className="mt-5 text-[14px] leading-[1.7] text-[#555555] md:text-[15px]">
+              <p className="mt-5 text-[16px] leading-[28px] text-[#494c52] md:text-[18px] md:leading-[30px]">
                 {description}
               </p>
             )}
 
-            <div className="mt-7 w-full border-t border-black/[0.08]">
-              <div className="grid grid-cols-[110px_1fr] items-center border-b border-black/[0.08] py-3 text-[13px]">
-                <span className="text-[#888888]">Industry</span>
-                <span className="font-medium text-[#111111]">
+            <div className="mt-7 w-full border-t border-[#e2dcd0]">
+              <div className="grid grid-cols-[120px_1fr] items-center border-b border-[#e2dcd0] py-3.5 text-[14px]">
+                <span className="text-[#858792]">Industry</span>
+                <span className="font-medium text-[#1c1d1f]">
                   {industryLabel}
                 </span>
               </div>
-              <div className="grid grid-cols-[110px_1fr] items-center border-b border-black/[0.08] py-3 text-[13px]">
-                <span className="text-[#888888]">Services</span>
-                <span className="font-medium text-[#111111]">
+              <div className="grid grid-cols-[120px_1fr] items-center border-b border-[#e2dcd0] py-3.5 text-[14px]">
+                <span className="text-[#858792]">Services</span>
+                <span className="font-medium text-[#1c1d1f]">
                   {servicesLabel}
                 </span>
               </div>
               {client.website?.websiteUrl && (
-                <div className="grid grid-cols-[110px_1fr] items-center border-b border-black/[0.08] py-3 text-[13px]">
-                  <span className="text-[#888888]">Website</span>
+                <div className="grid grid-cols-[120px_1fr] items-center border-b border-[#e2dcd0] py-3.5 text-[14px]">
+                  <span className="text-[#858792]">Website</span>
                   <a
                     href={client.website.websiteUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="truncate font-medium text-[#111111] underline-offset-4 hover:underline"
+                    className="truncate font-medium text-[#1c1d1f] underline-offset-4 hover:underline"
                   >
                     {client.website.websiteUrl}
                   </a>
@@ -353,12 +355,11 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
               )}
             </div>
 
-            <Link
-              href="/#contact"
-              className="mt-7 inline-flex items-center justify-center rounded-full bg-[#111111] px-6 py-3 text-[13px] font-medium text-white shadow-sm transition hover:bg-black/85"
-            >
-              Book a Strategy Call
-            </Link>
+            <div className="mt-7">
+              <ActionPill href="/#contact" className="px-[28px]">
+                Book a Strategy Call
+              </ActionPill>
+            </div>
           </div>
 
           {/* Right visual */}
@@ -408,7 +409,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
               return (
                 <div
                   key={`${item.heading}-${idx}`}
-                  className="flex flex-col rounded-[18px] border border-black/[0.06] bg-white px-7 py-6 shadow-[0_8px_28px_rgba(0,0,0,0.04)]"
+                  className="flex flex-col rounded-[20px] border border-[#e2dcd0] bg-white px-7 py-6"
                 >
                   {item.heading && (
                     <span className="text-[10px] font-medium tracking-[1.2px] text-[#888888] uppercase">
@@ -444,7 +445,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
       {servicesImpactList.length > 0 ? (
         <section className="mx-auto max-w-[1520px] px-6 pb-20">
           <div className="mb-10 text-center">
-            <h2 className="text-[30px] font-bold leading-[1.2] text-[#111111] md:text-[38px]">
+            <h2 className="text-[34px] font-bold leading-[1.15] text-[#111111] md:text-[42px] xl:text-[48px]">
               {client.servicesImpact?.heading ? (
                 client.servicesImpact.heading
               ) : (
@@ -455,7 +456,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
               )}
             </h2>
             {client.servicesImpact?.description && (
-              <p className="mx-auto mt-3 max-w-[660px] text-[14px] leading-[1.6] text-[#6f6f6f]">
+              <p className="mx-auto mt-3 max-w-[680px] text-[16px] leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
                 {client.servicesImpact.description}
               </p>
             )}
@@ -468,7 +469,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
               return (
                 <div
                   key={`${item.title}-${idx}`}
-                  className="overflow-hidden rounded-[20px] border border-black/[0.08] bg-white p-5 transition-shadow hover:shadow-sm md:p-7"
+                  className="overflow-hidden rounded-[20px] border border-[#e2dcd0] bg-white p-5 transition-shadow hover:shadow-sm md:p-7"
                 >
                   <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[240px_1fr]">
                     {imgSrc && (
@@ -507,86 +508,102 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                     </div>
                   </div>
 
-                  {isOpen && (
-                    <div className="mt-6">
-                      {/* Narrative Sections inside primary service card */}
-                      {idx === 0 && sections.length > 0 && (
-                        <div className="border-t border-black/[0.08]">
-                          {sections.map((sec, sIdx) => (
-                            <div
-                              key={`${sec.heading}-${sIdx}`}
-                              className="grid grid-cols-1 gap-5 border-b border-black/[0.08] py-6 md:grid-cols-[240px_1fr]"
-                            >
-                              <div>
-                                <span className="text-[11px] font-medium text-[#9a9a9a]">
-                                  {String(sIdx + 1).padStart(2, "0")}
-                                </span>
-                                {sec.heading && (
-                                  <h4 className="mt-1 text-[17px] font-semibold text-[#111111]">
-                                    {sec.heading}
-                                  </h4>
-                                )}
-                                {sec.subHeading && (
-                                  <p className="font-serif-italic mt-0.5 text-[13px] text-[#6f6f6f]">
-                                    {sec.subHeading}
-                                  </p>
-                                )}
-                              </div>
-                              <p className="text-[13px] leading-[1.7] text-[#555555] md:text-[14px]">
-                                {stripHtml(sec.paragraph)}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                  {isOpen && (() => {
+                    const serviceSections = item.sections ?? [];
+                    const serviceMedia = (item.sliderMedia ?? [])
+                      .filter((m) => m?.url?.trim())
+                      .map((m) => ({
+                        mediaType:
+                          m.mediaType === "video"
+                            ? ("video" as const)
+                            : ("image" as const),
+                        url: m.url!.trim(),
+                        thumbnail: m.thumbnail?.trim() || "",
+                        views: m.views?.trim() || "",
+                        caption: m.caption?.trim() || "",
+                      }));
 
-                      {/* Service Metrics */}
-                      {item.metrics && item.metrics.length > 0 && (
-                        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                          {item.metrics.map((metric, mIdx) => {
-                            const { main, suffix } = splitMetricValue(
-                              metric.value
-                            );
-                            return (
+                    return (
+                      <div className="mt-6">
+                        {/* Narrative Sections per service */}
+                        {serviceSections.length > 0 && (
+                          <div className="border-t border-black/[0.08]">
+                            {serviceSections.map((sec, sIdx) => (
                               <div
-                                key={`${metric.label}-${mIdx}`}
-                                className="rounded-[14px] border border-black/[0.06] bg-white px-5 py-4"
+                                key={`${sec.heading}-${sIdx}`}
+                                className="grid grid-cols-1 gap-5 border-b border-black/[0.08] py-6 md:grid-cols-[240px_1fr]"
                               >
-                                <div className="text-[28px] font-bold leading-none text-[#1e3a5f]">
-                                  {main}
-                                  {suffix && (
-                                    <span className="font-serif-italic font-normal">
-                                      {suffix}
-                                    </span>
+                                <div>
+                                  <span className="text-[11px] font-medium text-[#9a9a9a]">
+                                    {String(sIdx + 1).padStart(2, "0")}
+                                  </span>
+                                  {sec.heading && (
+                                    <h4 className="mt-1 text-[17px] font-semibold text-[#111111]">
+                                      {sec.heading}
+                                    </h4>
+                                  )}
+                                  {sec.subHeading && (
+                                    <p className="font-serif-italic mt-0.5 text-[13px] text-[#6f6f6f]">
+                                      {sec.subHeading}
+                                    </p>
                                   )}
                                 </div>
-                                <div className="mt-1.5 text-[11px] text-[#777777]">
-                                  {metric.label}
-                                </div>
+                                <p className="text-[13px] leading-[1.7] text-[#555555] md:text-[14px]">
+                                  {stripHtml(sec.paragraph)}
+                                </p>
                               </div>
-                            );
-                          })}
-                        </div>
-                      )}
+                            ))}
+                          </div>
+                        )}
 
-                      {/* Ideas Into Action, Impact Into Evidence (Social Work Grid) */}
-                      {idx === 0 && socialItems.length > 0 && (
-                        <div className="mt-8">
-                          <h4 className="mb-5 text-center text-[18px] font-semibold text-[#111111]">
-                            {client.social?.heading?.trim() || (
-                              <>
-                                Ideas Into Action,{" "}
-                                <span className="font-serif-italic font-normal">
-                                  Impact Into Evidence.
-                                </span>
-                              </>
-                            )}
-                          </h4>
-                          {renderSocialWorkGrid()}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                        {/* Service Metrics */}
+                        {item.metrics && item.metrics.length > 0 && (
+                          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                            {item.metrics.map((metric, mIdx) => {
+                              const { main, suffix } = splitMetricValue(
+                                metric.value
+                              );
+                              return (
+                                <div
+                                  key={`${metric.label}-${mIdx}`}
+                                  className="rounded-[14px] border border-black/[0.06] bg-white px-5 py-4"
+                                >
+                                  <div className="text-[28px] font-bold leading-none text-[#1e3a5f]">
+                                    {main}
+                                    {suffix && (
+                                      <span className="font-serif-italic font-normal">
+                                        {suffix}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="mt-1.5 text-[11px] text-[#777777]">
+                                    {metric.label}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {/* Per-service Media Slider (Images & Videos) */}
+                        {serviceMedia.length > 0 && (
+                          <div className="mt-8">
+                            <h4 className="mb-5 text-center text-[18px] font-semibold text-[#111111]">
+                              {item.sliderHeading?.trim() || (
+                                <>
+                                  Ideas Into Action,{" "}
+                                  <span className="font-serif-italic font-normal">
+                                    Impact Into Evidence.
+                                  </span>
+                                </>
+                              )}
+                            </h4>
+                            {renderMediaGrid(serviceMedia, `svc-${idx}`)}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
               );
             })}
@@ -640,7 +657,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                   )}
                 </h2>
               </div>
-              {renderSocialWorkGrid()}
+              {renderMediaGrid(socialItems, "legacy-social")}
             </section>
           )}
         </>
@@ -656,16 +673,16 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
 
           <div className="relative mb-8 text-center">
             <h2 className="text-[#111111]">
-              <span className="block text-[30px] font-bold leading-[1.15] md:text-[36px]">
+              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
                 The Trust We&apos;ve Earned
               </span>
-              <span className="font-serif-italic mt-1 block text-[30px] font-normal leading-[1.15] md:text-[36px]">
+              <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
                 Hear It From Our Client.
               </span>
             </h2>
           </div>
 
-          <div className="relative mx-auto grid max-w-[960px] grid-cols-1 items-center gap-8 rounded-[24px] bg-[#faf2ea] p-6 md:grid-cols-[0.9fr_1.1fr] md:p-10">
+          <div className="relative mx-auto grid max-w-[960px] grid-cols-1 items-center gap-8 rounded-[20px] bg-[#fbf3ec] p-6 md:grid-cols-[0.9fr_1.1fr] md:p-10">
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[18px] bg-white">
               {client.test.testimonialImage ? (
                 <img
@@ -722,10 +739,10 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
         <section className="mx-auto max-w-[1520px] px-6 pb-20">
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
-              <span className="block text-[30px] font-bold leading-[1.15] md:text-[36px]">
+              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
                 The People Behind,
               </span>
-              <span className="font-serif-italic mt-1 block text-[30px] font-normal leading-[1.15] md:text-[36px]">
+              <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
                 Every Winning Campaign.
               </span>
             </h2>
@@ -766,10 +783,10 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
         <section className="mx-auto max-w-[1520px] px-6 pb-20">
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
-              <span className="block text-[30px] font-bold leading-[1.15] md:text-[36px]">
+              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
                 Related
               </span>
-              <span className="font-serif-italic block text-[30px] font-normal leading-[1.15] md:text-[36px]">
+              <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
                 Case Studies
               </span>
             </h2>
@@ -840,12 +857,9 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                   </div>
 
                   <div className="mt-7">
-                    <Link
-                      href={`/case-studies/${rel.slug}`}
-                      className="inline-flex items-center justify-center rounded-full bg-[#111111] px-5 py-2.5 text-[12px] font-medium text-white transition hover:bg-black/85"
-                    >
+                    <ActionPill href={`/case-studies/${rel.slug}`} className="h-[42px] px-[22px] text-[14px]">
                       View Project
-                    </Link>
+                    </ActionPill>
                   </div>
                 </div>
               );
@@ -861,8 +875,8 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                   aria-label={`Show related case studies page ${pIdx + 1}`}
                   onClick={() => setRelatedPage(pIdx)}
                   className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${pIdx === safeRelatedPage
-                      ? "w-6 bg-[#111111]"
-                      : "w-2 bg-black/20 hover:bg-black/40"
+                    ? "w-6 bg-[#111111]"
+                    : "w-2 bg-black/20 hover:bg-black/40"
                     }`}
                 />
               ))}
@@ -870,35 +884,6 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
           )}
         </section>
       )}
-
-      {/* Bottom CTA */}
-      <section className="mx-auto max-w-[900px] px-6 pb-20 pt-4 text-center">
-        <h2 className="text-[#111111]">
-          <span className="block text-[30px] font-bold leading-[1.15] md:text-[38px]">
-            Ready to Make Your Next Move?
-          </span>
-          <span className="font-serif-italic mt-1 block text-[30px] font-normal leading-[1.15] md:text-[38px]">
-            Let&apos;s make it meaningful.
-          </span>
-        </h2>
-        <p className="mx-auto mt-3 max-w-[560px] text-[14px] leading-[1.6] text-[#6f6f6f]">
-          Have an ambitious idea, a business challenge, or a vision for
-          what&apos;s next? Let&apos;s bring the right strategy, creativity,
-          technology, and AI together to turn it into reality.
-        </p>
-
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
-          <Link
-            href="/#contact"
-            className="rounded-full bg-[#111111] px-6 py-3 text-[13px] font-medium text-white shadow-sm transition hover:bg-black/85"
-          >
-            Book a Strategy Call
-          </Link>
-          <span className="font-serif-italic text-[14px] text-[#6f6f6f]">
-            30 minutes. No pressure. Just possibilities.
-          </span>
-        </div>
-      </section>
     </div>
   );
 }

@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ActionPill } from "./ActionPill";
 
 const NAV_ITEMS = [
-  { label: "Services", href: "#services" },
-  { label: "Products", href: "#products" },
-  { label: "AI", href: "#ai-capability" },
-  { label: "About us", href: "#team" },
-  { label: "Resources", href: "#insights" },
+  { label: "Services", href: "/services" },
+  { label: "Products", href: "/#products" },
+  { label: "AI", href: "/#ai-capability" },
+  { label: "About us", href: "/#team" },
+  { label: "Resources", href: "/blogs" },
 ];
 
 export function Header() {
@@ -30,18 +30,18 @@ export function Header() {
           className="hidden h-[44px] items-center gap-[20px] rounded-full bg-[rgba(241,241,241,0.55)] px-[22px] py-[10px] md:flex lg:gap-[34px] lg:px-[30px]"
         >
           {NAV_ITEMS.map((item) => (
-            <a
+            <Link
               key={item.label}
               href={item.href}
               className="whitespace-nowrap text-[14px] font-semibold leading-[24px] tracking-[0.4px] text-[#2b2b2b] transition-colors hover:text-[#111111] lg:text-[16px] lg:tracking-[0.5px]"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
-          <ActionPill href="#contact" className="h-[42px] px-[18px] text-[14px] md:h-[48px] md:px-[22px] md:text-[16px]">
+          <ActionPill href="/#contact" className="h-[42px] px-[18px] text-[14px] md:h-[48px] md:px-[22px] md:text-[16px]">
             Book a Call
           </ActionPill>
         </div>

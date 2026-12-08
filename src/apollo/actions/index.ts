@@ -4,20 +4,33 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import {
   ADD_CONTACTUS_FORM,
   ALL_ACTIVE_TEAM_MEMBERS,
+  ALL_CAREERS,
   ALL_CLIENTS_WEB,
   ALL_LOGOS_HOMEPAGE,
   ALL_PUBLISHED_BLOGS,
+  ALL_SERVICES,
   PUBLIC_TESTIMONIALS,
+  SERVICE_BY_SLUG,
+  SERVICES_EXPERT,
+  SERVICES_WORK,
   SINGLE_BLOG_BY_SLUG,
   SINGLE_CLIENT_BY_SLUG,
   SUBSCRIBE_NEWSLETTER,
   type AddContactusFormData,
   type AddContactusFormVars,
   type GetAllActiveTeamMemberData,
+  type GetAllCareersData,
   type GetAllClientsWebData,
   type GetAllLogoHomePageData,
   type GetAllPublishedBlogsData,
+  type GetAllServicesData,
   type GetPublicTestimonialsData,
+  type GetServiceBySlugData,
+  type GetServiceBySlugVars,
+  type GetServicesExpertData,
+  type GetServicesExpertVars,
+  type GetServicesWorkData,
+  type GetServicesWorkVars,
   type GetSingleBlogBySlugData,
   type GetSingleBlogBySlugVars,
   type GetSingleClientBySlugData,
@@ -76,4 +89,36 @@ export const useSingleBlogBySlug = (slug: string) =>
       fetchPolicy: "cache-and-network",
     }
   );
+
+export const useAllCareers = () =>
+  useQuery<GetAllCareersData>(ALL_CAREERS, {
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useAllServices = () =>
+  useQuery<GetAllServicesData>(ALL_SERVICES, {
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useServiceBySlug = (slug: string) =>
+  useQuery<GetServiceBySlugData, GetServiceBySlugVars>(SERVICE_BY_SLUG, {
+    variables: { slug },
+    skip: !slug,
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useServicesExpert = (id?: string | null) =>
+  useQuery<GetServicesExpertData, GetServicesExpertVars>(SERVICES_EXPERT, {
+    variables: { id: id || "" },
+    skip: !id,
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useServicesWork = (id?: string | null) =>
+  useQuery<GetServicesWorkData, GetServicesWorkVars>(SERVICES_WORK, {
+    variables: { id: id || "" },
+    skip: !id,
+    fetchPolicy: "cache-and-network",
+  });
+
 

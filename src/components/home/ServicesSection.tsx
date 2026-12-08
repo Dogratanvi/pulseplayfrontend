@@ -178,7 +178,7 @@ export function ServicesSection() {
         </div>
 
         <Reveal variant="up" delay={120}>
-          <ActionPill href="#contact">Explore Services</ActionPill>
+          <ActionPill href="/services">Explore Services</ActionPill>
         </Reveal>
       </div>
     </section>

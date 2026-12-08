@@ -3,14 +3,15 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useAllClientsWeb } from "@/apollo/actions";
-import { buildCdnUrl } from "@/lib/media";
+import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { buildCdnUrl, stripHtml } from "@/lib/media";
 
-const KPI_CARDS = [
-  { main: "2000", suffix: "+", label: "Project Delivered" },
-  { main: "30", suffix: "+", label: "Industries" },
-  { main: "2.5", suffix: "x", label: "Average Growth" },
-  { main: "100", suffix: "%", label: "Outcome Focused" },
-];
+function splitMetricValue(val?: string | null): { main: string; suffix: string } {
+  const raw = val?.trim() || "";
+  const match = raw.match(/^([0-9.,+-]+)\s*([a-zA-Z%+]+)?$/);
+  if (!match) return { main: raw, suffix: "" };
+  return { main: match[1] ?? raw, suffix: match[2] ?? "" };
+}
 
 const FAQS = [
   {
@@ -78,88 +79,94 @@ export function CaseStudiesListingClient() {
   }, [clients, selectedIndustry]);
 
   return (
-    <div className="w-full bg-white">
+    <div className="relative w-full overflow-hidden bg-white">
+      {/* Ambient pastel radial mesh matching Figma Frame 154 */}
+      <AmbientPastelBg />
+
       {/* Hero */}
-      <section className="mx-auto flex max-w-[1520px] flex-col items-center px-6 pb-10 pt-14 text-center md:pt-20">
+      <section className="relative z-10 mx-auto flex max-w-[1520px] flex-col items-center gap-[20px] px-6 pb-8 pt-10 text-center md:pt-14">
         <h1 className="text-[#111111]">
-          <span className="block text-[38px] font-bold leading-[1.1] tracking-[-0.02em] md:text-[48px] xl:text-[56px]">
+          <span className="block text-[40px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[54px] xl:text-[64px] xl:leading-[1.12]">
             Real Brands.
           </span>
-          <span className="font-serif-italic mt-1 block text-[40px] font-normal leading-[1.1] md:text-[50px] xl:text-[58px]">
+          <span className="font-serif-italic mt-1 block text-[44px] font-normal leading-[1.15] md:text-[58px] xl:text-[64px] xl:leading-[1.15]">
             Measurable Impact.
           </span>
         </h1>
-        <p className="mt-5 max-w-[640px] text-[15px] font-normal leading-[1.6] text-[#6f6f6f] md:text-[16px]">
+        <p className="max-w-[900px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
           Every partnership starts with a challenge and creates an opportunity.
           Explore the stories, strategies, and outcomes behind the brands
           we&apos;ve helped move forward.
         </p>
-
-        {/* 4 KPI Cards */}
-        <div className="mt-10 grid w-full max-w-[1520px] grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
-          {KPI_CARDS.map((card) => (
-            <div
-              key={card.label}
-              className="flex flex-col items-start rounded-[16px] border border-black/[0.06] bg-white px-6 py-5 text-left shadow-[0_6px_24px_rgba(0,0,0,0.04)]"
-            >
-              <div className="text-[32px] font-bold leading-none tracking-[-0.02em] text-[#111111] md:text-[38px]">
-                {card.main}
-                <span className="font-serif-italic font-normal">
-                  {card.suffix}
-                </span>
-              </div>
-              <p className="mt-2.5 text-[12px] font-normal text-[#6f6f6f]">
-                {card.label}
-              </p>
-            </div>
-          ))}
-        </div>
       </section>
 
       {/* Controls + Grid/List */}
-      <section className="mx-auto max-w-[1520px] px-6 pb-20 pt-6">
-        <div className="mb-8 flex items-center justify-between">
-          <div className="flex items-center gap-3 text-[11px] font-medium tracking-[1.2px]">
+      <section className="relative z-10 mx-auto max-w-[1520px] px-6 pb-20 pt-4">
+        <div className="mb-6 flex items-center justify-between">
+          {/* Icon View Toggle */}
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
+              aria-label="List view"
               onClick={() => setViewMode("list")}
-              className={`cursor-pointer uppercase transition-colors ${
+              className={`flex size-9 cursor-pointer items-center justify-center rounded-[10px] border transition ${
                 viewMode === "list"
-                  ? "font-semibold text-[#111111]"
-                  : "text-[#9a9a9a] hover:text-[#111111]"
+                  ? "border-[#111111] bg-[#111111] text-white"
+                  : "border-[#e2dcd0] bg-white text-[#6f6f6f] hover:border-black/30 hover:text-[#111111]"
               }`}
             >
-              List
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M2.5 4h11M2.5 8h11M2.5 12h11"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
             </button>
             <button
               type="button"
+              aria-label="Grid view"
               onClick={() => setViewMode("grid")}
-              className={`cursor-pointer uppercase transition-colors ${
+              className={`flex size-9 cursor-pointer items-center justify-center rounded-[10px] border transition ${
                 viewMode === "grid"
-                  ? "font-semibold text-[#111111]"
-                  : "text-[#9a9a9a] hover:text-[#111111]"
+                  ? "border-[#111111] bg-[#111111] text-white"
+                  : "border-[#e2dcd0] bg-white text-[#6f6f6f] hover:border-black/30 hover:text-[#111111]"
               }`}
             >
-              Grid
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
+                <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
+                <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
+                <rect x="9" y="9" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
             </button>
           </div>
 
+          {/* Filter Button */}
           <div className="relative">
             <button
               type="button"
               onClick={() => setFilterOpen((prev) => !prev)}
-              className="flex cursor-pointer items-center gap-2 text-[11px] font-medium tracking-[1.2px] text-[#6f6f6f] uppercase transition-colors hover:text-[#111111]"
+              className="flex cursor-pointer items-center gap-2 rounded-full border border-[#e2dcd0] bg-white px-4 py-2 text-[13px] font-medium text-[#111218] transition hover:border-black/30 hover:bg-[#f4f1ea]/50"
             >
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M2 3.5h12l-4.5 5.2v3.8l-3 1.5V8.7L2 3.5z"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinejoin="round"
+                />
+              </svg>
               <span>
                 {selectedIndustry === "All"
                   ? "Filter"
-                  : `Filter: ${selectedIndustry}`}
+                  : selectedIndustry}
               </span>
-              <span className="text-[10px]">{filterOpen ? "▲" : "▼"}</span>
             </button>
 
             {filterOpen && (
-              <div className="absolute right-0 z-20 mt-2 min-w-[210px] rounded-[12px] border border-black/[0.08] bg-white p-1.5 shadow-lg">
+              <div className="absolute right-0 z-20 mt-2 min-w-[210px] rounded-[14px] border border-[#e2dcd0] bg-white p-1.5 shadow-lg">
                 {industries.map((ind) => (
                   <button
                     key={ind}
@@ -168,10 +175,10 @@ export function CaseStudiesListingClient() {
                       setSelectedIndustry(ind);
                       setFilterOpen(false);
                     }}
-                    className={`block w-full cursor-pointer rounded-[8px] px-3 py-2 text-left text-[13px] transition-colors ${
+                    className={`block w-full cursor-pointer rounded-[10px] px-3 py-2 text-left text-[13px] transition-colors ${
                       selectedIndustry === ind
                         ? "bg-[#111111] font-medium text-white"
-                        : "text-[#4a4a4a] hover:bg-black/[0.04]"
+                        : "text-[#4a4a4a] hover:bg-[#f4f1ea]"
                     }`}
                   >
                     {ind}
@@ -183,18 +190,27 @@ export function CaseStudiesListingClient() {
         </div>
 
         {loading && clients.length === 0 ? (
-          <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-[20px] sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 8 }).map((_, idx) => (
-              <div key={idx} className="animate-pulse">
-                <div className="aspect-[4/3] w-full rounded-[18px] bg-black/[0.05]" />
-                <div className="mt-3 h-3 w-20 rounded bg-black/[0.05]" />
-                <div className="mt-2 h-4 w-36 rounded bg-black/[0.07]" />
-                <div className="mt-1.5 h-3 w-24 rounded bg-black/[0.04]" />
+              <div
+                key={idx}
+                className="animate-pulse rounded-[20px] border border-[#e2dcd0] bg-white px-[10px] pb-[20px] pt-[10px]"
+              >
+                <div className="h-[200px] w-full rounded-[15px] bg-[#eae4d8]" />
+                <div className="mt-[18px] px-[8px]">
+                  <div className="h-4 w-24 rounded-full bg-black/[0.05]" />
+                  <div className="mt-2.5 h-5 w-40 rounded bg-black/[0.07]" />
+                  <div className="mt-4 grid grid-cols-3 gap-2">
+                    <div className="h-8 rounded bg-black/[0.04]" />
+                    <div className="h-8 rounded bg-black/[0.04]" />
+                    <div className="h-8 rounded bg-black/[0.04]" />
+                  </div>
+                </div>
               </div>
             ))}
           </div>
         ) : filteredClients.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-[20px] border border-black/[0.06] py-16 text-center">
+          <div className="flex flex-col items-center justify-center rounded-[20px] border border-[#e2dcd0] bg-white py-16 text-center">
             <p className="text-[16px] font-medium text-[#111111]">
               No case studies found
             </p>
@@ -203,55 +219,83 @@ export function CaseStudiesListingClient() {
             </p>
           </div>
         ) : viewMode === "grid" ? (
-          <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-[20px] sm:grid-cols-2 lg:grid-cols-4">
             {filteredClients.map((client) => {
-              const logoSrc = buildCdnUrl(
-                client.projectLogo || client.projectLogoTransparent
+              const cardImg = buildCdnUrl(
+                client.sliderImage ||
+                  client.projectLogo ||
+                  client.projectLogoTransparent
               );
               const industry =
-                client.projectIndustry
-                  ?.map((i) => i.label?.trim())
-                  .filter(Boolean)
-                  .join(", ") || "Digital Growth";
+                client.projectIndustry?.[0]?.label?.trim() || "Case Study";
+              const cardKpis =
+                client.kpi?.kpi !== false
+                  ? (client.kpi?.list ?? []).slice(0, 3)
+                  : [];
 
               return (
                 <Link
                   key={client.id}
                   href={`/case-studies/${client.slug}`}
-                  className="group flex flex-col"
+                  className="group flex flex-col justify-between gap-[18px] rounded-[20px] border border-[#e2dcd0] bg-white px-[10px] pb-[20px] pt-[10px] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(0,0,0,0.07)]"
                 >
-                  <div
-                    className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[18px] border border-black/[0.06] p-8 transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)]"
-                    style={{
-                      backgroundColor: client.clientColorTheme || "#ffffff",
-                    }}
-                  >
-                    {logoSrc ? (
-                      <img
-                        src={logoSrc}
-                        alt={client.projectName || "Client logo"}
-                        className="max-h-[70%] max-w-[75%] object-contain transition-transform duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <span className="text-[18px] font-semibold text-[#111111]">
-                        {client.projectName}
+                  <div className="flex flex-col gap-[18px]">
+                    <div
+                      className="relative flex h-[200px] w-full items-center justify-center overflow-hidden rounded-[15px] bg-[#eae4d8]"
+                      style={{
+                        backgroundColor: client.clientColorTheme || "#eae4d8",
+                      }}
+                    >
+                      {cardImg ? (
+                        <img
+                          src={cardImg}
+                          alt={client.projectName || "Case study"}
+                          className="size-full object-contain p-4 transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <span className="text-[18px] font-bold text-[#111218]">
+                          {client.projectName}
+                        </span>
+                      )}
+                      <span className="absolute left-[14px] top-[14px] rounded-full bg-[#f4f1ea]/85 px-[15px] py-[6px] text-[12px] font-medium leading-[16px] tracking-[0.5px] text-[#111218] backdrop-blur-sm">
+                        {industry}
                       </span>
-                    )}
+                    </div>
+
+                    <div className="flex flex-col gap-[10px] px-[8px]">
+                      <h2 className="line-clamp-2 text-[18px] font-bold leading-[1.35] text-[#111218] transition-colors group-hover:text-black/75">
+                        {client.projectName}
+                      </h2>
+
+                      {cardKpis.length > 0 && (
+                        <div className="mt-2 grid grid-cols-3 gap-2">
+                          {cardKpis.map((k, kIdx) => {
+                            const { main, suffix } = splitMetricValue(k.number);
+                            return (
+                              <div key={`${k.heading}-${kIdx}`}>
+                                <div className="text-[22px] font-bold leading-none text-[#111218]">
+                                  {main}
+                                  {suffix && (
+                                    <span className="font-serif-italic font-normal">
+                                      {suffix}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="mt-1 line-clamp-1 text-[12px] text-[#858792]">
+                                  {k.text || k.heading}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="mt-3.5 flex flex-col">
-                    <span className="text-[11px] font-normal text-[#888888]">
-                      {industry}
+                  <div className="px-[8px] pt-1">
+                    <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#111218] underline underline-offset-4">
+                      View Case Study
                     </span>
-                    <h2 className="mt-0.5 text-[15px] font-medium leading-[1.3] text-[#111111] transition-colors group-hover:text-black/70">
-                      {client.projectName}
-                    </h2>
-                    {client.location && (
-                      <span className="mt-0.5 text-[11px] font-normal text-[#888888]">
-                        {client.location}
-                      </span>
-                    )}
-                    <div className="mt-4 h-px w-full bg-black/[0.08]" />
                   </div>
                 </Link>
               );
@@ -260,57 +304,56 @@ export function CaseStudiesListingClient() {
         ) : (
           <div className="flex flex-col gap-4">
             {filteredClients.map((client) => {
-              const logoSrc = buildCdnUrl(
-                client.projectLogo || client.projectLogoTransparent
+              const cardImg = buildCdnUrl(
+                client.sliderImage ||
+                  client.projectLogo ||
+                  client.projectLogoTransparent
               );
               const industry =
-                client.projectIndustry
-                  ?.map((i) => i.label?.trim())
-                  .filter(Boolean)
-                  .join(", ") || "Digital Growth";
+                client.projectIndustry?.[0]?.label?.trim() || "Case Study";
+              const desc = stripHtml(client.landingDescription);
 
               return (
                 <Link
                   key={client.id}
                   href={`/case-studies/${client.slug}`}
-                  className="group flex flex-col items-start justify-between gap-4 rounded-[18px] border border-black/[0.06] bg-white p-5 transition-all hover:shadow-[0_10px_28px_rgba(0,0,0,0.06)] sm:flex-row sm:items-center"
+                  className="group flex flex-col items-start justify-between gap-4 rounded-[20px] border border-[#e2dcd0] bg-white p-5 transition-all hover:shadow-[0_10px_28px_rgba(0,0,0,0.06)] sm:flex-row sm:items-center"
                 >
                   <div className="flex items-center gap-5">
                     <div
-                      className="flex h-[72px] w-[104px] shrink-0 items-center justify-center rounded-[12px] border border-black/[0.06] p-3"
+                      className="flex h-[76px] w-[120px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-[#e2dcd0]/60 p-2"
                       style={{
-                        backgroundColor: client.clientColorTheme || "#ffffff",
+                        backgroundColor: client.clientColorTheme || "#eae4d8",
                       }}
                     >
-                      {logoSrc ? (
+                      {cardImg ? (
                         <img
-                          src={logoSrc}
-                          alt={client.projectName || "Client logo"}
+                          src={cardImg}
+                          alt={client.projectName || "Case study"}
                           className="max-h-full max-w-full object-contain"
                         />
                       ) : (
-                        <span className="text-[13px] font-semibold text-[#111111]">
+                        <span className="text-[13px] font-bold text-[#111218]">
                           {client.projectName}
                         </span>
                       )}
                     </div>
                     <div>
-                      <span className="text-[11px] text-[#888888]">
+                      <span className="inline-block rounded-full bg-[#f4f1ea] px-3 py-1 text-[12px] font-medium tracking-[0.3px] text-[#111218]">
                         {industry}
-                        {client.location ? ` · ${client.location}` : ""}
                       </span>
-                      <h2 className="mt-0.5 text-[17px] font-semibold text-[#111111]">
+                      <h2 className="mt-1.5 text-[18px] font-bold text-[#111218]">
                         {client.projectName}
                       </h2>
-                      {client.landingDescription && (
-                        <p className="mt-1 line-clamp-1 max-w-[600px] text-[13px] text-[#6f6f6f]">
-                          {client.landingDescription}
+                      {desc && (
+                        <p className="mt-1 line-clamp-1 max-w-[600px] text-[14px] text-[#858792]">
+                          {desc}
                         </p>
                       )}
                     </div>
                   </div>
-                  <span className="shrink-0 text-[13px] font-medium text-[#111111] transition-transform group-hover:translate-x-1">
-                    View Case Study →
+                  <span className="shrink-0 text-[13px] font-semibold text-[#111218] underline underline-offset-4">
+                    View Case Study
                   </span>
                 </Link>
               );
@@ -324,14 +367,14 @@ export function CaseStudiesListingClient() {
         <div className="mx-auto flex max-w-[820px] flex-col items-center gap-[40px] px-6">
           <div className="flex flex-col items-center gap-3 text-center">
             <h2 className="text-[#111111]">
-              <span className="block text-[32px] font-bold leading-[1.15] md:text-[40px]">
+              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
                 Everything You Need to Know,
               </span>
-              <span className="font-serif-italic block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+              <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
                 All in One Place.
               </span>
             </h2>
-            <p className="max-w-[560px] text-[15px] leading-[1.6] text-[#6f6f6f]">
+            <p className="max-w-[620px] text-[16px] leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
               Everything you need to know about our services, products, AI
               capabilities, and how we turn ambitious ideas into meaningful
               outcomes.
@@ -360,7 +403,7 @@ export function CaseStudiesListingClient() {
                       <span className="font-serif-italic text-[14px] text-[#b0b0b0]">
                         {faq.num}
                       </span>
-                      <span className="text-[15px] font-medium text-[#111111] md:text-[16px]">
+                      <span className="text-[16px] font-medium text-[#111111] md:text-[18px]">
                         {faq.question}
                       </span>
                     </div>
@@ -375,7 +418,7 @@ export function CaseStudiesListingClient() {
                     </span>
                   </button>
                   {isOpen && (
-                    <p className="mt-3 pl-10 text-[14px] leading-[22px] text-[#6f6f6f]">
+                    <p className="mt-3 pl-10 text-[15px] leading-[24px] text-[#6f6f6f]">
                       {faq.answer}
                     </p>
                   )}
@@ -388,4 +431,3 @@ export function CaseStudiesListingClient() {
     </div>
   );
 }
-
