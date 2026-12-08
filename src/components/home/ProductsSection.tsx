@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useAllActiveProducts } from "@/apollo/actions";
+import { buildCdnUrl, stripHtml } from "@/lib/media";
 import { ActionPill } from "./ActionPill";
 import { Reveal } from "./Reveal";
 import { ImageReveal } from "./PremiumMotion";
@@ -10,12 +12,21 @@ interface ProductItem {
   title: string;
   description: string;
   tags: string[];
-  bgClass: string;
+  bgColor: string;
   image: string;
   imageFit?: "cover" | "contain";
+  href: string;
 }
 
-const PRODUCTS: ProductItem[] = [
+const FALLBACK_BG_COLORS = [
+  "#eae4ff",
+  "#f7e9d6",
+  "#dff1f2",
+  "#f5e5ec",
+  "#e9e7df",
+];
+
+const FALLBACK_PRODUCTS: ProductItem[] = [
   {
     number: "01",
     title: "Thrico - Thriving Communities",
@@ -30,9 +41,10 @@ const PRODUCTS: ProductItem[] = [
       "Stories & Moments",
       "+15",
     ],
-    bgClass: "bg-[#eae4ff]",
+    bgColor: "#eae4ff",
     image: "/images/home/d7afe.png",
     imageFit: "cover",
+    href: "/products",
   },
   {
     number: "02",
@@ -48,9 +60,10 @@ const PRODUCTS: ProductItem[] = [
       "HR & Recruitment",
       "+5",
     ],
-    bgClass: "bg-[#f7e9d6]",
+    bgColor: "#f7e9d6",
     image: "/images/home/06dd7.png",
     imageFit: "cover",
+    href: "/products",
   },
   {
     number: "03",
@@ -63,9 +76,10 @@ const PRODUCTS: ProductItem[] = [
       "Speaker & Session Management",
       "Meeting Room",
     ],
-    bgClass: "bg-[#dff1f2]",
+    bgColor: "#dff1f2",
     image: "/images/home/ea11a.png",
     imageFit: "cover",
+    href: "/products",
   },
   {
     number: "04",
@@ -73,9 +87,10 @@ const PRODUCTS: ProductItem[] = [
     description:
       "We build purpose-driven platforms that simplify scholarship management and modernize university admissions.",
     tags: ["Scholarship Portal", "Custom CMS", "Admission Portal"],
-    bgClass: "bg-[#f5e5ec]",
+    bgColor: "#f5e5ec",
     image: "/images/home/d7435.png",
     imageFit: "contain",
+    href: "/products",
   },
   {
     number: "05",
@@ -90,14 +105,52 @@ const PRODUCTS: ProductItem[] = [
       "AI-Powered Search",
       "Resource Library",
     ],
-    bgClass: "bg-[#e9e7df]",
+    bgColor: "#e9e7df",
     image: "/images/home/0cd36.png",
     imageFit: "cover",
+    href: "/products",
   },
 ];
 
 export function ProductsSection() {
+  const { data } = useAllActiveProducts();
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
+
+  const products = useMemo<ProductItem[]>(() => {
+    const apiList = (data?.getAllActiveProduct ?? []).filter(
+      (p) => p.status !== false && p.slug
+    );
+    if (apiList.length === 0) return FALLBACK_PRODUCTS;
+
+    return apiList.map((p, idx) => {
+      const rawTags = (p.tags ?? [])
+        .map((t) => t?.trim())
+        .filter((t): t is string => Boolean(t));
+      const visible = rawTags.slice(0, 6);
+      const extra = rawTags.length - visible.length;
+      const tags = extra > 0 ? [...visible, `+${extra}`] : visible;
+
+      return {
+        number: String(idx + 1).padStart(2, "0"),
+        title: p.productName?.trim() || "Product",
+        description:
+          p.heroSection?.paragraph?.trim() || stripHtml(p.para) || "",
+        tags,
+        bgColor:
+          p.cardBgColor?.trim() ||
+          FALLBACK_BG_COLORS[idx % FALLBACK_BG_COLORS.length],
+        image:
+          buildCdnUrl(
+            p.heroSection?.image ||
+              p.image?.mobile ||
+              p.image?.dashBoard ||
+              p.image?.laptop
+          ) || FALLBACK_PRODUCTS[idx % FALLBACK_PRODUCTS.length].image,
+        imageFit: "cover",
+        href: `/products/${p.slug}`,
+      };
+    });
+  }, [data]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -163,7 +216,7 @@ export function ProductsSection() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [products]);
 
   return (
     <section
@@ -221,14 +274,17 @@ export function ProductsSection() {
 
         {/* Split-layout product cards matching Figma (text left, image right) */}
         <div className="flex w-full flex-col gap-[20px]">
-          {PRODUCTS.map((product, idx) => (
+          {products.map((product, idx) => (
             <article
-              key={product.number}
+              key={`${product.number}-${product.title}`}
               ref={(el) => {
                 cardRefs.current[idx] = el;
               }}
-              style={{ transformOrigin: "bottom center" }}
-              className={`group flex w-full flex-col items-stretch justify-between gap-4 overflow-hidden rounded-[24px] border border-[rgba(17,17,17,0.06)] p-[16px] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.08)] will-change-[transform,opacity] sm:p-[20px] lg:flex-row ${product.bgClass}`}
+              style={{
+                transformOrigin: "bottom center",
+                backgroundColor: product.bgColor,
+              }}
+              className="group flex w-full flex-col items-stretch justify-between gap-4 overflow-hidden rounded-[24px] border border-[rgba(17,17,17,0.06)] p-[16px] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.08)] will-change-[transform,opacity] sm:p-[20px] lg:flex-row"
             >
               {/* Left content column */}
               <div className="flex flex-1 flex-col justify-between gap-8 p-[12px] sm:p-[20px]">
@@ -257,7 +313,7 @@ export function ProductsSection() {
                     ))}
                   </div>
 
-                  <ActionPill href="#contact">Know More</ActionPill>
+                  <ActionPill href={product.href}>Know More</ActionPill>
                 </div>
               </div>
 

@@ -7,8 +7,10 @@ import {
   ALL_CAREERS,
   ALL_CLIENTS_WEB,
   ALL_LOGOS_HOMEPAGE,
+  ALL_ACTIVE_PRODUCTS,
   ALL_PUBLISHED_BLOGS,
   ALL_SERVICES,
+  PRODUCT_BY_SLUG,
   PUBLIC_TESTIMONIALS,
   SERVICE_BY_SLUG,
   SERVICES_EXPERT,
@@ -18,12 +20,15 @@ import {
   SUBSCRIBE_NEWSLETTER,
   type AddContactusFormData,
   type AddContactusFormVars,
+  type GetAllActiveProductsData,
   type GetAllActiveTeamMemberData,
   type GetAllCareersData,
   type GetAllClientsWebData,
   type GetAllLogoHomePageData,
   type GetAllPublishedBlogsData,
   type GetAllServicesData,
+  type GetProductBySlugData,
+  type GetProductBySlugVars,
   type GetPublicTestimonialsData,
   type GetServiceBySlugData,
   type GetServiceBySlugVars,
@@ -118,6 +123,18 @@ export const useServicesWork = (id?: string | null) =>
   useQuery<GetServicesWorkData, GetServicesWorkVars>(SERVICES_WORK, {
     variables: { id: id || "" },
     skip: !id,
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useAllActiveProducts = () =>
+  useQuery<GetAllActiveProductsData>(ALL_ACTIVE_PRODUCTS, {
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useProductBySlug = (slug: string) =>
+  useQuery<GetProductBySlugData, GetProductBySlugVars>(PRODUCT_BY_SLUG, {
+    variables: { slug },
+    skip: !slug,
     fetchPolicy: "cache-and-network",
   });
 

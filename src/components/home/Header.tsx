@@ -3,7 +3,7 @@ import { ActionPill } from "./ActionPill";
 
 const NAV_ITEMS = [
   { label: "Services", href: "/services" },
-  { label: "Products", href: "/#products" },
+  { label: "Products", href: "/products" },
   { label: "AI", href: "/#ai-capability" },
   { label: "About us", href: "/#team" },
   { label: "Resources", href: "/blogs" },

@@ -766,5 +766,226 @@ export const SERVICES_WORK = gql`
   }
 `;
 
+export interface ProductHeroSection {
+  title?: string | null;
+  image?: string | null;
+  paragraph?: string | null;
+}
+
+export interface ProductCardItem {
+  title?: string | null;
+  description?: string | null;
+  tags?: (string | null)[] | null;
+  link?: string | null;
+  bgColor?: string | null;
+}
+
+export interface ProductCardsSection {
+  enabled?: boolean | null;
+  heading?: string | null;
+  subHeading?: string | null;
+  description?: string | null;
+  list?: ProductCardItem[] | null;
+}
+
+export interface ProductInfraItem {
+  title?: string | null;
+  description?: string | null;
+  tags?: (string | null)[] | null;
+}
+
+export interface ProductInfraSection {
+  enabled?: boolean | null;
+  heading?: string | null;
+  subHeading?: string | null;
+  description?: string | null;
+  list?: ProductInfraItem[] | null;
+}
+
+export interface ProductTrustedPartnersSection {
+  enabled?: boolean | null;
+  heading?: string | null;
+  subHeading?: string | null;
+  partners?: CaseStudyClient[] | null;
+}
+
+export interface ProductFaqItem {
+  question?: string | null;
+  answer?: string | null;
+}
+
+export interface ProductFaqSection {
+  enabled?: boolean | null;
+  heading?: string | null;
+  subHeading?: string | null;
+  description?: string | null;
+  list?: ProductFaqItem[] | null;
+}
+
+export interface ProductKeyFeature {
+  title?: string | null;
+  svg?: string | null;
+  paragraph?: string | null;
+}
+
+export interface ProductItemData {
+  id: string;
+  productName?: string | null;
+  slug?: string | null;
+  status?: boolean | null;
+  sort?: number | null;
+  cardBgColor?: string | null;
+  tags?: (string | null)[] | null;
+  platform?: string | null;
+  builtFor?: string | null;
+  website?: string | null;
+  ctaText?: string | null;
+  ctaLink?: string | null;
+  para?: string | null;
+  para2?: string | null;
+  image?: {
+    laptop?: string | null;
+    dashBoard?: string | null;
+    mobile?: string | null;
+  } | null;
+  heroSection?: ProductHeroSection | null;
+  cardsSection?: ProductCardsSection | null;
+  infrastructureSection?: ProductInfraSection | null;
+  trustedPartnersSection?: ProductTrustedPartnersSection | null;
+  teamSectionHeading?: string | null;
+  teamSectionSubHeading?: string | null;
+  experts?: BackendTeamMember[] | null;
+  keyFeatures?: ProductKeyFeature[] | null;
+  faqSection?: ProductFaqSection | null;
+  seo?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    keyword?: (string | null)[] | null;
+  } | null;
+}
+
+const PRODUCT_FIELDS = `
+  id
+  productName
+  slug
+  status
+  sort
+  cardBgColor
+  tags
+  platform
+  builtFor
+  website
+  ctaText
+  ctaLink
+  para
+  para2
+  image {
+    laptop
+    dashBoard
+    mobile
+  }
+  heroSection {
+    title
+    image
+    paragraph
+  }
+  cardsSection {
+    enabled
+    heading
+    subHeading
+    description
+    list {
+      title
+      description
+      tags
+      link
+      bgColor
+    }
+  }
+  infrastructureSection {
+    enabled
+    heading
+    subHeading
+    description
+    list {
+      title
+      description
+      tags
+    }
+  }
+  trustedPartnersSection {
+    enabled
+    heading
+    subHeading
+    partners {
+      id
+      projectName
+      projectLogo
+      projectLogoTransparent
+      sliderImage
+      clientColorTheme
+      slug
+    }
+  }
+  teamSectionHeading
+  teamSectionSubHeading
+  experts {
+    id
+    memberName
+    memberDesignation
+    memberAvatar
+    memberCover
+    slug
+  }
+  keyFeatures {
+    title
+    svg
+    paragraph
+  }
+  faqSection {
+    enabled
+    heading
+    subHeading
+    description
+    list {
+      question
+      answer
+    }
+  }
+`;
+
+export interface GetAllActiveProductsData {
+  getAllActiveProduct: ProductItemData[];
+}
+
+export const ALL_ACTIVE_PRODUCTS = gql`
+  query GetAllActiveProduct {
+    getAllActiveProduct {
+      ${PRODUCT_FIELDS}
+    }
+  }
+`;
+
+export interface GetProductBySlugVars {
+  slug: string;
+}
+
+export interface GetProductBySlugData {
+  getProductBySlug: ProductItemData | null;
+}
+
+export const PRODUCT_BY_SLUG = gql`
+  query GetProductBySlug($slug: String!) {
+    getProductBySlug(slug: $slug) {
+      ${PRODUCT_FIELDS}
+      seo {
+        metaTitle
+        metaDescription
+        keyword
+      }
+    }
+  }
+`;
+
 
 
