@@ -6,6 +6,7 @@ import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-moti
 
 interface ActionPillProps {
   href?: string;
+  external?: boolean;
   children: ReactNode;
   className?: string;
   onClick?: () => void;
@@ -18,6 +19,7 @@ interface ActionPillProps {
  */
 export function ActionPill({
   href,
+  external = false,
   children,
   className = "",
   onClick,
@@ -60,6 +62,13 @@ export function ActionPill({
   };
 
   if (href) {
+    if (external) {
+      return (
+        <motion.span onMouseMove={handleMouseMove} onMouseLeave={reset} {...motionProps} className="inline-flex">
+          <a href={href} target="_blank" rel="noopener noreferrer" className={`${baseClass}${className}`}>{inner}</a>
+        </motion.span>
+      );
+    }
     return (
       <motion.span onMouseMove={handleMouseMove} onMouseLeave={reset} {...motionProps} className="inline-flex">
         <Link href={href} className={`${baseClass}${className}`}>{inner}</Link>
