@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
@@ -27,11 +30,44 @@ export function LegalPageLayout({
   lastUpdated,
   sections,
 }: LegalPageLayoutProps) {
+  const [activeId, setActiveId] = useState(sections[0]?.id ?? "");
+
+  useEffect(() => {
+    if (sections.length === 0) return;
+
+    const handleScroll = () => {
+      const offset = 150;
+      let current = sections[0].id;
+
+      for (const sec of sections) {
+        const el = document.getElementById(sec.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= offset) {
+          current = sec.id;
+        }
+      }
+
+      // Highlight the last section when scrolled to the bottom of the page
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 40
+      ) {
+        current = sections[sections.length - 1].id;
+      }
+
+      setActiveId(current);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [sections]);
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-white text-[#111111]">
       <Header />
 
-      <main className="relative flex-1 overflow-hidden bg-white">
+      <main className="relative flex-1 overflow-x-clip bg-white">
         <AmbientPastelBg />
 
         {/* Page Hero */}
@@ -62,26 +98,38 @@ export function LegalPageLayout({
 
         {/* Content Body */}
         <section className="relative z-10 mx-auto max-w-[1200px] px-6 pb-20 md:pb-28">
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[260px_1fr]">
-            {/* Sticky Sidebar Navigation */}
-            <aside className="flex flex-col gap-5 lg:sticky lg:top-[104px]">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[270px_1fr]">
+            {/* Sticky Sidebar Navigation with Active Scroll-Spy */}
+            <aside className="flex flex-col gap-5 lg:sticky lg:top-[110px] lg:self-start">
               <div className="rounded-[20px] border border-black/[0.06] bg-white/90 p-5 shadow-[0_12px_36px_-18px_rgba(17,17,17,0.08)] backdrop-blur-sm">
                 <p className="mb-3 text-[12px] font-semibold tracking-[0.8px] text-[#8a8a8a] uppercase">
                   On This Page
                 </p>
-                <nav aria-label="Table of contents" className="flex flex-col gap-2">
-                  {sections.map((sec) => (
-                    <a
-                      key={sec.id}
-                      href={`#${sec.id}`}
-                      className="flex items-baseline gap-2.5 rounded-[10px] px-2.5 py-1.5 text-[13.5px] text-[#5c5c5c] transition-colors hover:bg-[#f6f5f4] hover:text-[#111111]"
-                    >
-                      <span className="font-serif-italic text-[14px] text-[#9a9a9a]">
-                        {sec.num}
-                      </span>
-                      <span className="leading-[1.35]">{sec.title}</span>
-                    </a>
-                  ))}
+                <nav aria-label="Table of contents" className="flex flex-col gap-1.5">
+                  {sections.map((sec) => {
+                    const isActive = activeId === sec.id;
+                    return (
+                      <a
+                        key={sec.id}
+                        href={`#${sec.id}`}
+                        onClick={() => setActiveId(sec.id)}
+                        className={`flex items-baseline gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] transition-all duration-200 ${
+                          isActive
+                            ? "bg-[#111111] font-medium text-white shadow-[0_6px_16px_-8px_rgba(17,17,17,0.45)]"
+                            : "text-[#5c5c5c] hover:bg-[#f6f5f4] hover:text-[#111111]"
+                        }`}
+                      >
+                        <span
+                          className={`font-serif-italic text-[14px] ${
+                            isActive ? "text-white/70" : "text-[#9a9a9a]"
+                          }`}
+                        >
+                          {sec.num}
+                        </span>
+                        <span className="leading-[1.35]">{sec.title}</span>
+                      </a>
+                    );
+                  })}
                 </nav>
               </div>
             </aside>
@@ -169,4 +217,3 @@ export function LegalPageLayout({
     </div>
   );
 }
-
