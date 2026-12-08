@@ -1,22 +1,37 @@
+import { Suspense } from "react";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { SubServiceDetailClient } from "@/components/services/SubServiceDetailClient";
 
-export default async function SubServiceDetailPage({
+async function SubServiceDetailContent({
   params,
 }: {
   params: Promise<{ slug: string; subSlug: string }>;
 }) {
   const { slug, subSlug } = await params;
+  return <SubServiceDetailClient parentSlug={slug} subSlug={subSlug} />;
+}
 
+export default function SubServiceDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string; subSlug: string }>;
+}) {
   return (
     <div className="flex min-h-screen w-full flex-col bg-white text-[#111111]">
       <Header />
       <main className="flex-1">
-        <SubServiceDetailClient parentSlug={slug} subSlug={subSlug} />
+        <Suspense
+          fallback={
+            <div className="mx-auto flex min-h-[60vh] max-w-[1520px] items-center justify-center px-6">
+              <span className="size-10 animate-spin rounded-full border-[3px] border-[#111111]/15 border-t-[#111111]" />
+            </div>
+          }
+        >
+          <SubServiceDetailContent params={params} />
+        </Suspense>
       </main>
       <Footer />
     </div>
   );
 }
-
