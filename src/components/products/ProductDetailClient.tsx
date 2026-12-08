@@ -8,13 +8,15 @@ import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
 
 const CARD_PASTEL_BG = [
-  "#f3f0ff",
-  "#eef4fa",
-  "#eff5ee",
-  "#fbf3ec",
-  "#fbedf0",
-  "#f3f6dc",
+  "#F3F0FF",
+  "#EEF4FA",
+  "#F0F6EC",
+  "#FBF2E9",
+  "#FCECEE",
+  "#F2F6D8",
 ];
+
+const BLOOD_GROUP_PATTERN = /^(A|B|AB|O)[+-]$/i;
 
 const DEFAULT_FAQS = [
   {
@@ -263,9 +265,15 @@ export function ProductDetailClient({ slug }: { slug: string }) {
 
           <div className="grid grid-cols-1 gap-[20px] md:grid-cols-2 lg:grid-cols-3">
             {cards.map((card, idx) => {
-              const cardBg =
-                card.bgColor?.trim() ||
-                CARD_PASTEL_BG[idx % CARD_PASTEL_BG.length];
+              const allSameDefaultBg = cards.every(
+                (c) =>
+                  !c.bgColor?.trim() ||
+                  c.bgColor.trim().toUpperCase() === "#F3F0FF"
+              );
+              const cardBg = allSameDefaultBg
+                ? CARD_PASTEL_BG[idx % CARD_PASTEL_BG.length]
+                : card.bgColor?.trim() ||
+                  CARD_PASTEL_BG[idx % CARD_PASTEL_BG.length];
               const cardTags = (card.tags ?? [])
                 .map((t) => t?.trim())
                 .filter((t): t is string => Boolean(t));
@@ -293,9 +301,9 @@ export function ProductDetailClient({ slug }: { slug: string }) {
 
                     {visibleCardTags.length > 0 && (
                       <div className="mt-4 flex flex-wrap gap-1.5">
-                        {visibleCardTags.map((tag) => (
+                        {visibleCardTags.map((tag, tIdx) => (
                           <span
-                            key={tag}
+                            key={`${tag}-${tIdx}`}
                             className="rounded-full bg-white px-3 py-1 text-[11px] font-medium text-[#111218] shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
                           >
                             {tag}
@@ -552,11 +560,14 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                   <h3 className="mt-3 text-[15px] font-bold text-[#111218]">
                     {member.memberName}
                   </h3>
-                  {member.memberDesignation && (
-                    <p className="mt-0.5 text-[12px] text-[#858792]">
-                      {member.memberDesignation}
-                    </p>
-                  )}
+                  {member.memberDesignation &&
+                    !BLOOD_GROUP_PATTERN.test(
+                      member.memberDesignation.trim()
+                    ) && (
+                      <p className="mt-0.5 text-[12px] text-[#858792]">
+                        {member.memberDesignation}
+                      </p>
+                    )}
                 </div>
               );
             })}

@@ -1,22 +1,11 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect } from "react";
 import Script from "next/script";
-import { useAddContactusForm } from "@/apollo/actions";
-import { ActionPill } from "@/components/home/ActionPill";
 import { Reveal } from "@/components/home/Reveal";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { ContactFormCard } from "@/components/shared/ContactFormCard";
 import { HomeFaqSection } from "@/components/home/ContactAndFaqSection";
-
-const ENQUIRY_TYPES = [
-  "AI & Digital Services",
-  "Website Design & Development",
-  "SEO / AEO / GEO",
-  "Creative & Branding",
-  "Performance Marketing",
-  "Product Demo (Thrico / AI Agents)",
-  "Partnership / General Enquiry",
-];
 
 declare global {
   interface Window {
@@ -27,42 +16,9 @@ declare global {
 }
 
 export function ContactClient() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [enquiryType, setEnquiryType] = useState("");
-  const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-
-  const [submitContact, { loading, error }] = useAddContactusForm();
-
   useEffect(() => {
     window.Calendly?.initInlineWidgets?.();
   }, []);
-
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSubmitted(false);
-    try {
-      await submitContact({
-        variables: {
-          name: name.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          services: enquiryType || undefined,
-          message: message.trim(),
-        },
-      });
-      setSubmitted(true);
-      setName("");
-      setEmail("");
-      setPhone("");
-      setEnquiryType("");
-      setMessage("");
-    } catch {
-      // Handled via Apollo error state
-    }
-  };
 
   return (
     <div className="relative w-full overflow-hidden bg-white">
@@ -105,100 +61,9 @@ export function ContactClient() {
         <div className="mt-12 grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-[1.18fr_1fr]">
           {/* Left Column */}
           <div className="flex flex-col gap-6">
-            {/* Get In Touch Card */}
+            {/* Get In Touch Card (shared with Homepage Contact Section) */}
             <Reveal variant="card">
-              <div className="rounded-[24px] border border-[rgba(17,17,17,0.06)] bg-white/95 p-6 shadow-[0_12px_36px_-16px_rgba(17,17,17,0.08)] md:p-8">
-                <h2 className="mb-6 text-[20px] font-semibold text-[#111111]">
-                  Get In Touch
-                </h2>
-
-                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#5c5c5c]">
-                      Your Name
-                      <input
-                        type="text"
-                        required
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Enter your name"
-                        className="h-[46px] rounded-[12px] border border-[rgba(17,17,17,0.08)] bg-[#f7f7f8] px-4 text-[14px] text-[#111111] placeholder:text-[#9a9a9a] outline-none transition focus:border-[#111111] focus:bg-white"
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#5c5c5c]">
-                      Work Email
-                      <input
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@brand.com"
-                        className="h-[46px] rounded-[12px] border border-[rgba(17,17,17,0.08)] bg-[#f7f7f8] px-4 text-[14px] text-[#111111] placeholder:text-[#9a9a9a] outline-none transition focus:border-[#111111] focus:bg-white"
-                      />
-                    </label>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#5c5c5c]">
-                      Phone
-                      <input
-                        type="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="Enter number"
-                        className="h-[46px] rounded-[12px] border border-[rgba(17,17,17,0.08)] bg-[#f7f7f8] px-4 text-[14px] text-[#111111] placeholder:text-[#9a9a9a] outline-none transition focus:border-[#111111] focus:bg-white"
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#5c5c5c]">
-                      Enquiry Type
-                      <select
-                        value={enquiryType}
-                        onChange={(e) => setEnquiryType(e.target.value)}
-                        className="h-[46px] rounded-[12px] border border-[rgba(17,17,17,0.08)] bg-[#f7f7f8] px-4 text-[14px] text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
-                      >
-                        <option value="">Select</option>
-                        {ENQUIRY_TYPES.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
-
-                  <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#5c5c5c]">
-                    Message
-                    <textarea
-                      rows={4}
-                      required
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Enter your message"
-                      className="rounded-[12px] border border-[rgba(17,17,17,0.08)] bg-[#f7f7f8] p-4 text-[14px] text-[#111111] placeholder:text-[#9a9a9a] outline-none transition focus:border-[#111111] focus:bg-white"
-                    />
-                  </label>
-
-                  <div className="mt-2 flex flex-wrap items-center gap-4">
-                    <ActionPill
-                      type="submit"
-                      className={loading ? "pointer-events-none opacity-75" : ""}
-                    >
-                      {loading ? "Sending..." : "Start a Conversation"}
-                    </ActionPill>
-                    {submitted && (
-                      <span className="text-[14px] font-medium text-[#365e48]">
-                        Thank you! Our team will be in touch shortly.
-                      </span>
-                    )}
-                    {error && (
-                      <span className="text-[14px] font-medium text-red-600">
-                        {error.message ||
-                          "Could not send message. Please try again."}
-                      </span>
-                    )}
-                  </div>
-                </form>
-              </div>
+              <ContactFormCard />
             </Reveal>
 
             {/* Contact Us Info Card */}

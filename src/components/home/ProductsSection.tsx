@@ -303,9 +303,9 @@ export function ProductsSection() {
                   </div>
 
                   <div className="flex flex-wrap gap-[8px]">
-                    {product.tags.map((tag) => (
+                    {product.tags.map((tag, tIdx) => (
                       <span
-                        key={tag}
+                        key={`${tag}-${tIdx}`}
                         className="inline-flex items-center justify-center rounded-full bg-white px-[15px] py-[6px] text-[12px] font-medium leading-[16px] tracking-[0.5px] text-black"
                       >
                         {tag}

@@ -67,7 +67,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${manrope.variable} ${instrumentSerif.variable} ${inter.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-[#111111] font-sans">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-white text-[#111111] font-sans"
+      >
         <ApolloProviders>{children}</ApolloProviders>
       </body>
     </html>
