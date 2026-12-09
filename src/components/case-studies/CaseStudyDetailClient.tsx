@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   useAllActiveTeamMember,
@@ -31,25 +31,11 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
   const { data, loading } = useSingleClientBySlug(slug);
   const { data: teamData } = useAllActiveTeamMember();
   const { data: allClientsData } = useAllClientsWeb();
-  const [collapsedServices, setCollapsedServices] = useState<Set<number>>(
-    () => new Set()
-  );
+  const [activeServiceIdx, setActiveServiceIdx] = useState(0);
   const [playingVideos, setPlayingVideos] = useState<Set<string>>(
     () => new Set()
   );
   const [relatedPage, setRelatedPage] = useState(0);
-
-  const toggleService = (idx: number) => {
-    setCollapsedServices((prev) => {
-      const next = new Set(prev);
-      if (next.has(idx)) {
-        next.delete(idx);
-      } else {
-        next.add(idx);
-      }
-      return next;
-    });
-  };
 
   const client = data?.getSingleClientsBySlug ?? null;
 
@@ -126,6 +112,44 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
     return all.filter((c) => c.slug && c.id !== client?.id && c.slug !== slug);
   }, [allClientsData, client?.id, slug]);
 
+  const servicesImpactList = useMemo(
+    () =>
+      client?.servicesImpact?.servicesImpact !== false
+        ? (client?.servicesImpact?.list ?? [])
+        : [],
+    [client]
+  );
+
+  // Scroll-spy for service tabs when there are multiple service sections
+  useEffect(() => {
+    if (servicesImpactList.length <= 1 || typeof window === "undefined") return;
+
+    const elements = servicesImpactList
+      .map((_, idx) => document.getElementById(`service-impact-${idx}`))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible?.target?.id) {
+          const parsed = Number.parseInt(
+            visible.target.id.replace("service-impact-", ""),
+            10
+          );
+          if (!Number.isNaN(parsed)) {
+            setActiveServiceIdx(parsed);
+          }
+        }
+      },
+      { rootMargin: "-140px 0px -60% 0px", threshold: 0.1 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [servicesImpactList]);
+
   if (loading && !client) {
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-[1520px] items-center justify-center px-6">
@@ -183,10 +207,14 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
     client.caseStudySections?.caseStudySections !== false
       ? client.caseStudySections?.list ?? []
       : [];
-  const servicesImpactList =
-    client.servicesImpact?.servicesImpact !== false
-      ? client.servicesImpact?.list ?? []
-      : [];
+
+  const handleSelectServiceTab = (idx: number) => {
+    setActiveServiceIdx(idx);
+    const el = document.getElementById(`service-impact-${idx}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   const renderMediaGrid = (
     items: {
@@ -311,14 +339,27 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
         <div className="mx-auto grid max-w-[1520px] grid-cols-1 items-center gap-12 px-6 lg:grid-cols-[1.05fr_0.95fr]">
           {/* Left */}
           <div className="flex flex-col items-start">
-            <span className="rounded-full bg-[#f4f1ea] px-[15px] py-[6px] text-[12px] font-medium tracking-[0.5px] text-[#111218]">
+            <span className="rounded-full bg-[#f4f1ea] px-[15px] py-[6px] text-[11px] font-semibold tracking-[0.9px] text-[#111218] uppercase">
               {categoryBadge}
             </span>
 
             <div className="mt-5">
-              <h1 className="text-[36px] font-bold leading-[1.15] text-[#1c1d1f] md:text-[48px] xl:text-[54px]">
-                {client.projectName}
-              </h1>
+              {client.projectLogoTransparent || client.projectLogo ? (
+                <>
+                  <h1 className="sr-only">{client.projectName}</h1>
+                  <img
+                    src={buildCdnUrl(
+                      client.projectLogoTransparent || client.projectLogo
+                    )}
+                    alt={client.projectName || "Client logo"}
+                    className="h-[46px] w-auto max-w-[240px] object-contain md:h-[54px]"
+                  />
+                </>
+              ) : (
+                <h1 className="text-[36px] font-bold leading-[1.15] text-[#1c1d1f] md:text-[48px] xl:text-[54px]">
+                  {client.projectName}
+                </h1>
+              )}
             </div>
 
             {description && (
@@ -400,8 +441,8 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
         </div>
       </section>
 
-      {/* KPI Cards */}
-      {kpis.length > 0 && (
+      {/* Top KPI Cards (shown when no servicesImpact breakdown is configured) */}
+      {servicesImpactList.length === 0 && kpis.length > 0 && (
         <section className="mx-auto max-w-[1520px] px-6 pb-16">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {kpis.map((item, idx) => {
@@ -441,169 +482,159 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
         </section>
       )}
 
-      {/* Our Services & Measurable Impact (with embedded Case Study Sections + Ideas Into Action) */}
+      {/* Services & Measurable Impact — show tabs ONLY when there are multiple service sections */}
       {servicesImpactList.length > 0 ? (
-        <section className="mx-auto max-w-[1520px] px-6 pb-20">
-          <div className="mb-10 text-center">
-            <h2 className="text-[34px] font-bold leading-[1.15] text-[#111111] md:text-[42px] xl:text-[48px]">
-              {client.servicesImpact?.heading ? (
-                client.servicesImpact.heading
-              ) : (
-                <>
-                  Our Services &amp; Measurable{" "}
-                  <span className="font-serif-italic font-normal">Impact</span>
-                </>
-              )}
-            </h2>
-            {client.servicesImpact?.description && (
-              <p className="mx-auto mt-3 max-w-[680px] text-[16px] leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
-                {client.servicesImpact.description}
-              </p>
-            )}
-          </div>
+        <section className="relative z-10 w-full pb-12">
+          {servicesImpactList.length > 1 && (
+            <div className="sticky top-[78px] z-20 mx-auto max-w-[1280px] px-6 pb-8">
+              <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-black/[0.06] bg-[#eef2f8]/95 p-1.5 backdrop-blur-md">
+                {servicesImpactList.map((item, idx) => {
+                  const isActive = activeServiceIdx === idx;
+                  return (
+                    <button
+                      key={`${item.title}-${idx}`}
+                      type="button"
+                      onClick={() => handleSelectServiceTab(idx)}
+                      className={`cursor-pointer rounded-full px-5 py-2.5 text-[13px] transition-all ${
+                        isActive
+                          ? "bg-[#111218] font-semibold text-white shadow-xs"
+                          : "font-medium text-[#494c52] hover:bg-white/75 hover:text-[#111218]"
+                      }`}
+                    >
+                      {item.title || `Service ${idx + 1}`}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col">
             {servicesImpactList.map((item, idx) => {
-              const isOpen = !collapsedServices.has(idx);
-              const imgSrc = buildCdnUrl(item.image);
+              const serviceSections = item.sections ?? [];
+              const serviceMedia = (item.sliderMedia ?? [])
+                .filter((m) => m?.url?.trim())
+                .map((m) => ({
+                  mediaType:
+                    m.mediaType === "video"
+                      ? ("video" as const)
+                      : ("image" as const),
+                  url: m.url!.trim(),
+                  thumbnail: m.thumbnail?.trim() || "",
+                  views: m.views?.trim() || "",
+                  caption: m.caption?.trim() || "",
+                }));
+              const isAltBand = idx % 2 === 1;
+
               return (
                 <div
                   key={`${item.title}-${idx}`}
-                  className="overflow-hidden rounded-[20px] border border-[#e2dcd0] bg-white p-5 transition-shadow hover:shadow-sm md:p-7"
+                  id={`service-impact-${idx}`}
+                  className={`w-full scroll-mt-28 py-14 ${
+                    isAltBand ? "bg-[#f2f2fa]" : "bg-white"
+                  }`}
                 >
-                  <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[240px_1fr]">
-                    {imgSrc && (
-                      <div className="h-[150px] w-full overflow-hidden rounded-[12px] bg-[#f7efe7]">
-                        <img
-                          src={imgSrc}
-                          alt={item.title || "Service"}
-                          className="size-full object-cover"
-                        />
-                      </div>
-                    )}
-
-                    <div className="flex flex-col">
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        onClick={() => toggleService(idx)}
-                        className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
-                      >
-                        <h3 className="text-[19px] font-semibold text-[#111111]">
-                          {item.title}
-                        </h3>
-                        <span className="text-[12px] text-[#6f6f6f]">
-                          {isOpen ? "▲" : "▼"}
-                        </span>
-                      </button>
-
+                  <div className="mx-auto max-w-[1280px] px-6">
+                    {/* Service Section Header */}
+                    <div className="flex flex-col justify-between gap-4 border-b border-black/[0.08] pb-6 md:flex-row md:items-baseline">
+                      <h2 className="text-[28px] font-bold leading-[1.2] text-[#111218] md:text-[34px]">
+                        {item.title}
+                      </h2>
                       {item.description && (
-                        <p
-                          className={`mt-2 text-[13px] leading-[1.6] text-[#6f6f6f] ${isOpen ? "" : "line-clamp-1"
-                            }`}
-                        >
+                        <p className="max-w-[460px] text-[14px] leading-[22px] text-[#6f6f6f] md:text-right">
                           {stripHtml(item.description)}
                         </p>
                       )}
                     </div>
-                  </div>
 
-                  {isOpen && (() => {
-                    const serviceSections = item.sections ?? [];
-                    const serviceMedia = (item.sliderMedia ?? [])
-                      .filter((m) => m?.url?.trim())
-                      .map((m) => ({
-                        mediaType:
-                          m.mediaType === "video"
-                            ? ("video" as const)
-                            : ("image" as const),
-                        url: m.url!.trim(),
-                        thumbnail: m.thumbnail?.trim() || "",
-                        views: m.views?.trim() || "",
-                        caption: m.caption?.trim() || "",
-                      }));
-
-                    return (
-                      <div className="mt-6">
-                        {/* Narrative Sections per service */}
-                        {serviceSections.length > 0 && (
-                          <div className="border-t border-black/[0.08]">
-                            {serviceSections.map((sec, sIdx) => (
-                              <div
-                                key={`${sec.heading}-${sIdx}`}
-                                className="grid grid-cols-1 gap-5 border-b border-black/[0.08] py-6 md:grid-cols-[240px_1fr]"
-                              >
-                                <div>
-                                  <span className="text-[11px] font-medium text-[#9a9a9a]">
-                                    {String(sIdx + 1).padStart(2, "0")}
-                                  </span>
-                                  {sec.heading && (
-                                    <h4 className="mt-1 text-[17px] font-semibold text-[#111111]">
-                                      {sec.heading}
-                                    </h4>
-                                  )}
-                                  {sec.subHeading && (
-                                    <p className="font-serif-italic mt-0.5 text-[13px] text-[#6f6f6f]">
-                                      {sec.subHeading}
-                                    </p>
-                                  )}
-                                </div>
-                                <p className="text-[13px] leading-[1.7] text-[#555555] md:text-[14px]">
-                                  {stripHtml(sec.paragraph)}
-                                </p>
-                              </div>
-                            ))}
+                    {/* 3-Column Narrative Sections (The Challenge / What we did / The Results) */}
+                    {serviceSections.length > 0 && (
+                      <div className="grid grid-cols-1 gap-8 py-8 md:grid-cols-3">
+                        {serviceSections.map((sec, sIdx) => (
+                          <div
+                            key={`${sec.heading}-${sIdx}`}
+                            className="flex flex-col"
+                          >
+                            {sec.heading && (
+                              <h3 className="text-[15px] font-bold text-[#111218]">
+                                {sec.heading}
+                              </h3>
+                            )}
+                            {sec.subHeading && (
+                              <p className="font-serif-italic mt-0.5 text-[13px] text-[#6f6f6f]">
+                                {sec.subHeading}
+                              </p>
+                            )}
+                            {sec.paragraph && (
+                              <p className="mt-2.5 text-[14px] leading-[22px] text-[#6f6f6f]">
+                                {stripHtml(sec.paragraph)}
+                              </p>
+                            )}
                           </div>
-                        )}
+                        ))}
+                      </div>
+                    )}
 
-                        {/* Service Metrics */}
-                        {item.metrics && item.metrics.length > 0 && (
-                          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                            {item.metrics.map((metric, mIdx) => {
-                              const { main, suffix } = splitMetricValue(
-                                metric.value
-                              );
-                              return (
-                                <div
-                                  key={`${metric.label}-${mIdx}`}
-                                  className="rounded-[14px] border border-black/[0.06] bg-white px-5 py-4"
-                                >
-                                  <div className="text-[28px] font-bold leading-none text-[#1e3a5f]">
-                                    {main}
-                                    {suffix && (
-                                      <span className="font-serif-italic font-normal">
-                                        {suffix}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="mt-1.5 text-[11px] text-[#777777]">
-                                    {metric.label}
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-
-                        {/* Per-service Media Slider (Images & Videos) */}
-                        {serviceMedia.length > 0 && (
-                          <div className="mt-8">
-                            <h4 className="mb-5 text-center text-[18px] font-semibold text-[#111111]">
-                              {item.sliderHeading?.trim() || (
-                                <>
-                                  Ideas Into Action,{" "}
+                    {/* Single Horizontal Metrics Bar */}
+                    {item.metrics && item.metrics.length > 0 && (
+                      <div className="grid grid-cols-1 gap-6 rounded-[16px] border border-black/[0.08] bg-white px-7 py-6 sm:grid-cols-3">
+                        {item.metrics.map((metric, mIdx) => {
+                          const { main, suffix } = splitMetricValue(
+                            metric.value
+                          );
+                          return (
+                            <div key={`${metric.label}-${mIdx}`}>
+                              <div className="text-[36px] font-bold leading-none text-[#111218] md:text-[42px]">
+                                {main}
+                                {suffix && (
                                   <span className="font-serif-italic font-normal">
-                                    Impact Into Evidence.
+                                    {suffix}
                                   </span>
-                                </>
+                                )}
+                              </div>
+                              {metric.label && (
+                                <div className="mt-2 text-[13px] text-[#6f6f6f]">
+                                  {metric.label}
+                                </div>
                               )}
-                            </h4>
-                            {renderMediaGrid(serviceMedia, `svc-${idx}`)}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Per-service Media / Proof Showcase */}
+                    {serviceMedia.length > 0 && (
+                      <div className="mt-10">
+                        <h3 className="mb-5 text-[20px] font-bold text-[#111218] md:text-[22px]">
+                          {item.sliderHeading?.trim() || (
+                            <>
+                              Ideas Into Action,{" "}
+                              <span className="font-serif-italic font-normal">
+                                Impact Into Evidence.
+                              </span>
+                            </>
+                          )}
+                        </h3>
+                        {serviceMedia.length === 1 &&
+                        serviceMedia[0].mediaType === "image" ? (
+                          <div className="max-w-[920px] overflow-hidden rounded-[16px] border border-black/[0.06] bg-white p-3 shadow-2xs">
+                            <img
+                              src={buildCdnUrl(serviceMedia[0].url)}
+                              alt={
+                                serviceMedia[0].caption ||
+                                item.title ||
+                                "Service proof"
+                              }
+                              className="w-full rounded-[12px] object-contain"
+                            />
                           </div>
+                        ) : (
+                          renderMediaGrid(serviceMedia, `svc-${idx}`)
                         )}
                       </div>
-                    );
-                  })()}
+                    )}
+                  </div>
                 </div>
               );
             })}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ActionPill } from "./ActionPill";
+import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
 
 interface PillarItem {
@@ -153,12 +154,15 @@ export function ImagineSection() {
       <div className="relative z-10 mx-auto flex max-w-[1200px] flex-col items-center gap-[30px] px-6">
         <Reveal variant="up" className="flex flex-col items-center gap-[15px] text-center">
           <h2 id="imagine-heading" className="text-[#111111]">
-            <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-              Human Imagination.
-            </span>
-            <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+            <AnimatedSplitText
+              text="Human Imagination."
+              className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
+            />
+            <InteractiveItalicText
+              className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
+            >
               Agentic Intelligence.
-            </span>
+            </InteractiveItalicText>
           </h2>
           <p className="max-w-[740px] text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
             Where human creativity meets autonomous intelligence — transforming

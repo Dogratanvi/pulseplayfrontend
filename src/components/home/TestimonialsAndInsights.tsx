@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { ActionPill } from "./ActionPill";
+import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
 import { usePublicTestimonials } from "@/apollo/actions";
 import type { PublicTestimonial } from "@/apollo/queries";
@@ -364,7 +366,7 @@ function WrittenSlider({
 function toPlainText(value: string | null | undefined): string {
   if (!value) return "";
 
-  let decoded = value
+  const decoded = value
     .replace(/&nbsp;|&#160;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&lt;/gi, "<")
@@ -468,12 +470,16 @@ export function TestimonialsAndInsights() {
             className="flex max-w-[900px] flex-col items-center gap-[15px] text-center"
           >
             <h2 id="testimonials-heading" className="text-[#111111]">
-              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                The Trust We&apos;ve Earned
-              </span>
-              <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+              <AnimatedSplitText
+                text="The Trust We've Earned"
+                className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
+              />
+              <InteractiveItalicText
+                delay={0.2}
+                className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
+              >
                 Hear It From Our Clients.
-              </span>
+              </InteractiveItalicText>
             </h2>
             <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
               Every partnership has a story. Discover how trust, collaboration,
@@ -502,13 +508,20 @@ export function TestimonialsAndInsights() {
                     setIsVideoPlaying(false);
                     setActiveWritten(null);
                   }}
-                  className={`cursor-pointer rounded-full px-6 py-2 text-[14px] font-semibold transition-all ${
+                  className={`relative cursor-pointer rounded-full px-6 py-2 text-[14px] font-semibold transition-colors ${
                     active
-                      ? "bg-[#161616] text-white shadow-sm"
+                      ? "text-white"
                       : "text-[#555555] hover:text-[#111111]"
                   }`}
                 >
-                  {tab}
+                  {active && (
+                    <motion.span
+                      layoutId="testimonials-mode-pill"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[#161616] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">{tab}</span>
                 </button>
               );
             })}
@@ -625,12 +638,16 @@ export function TestimonialsAndInsights() {
             className="flex max-w-[900px] flex-col items-center gap-[15px] text-center"
           >
             <h2 id="insights-heading" className="text-[#111111]">
-              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                Beyond the Trends,
-              </span>
-              <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+              <AnimatedSplitText
+                text="Beyond the Trends,"
+                className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
+              />
+              <InteractiveItalicText
+                delay={0.2}
+                className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
+              >
                 Into What&apos;s Next.
-              </span>
+              </InteractiveItalicText>
             </h2>
             <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
               Ideas, insights, and perspectives on strategy, creativity,
@@ -647,7 +664,7 @@ export function TestimonialsAndInsights() {
                 delay={idx * 90}
                 className="flex"
               >
-                <article className="flex w-full flex-col overflow-hidden rounded-[20px] border border-[rgba(17,17,17,0.08)] bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+                <article className="group flex w-full flex-col overflow-hidden rounded-[20px] border border-[rgba(17,17,17,0.08)] bg-white transition-all duration-200 hover:-translate-y-1.5 hover:shadow-lg [&_img]:transition-transform [&_img]:duration-500 hover:[&_img]:scale-[1.03]">
                   <div
                     className={`relative h-[220px] w-full overflow-hidden ${post.cardBg} p-4`}
                   >
@@ -686,7 +703,7 @@ export function TestimonialsAndInsights() {
             {TOPICS.map((topic) => (
               <span
                 key={topic}
-                className="rounded-full border border-[rgba(17,17,17,0.1)] bg-[#faf8f6] px-4 py-1.5 text-[12px] font-medium leading-[18px] tracking-[0.5px] text-[#3a3a3a] transition-transform duration-200 hover:-translate-y-0.5"
+                className="cursor-default rounded-full border border-[rgba(17,17,17,0.1)] bg-[#faf8f6] px-4 py-1.5 text-[12px] font-medium leading-[18px] tracking-[0.5px] text-[#3a3a3a] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:shadow-xs"
               >
                 {topic}
               </span>

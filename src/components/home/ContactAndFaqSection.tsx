@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ContactFormCard } from "@/components/shared/ContactFormCard";
+import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
 
 const AI_ERA_POINTS = [
@@ -64,7 +65,8 @@ export function HomeFaqSection({
     if (param) {
       const idx = Number.parseInt(param, 10) - 1;
       if (idx >= 0 && idx < FAQS.length) {
-        setOpenFaq(idx);
+        const rafId = requestAnimationFrame(() => setOpenFaq(idx));
+        return () => cancelAnimationFrame(rafId);
       }
     }
   }, []);
@@ -168,12 +170,16 @@ export function ContactAndFaqSection() {
         <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-[48px] px-6 lg:grid-cols-2">
           <Reveal variant="blur" className="flex flex-col gap-[24px]">
             <h2 id="contact-heading" className="text-[#111111]">
-              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                Build for the AI Era
-              </span>
-              <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+              <AnimatedSplitText
+                text="Build for the AI Era"
+                className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
+              />
+              <InteractiveItalicText
+                delay={0.2}
+                className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
+              >
                 Lead What&apos;s Coming Next.
-              </span>
+              </InteractiveItalicText>
             </h2>
             <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
               Let&apos;s bring human intelligence and Agentic AI together to
@@ -182,11 +188,14 @@ export function ContactAndFaqSection() {
             </p>
             <ul className="mt-2 flex flex-col gap-4">
               {AI_ERA_POINTS.map((point) => (
-                <li key={point.text} className="flex items-center gap-3">
-                  <span className="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-[#f5f4f2]">
+                <li
+                  key={point.text}
+                  className="group flex cursor-default items-center gap-3"
+                >
+                  <span className="flex size-[28px] shrink-0 items-center justify-center rounded-full bg-[#f5f4f2] transition-all duration-200 group-hover:scale-110 group-hover:bg-[#111111] group-hover:[&_img]:invert">
                     <img alt="" src={point.icon} className="size-[16px]" />
                   </span>
-                  <span className="text-[16px] font-medium leading-[24px] text-[#1e1e1e]">
+                  <span className="text-[16px] font-medium leading-[24px] text-[#1e1e1e] transition-transform duration-200 group-hover:translate-x-1">
                     {point.text}
                   </span>
                 </li>

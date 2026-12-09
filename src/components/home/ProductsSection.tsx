@@ -5,7 +5,11 @@ import { useAllActiveProducts } from "@/apollo/actions";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
 import { ActionPill } from "./ActionPill";
 import { Reveal } from "./Reveal";
-import { ImageReveal } from "./PremiumMotion";
+import {
+  AnimatedSplitText,
+  ImageReveal,
+  InteractiveItalicText,
+} from "./PremiumMotion";
 
 interface ProductItem {
   number: string;
@@ -258,12 +262,15 @@ export function ProductsSection() {
           className="flex max-w-[900px] flex-col items-center gap-[15px] text-center"
         >
           <h2 id="products-heading" className="text-[#111111]">
-            <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-              Products
-            </span>
-            <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+            <AnimatedSplitText
+              text="Products"
+              className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
+            />
+            <InteractiveItalicText
+              className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
+            >
               For an Intelligent World.
-            </span>
+            </InteractiveItalicText>
           </h2>
           <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
             From intelligent automation to connected experiences, our products
@@ -306,7 +313,7 @@ export function ProductsSection() {
                     {product.tags.map((tag, tIdx) => (
                       <span
                         key={`${tag}-${tIdx}`}
-                        className="inline-flex items-center justify-center rounded-full bg-white px-[15px] py-[6px] text-[12px] font-medium leading-[16px] tracking-[0.5px] text-black"
+                        className="inline-flex items-center justify-center rounded-full bg-white px-[15px] py-[6px] text-[12px] font-medium leading-[16px] tracking-[0.5px] text-black transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs"
                       >
                         {tag}
                       </span>

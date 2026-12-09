@@ -4,6 +4,8 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useNewsLetter } from "@/apollo/actions";
 import { ActionPill } from "./ActionPill";
+import { FooterShapeMatrixText } from "./FooterShapeMatrixText";
+import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
 
 interface SocialLink {
@@ -328,12 +330,16 @@ export function Footer() {
         {/* Pre-footer CTA */}
         <Reveal variant="up" className="flex max-w-[820px] flex-col items-center gap-[22px] text-center">
           <h2 className="text-[#111111]">
-            <span className="text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-              Ready to Make Your Next Move?{" "}
-            </span>
-            <span className="font-serif-italic text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+            <AnimatedSplitText
+              text="Ready to Make Your Next Move?"
+              className="text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
+            />{" "}
+            <InteractiveItalicText
+              delay={0.2}
+              className="font-serif-italic text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
+            >
               Let&apos;s make it meaningful.
-            </span>
+            </InteractiveItalicText>
           </h2>
           <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
             Have an ambitious idea, a business challenge, or a vision for
@@ -371,7 +377,7 @@ export function Footer() {
               <div className="flex flex-1 flex-col gap-2">
                 <form
                   onSubmit={handleSubscribe}
-                  className="flex h-[56px] items-center gap-[10px] rounded-full border border-[rgba(17,17,17,0.08)] bg-white py-[6px] pl-[22px] pr-[6px]"
+                  className="flex h-[56px] items-center gap-[10px] rounded-full border border-[rgba(17,17,17,0.08)] bg-white py-[6px] pl-[22px] pr-[6px] transition-all duration-200 focus-within:border-[rgba(17,17,17,0.28)] focus-within:shadow-sm"
                 >
                   <input
                     type="email"
@@ -416,7 +422,7 @@ export function Footer() {
                           <li key={item}>
                             <a
                               href="#contact"
-                              className="transition-colors hover:text-[#111111]"
+                              className="inline-block transition-all duration-150 hover:translate-x-0.5 hover:text-[#111111]"
                             >
                               {item}
                             </a>
@@ -473,15 +479,8 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Footer Watermark */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none mt-8 flex justify-center overflow-hidden select-none"
-      >
-        <span className="text-[64px] font-bold leading-[0.9] tracking-[-0.04em] text-[rgba(17,17,17,0.04)] sm:text-[120px] xl:text-[190px]">
-          PulsePlay Digital
-        </span>
-      </div>
+      {/* Footer Interactive Shape-Matrix Watermark */}
+      <FooterShapeMatrixText text="PulsePlay Digital" />
     </footer>
   );
 }

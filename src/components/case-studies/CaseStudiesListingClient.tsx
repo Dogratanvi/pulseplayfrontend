@@ -232,16 +232,25 @@ export function CaseStudiesListingClient() {
                 client.kpi?.kpi !== false
                   ? (client.kpi?.list ?? []).slice(0, 3)
                   : [];
+              const rawTags = (
+                client.tools && client.tools.length > 0
+                  ? client.tools
+                  : client.services ?? []
+              )
+                .map((t) => t.label?.trim())
+                .filter((lbl): lbl is string => Boolean(lbl));
+              const visibleTags = rawTags.slice(0, 3);
+              const extraTags = rawTags.length - visibleTags.length;
 
               return (
                 <Link
                   key={client.id}
                   href={`/case-studies/${client.slug}`}
-                  className="group flex flex-col justify-between gap-[18px] rounded-[20px] border border-[#e2dcd0] bg-white px-[10px] pb-[20px] pt-[10px] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(0,0,0,0.07)]"
+                  className="group flex flex-col justify-between gap-[16px] rounded-[18px] border border-[#e2dcd0] bg-white p-3.5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(0,0,0,0.07)]"
                 >
-                  <div className="flex flex-col gap-[18px]">
+                  <div className="flex flex-col gap-[14px]">
                     <div
-                      className="relative flex h-[200px] w-full items-center justify-center overflow-hidden rounded-[15px] bg-[#eae4d8]"
+                      className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[12px] bg-[#eae4d8]"
                       style={{
                         backgroundColor: client.clientColorTheme || "#eae4d8",
                       }}
@@ -257,23 +266,32 @@ export function CaseStudiesListingClient() {
                           {client.projectName}
                         </span>
                       )}
-                      <span className="absolute left-[14px] top-[14px] rounded-full bg-[#f4f1ea]/85 px-[15px] py-[6px] text-[12px] font-medium leading-[16px] tracking-[0.5px] text-[#111218] backdrop-blur-sm">
+                      <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium leading-[14px] text-[#111218] shadow-2xs backdrop-blur-sm">
                         {industry}
                       </span>
                     </div>
 
-                    <div className="flex flex-col gap-[10px] px-[8px]">
-                      <h2 className="line-clamp-2 text-[18px] font-bold leading-[1.35] text-[#111218] transition-colors group-hover:text-black/75">
+                    <div className="flex flex-col gap-[10px] px-1">
+                      <h2 className="line-clamp-2 text-[17px] font-bold leading-[1.35] text-[#111218] transition-colors group-hover:text-black/75">
                         {client.projectName}
                       </h2>
 
+                      {visibleTags.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-medium text-[#6f6f6f]">
+                          {visibleTags.map((tag, tIdx) => (
+                            <span key={`${tag}-${tIdx}`}>{tag}</span>
+                          ))}
+                          {extraTags > 0 && <span>+{extraTags}</span>}
+                        </div>
+                      )}
+
                       {cardKpis.length > 0 && (
-                        <div className="mt-2 grid grid-cols-3 gap-2">
+                        <div className="mt-1 grid grid-cols-3 gap-2 rounded-[12px] border border-black/[0.06] bg-[#fafafa] px-3 py-2.5">
                           {cardKpis.map((k, kIdx) => {
                             const { main, suffix } = splitMetricValue(k.number);
                             return (
                               <div key={`${k.heading}-${kIdx}`}>
-                                <div className="text-[22px] font-bold leading-none text-[#111218]">
+                                <div className="text-[20px] font-bold leading-none text-[#111218]">
                                   {main}
                                   {suffix && (
                                     <span className="font-serif-italic font-normal">
@@ -281,7 +299,7 @@ export function CaseStudiesListingClient() {
                                     </span>
                                   )}
                                 </div>
-                                <div className="mt-1 line-clamp-1 text-[12px] text-[#858792]">
+                                <div className="mt-1 line-clamp-1 text-[11px] text-[#858792]">
                                   {k.text || k.heading}
                                 </div>
                               </div>
@@ -292,8 +310,8 @@ export function CaseStudiesListingClient() {
                     </div>
                   </div>
 
-                  <div className="px-[8px] pt-1">
-                    <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#111218] underline underline-offset-4">
+                  <div className="px-1 pt-1">
+                    <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#111218] underline-offset-4 group-hover:underline">
                       View Case Study
                     </span>
                   </div>

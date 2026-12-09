@@ -1,4 +1,5 @@
 import { ActionPill } from "./ActionPill";
+import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
 
 const AI_CAPABILITIES = [
@@ -72,12 +73,16 @@ export function AiCapabilitySection() {
       <div className="relative z-10 mx-auto flex max-w-[1200px] flex-col items-center gap-[50px] px-6">
         <Reveal variant="up" className="flex max-w-[900px] flex-col items-center gap-[15px] text-center">
           <h2 id="ai-capability-heading" className="text-[#111111]">
-            <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-              Build Your Own AI Capability.
-            </span>
-            <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+            <AnimatedSplitText
+              text="Build Your Own AI Capability."
+              className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
+            />
+            <InteractiveItalicText
+              delay={0.2}
+              className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
+            >
               With your people in charge.
-            </span>
+            </InteractiveItalicText>
           </h2>
           <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
             We build agentic AI solutions and custom software that think, adapt,
@@ -92,22 +97,22 @@ export function AiCapabilitySection() {
               <Reveal variant="up" delay={idx * 70}>
                 <a
                   href="#contact"
-                  className="group flex flex-col gap-4 px-4 py-[26px] transition-colors hover:bg-black/[0.02] md:flex-row md:items-center md:gap-[20px] md:px-[18px] md:py-[30px]"
+                  className="group flex flex-col gap-4 rounded-[12px] px-4 py-[26px] transition-all duration-200 hover:bg-black/[0.025] md:flex-row md:items-center md:gap-[20px] md:px-[18px] md:py-[30px]"
                 >
-                  <span className="w-[72px] shrink-0 text-[14px] font-medium leading-[21px] text-[#6b6b6b]">
+                  <span className="w-[72px] shrink-0 text-[14px] font-medium leading-[21px] text-[#6b6b6b] transition-colors duration-200 group-hover:text-[#111111]">
                     {item.num}
                   </span>
-                  <h3 className="shrink-0 text-[22px] font-semibold leading-[normal] text-[#111111] md:w-[260px] lg:w-[380px] lg:text-[26px] xl:w-[420px] xl:text-[28px]">
+                  <h3 className="shrink-0 text-[22px] font-semibold leading-[normal] text-[#111111] transition-transform duration-200 group-hover:translate-x-1.5 md:w-[260px] lg:w-[380px] lg:text-[26px] xl:w-[420px] xl:text-[28px]">
                     {item.title}
                   </h3>
-                  <p className="flex-1 text-[14px] font-normal leading-[22px] tracking-[0.5px] text-[#6b6b6b]">
+                  <p className="flex-1 text-[14px] font-normal leading-[22px] tracking-[0.5px] text-[#6b6b6b] transition-colors duration-200 group-hover:text-[#333333]">
                     {item.description}
                   </p>
-                  <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full border border-[rgba(15,15,15,0.13)] transition-transform duration-150 group-hover:translate-x-1">
+                  <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full border border-[rgba(15,15,15,0.13)] transition-all duration-200 group-hover:scale-105 group-hover:border-[#111111] group-hover:bg-[#111111] group-hover:[&_img]:invert">
                     <img
                       alt=""
                       src="/images/home/bad60.svg"
-                      className="size-[20px]"
+                      className="size-[20px] transition-transform duration-200 group-hover:translate-x-0.5"
                     />
                   </span>
                 </a>

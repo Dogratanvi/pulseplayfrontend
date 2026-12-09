@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Reveal } from "./Reveal";
+import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 
 interface CaseStudy {
   id: string;
@@ -126,12 +127,16 @@ export function CaseStudiesSection() {
           className="flex max-w-[900px] flex-col items-center gap-[14px] text-center"
         >
           <h2 id="case-studies-heading" className="text-[#111111]">
-            <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-              Beyond the Brief,
-            </span>
-            <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+            <AnimatedSplitText
+              text="Beyond the Brief,"
+              className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
+            />
+            <InteractiveItalicText
+              delay={0.2}
+              className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
+            >
               Real Stories. Real Impact.
-            </span>
+            </InteractiveItalicText>
           </h2>
           <p className="text-[16px] font-normal leading-[26px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
             Every partnership starts with a challenge and creates an
@@ -202,7 +207,10 @@ export function CaseStudiesSection() {
                 <div className="mt-7 flex flex-col gap-6">
                   <div className="grid grid-cols-3 gap-4 sm:gap-6">
                     {cs.metrics.map((metric) => (
-                      <div key={metric.label} className="flex flex-col gap-1">
+                      <div
+                        key={metric.label}
+                        className="flex flex-col gap-1 transition-transform duration-200 hover:-translate-y-0.5"
+                      >
                         <span
                           className={`text-[30px] font-bold leading-[1.05] sm:text-[38px] ${cs.accentColor}`}
                         >
@@ -221,9 +229,15 @@ export function CaseStudiesSection() {
                       onClick={(e) => {
                         if (!isCenter) e.preventDefault();
                       }}
-                      className="inline-flex items-center justify-center rounded-full bg-[#1e1e1e] px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#333333]"
+                      className="group/btn relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[#1e1e1e] px-5 py-2.5 text-[13px] font-medium text-white transition-all duration-200 hover:scale-[1.03] hover:bg-[#333333] active:scale-[0.97]"
                     >
-                      View Project
+                      <span className="relative z-10">View Project</span>
+                      <span
+                        aria-hidden="true"
+                        className="relative z-10 inline-block transition-transform duration-200 group-hover/btn:translate-x-0.5"
+                      >
+                        →
+                      </span>
                     </Link>
                   </div>
                 </div>

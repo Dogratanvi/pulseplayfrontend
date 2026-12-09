@@ -1,47 +1,204 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 
-export function TiltCard({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function TiltCard({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   const reduceMotion = useReducedMotion();
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const rotateX = useSpring(useMotionValue(0), { stiffness: 180, damping: 24 });
-  const rotateY = useSpring(useMotionValue(0), { stiffness: 180, damping: 24 });
+  const mouseX = useMotionValue(-300);
+  const mouseY = useMotionValue(-300);
+  const rotateX = useSpring(rawX, { stiffness: 180, damping: 24 });
+  const rotateY = useSpring(rawY, { stiffness: 180, damping: 24 });
+  const spotlight = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(255,255,255,0.55), transparent 75%)`;
 
   return (
     <motion.article
-      className={className}
-      style={reduceMotion ? undefined : { transformPerspective: 1000, rotateX, rotateY, transformStyle: "preserve-3d" }}
-      onMouseMove={reduceMotion ? undefined : (event) => {
-        const rect = event.currentTarget.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width - 0.5;
-        const y = (event.clientY - rect.top) / rect.height - 0.5;
-        rawX.set(-y * 5);
-        rawY.set(x * 5);
-        rotateX.set(rawX.get());
-        rotateY.set(rawY.get());
-      }}
-      onMouseLeave={reduceMotion ? undefined : () => {
-        rotateX.set(0);
-        rotateY.set(0);
-      }}
-      whileHover={reduceMotion ? undefined : { y: -6, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
+      className={`group/tilt relative overflow-hidden ${className}`}
+      style={
+        reduceMotion
+          ? undefined
+          : {
+              transformPerspective: 1000,
+              rotateX,
+              rotateY,
+              transformStyle: "preserve-3d",
+            }
+      }
+      onMouseMove={
+        reduceMotion
+          ? undefined
+          : (event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              const px = event.clientX - rect.left;
+              const py = event.clientY - rect.top;
+              const x = px / rect.width - 0.5;
+              const y = py / rect.height - 0.5;
+              rawX.set(-y * 5);
+              rawY.set(x * 5);
+              mouseX.set(px);
+              mouseY.set(py);
+            }
+      }
+      onMouseLeave={
+        reduceMotion
+          ? undefined
+          : () => {
+              rawX.set(0);
+              rawY.set(0);
+              mouseX.set(-300);
+              mouseY.set(-300);
+            }
+      }
+      whileHover={
+        reduceMotion
+          ? undefined
+          : { y: -6, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }
+      }
     >
-      {children}
+      {!reduceMotion && (
+        <motion.span
+          aria-hidden="true"
+          style={{ background: spotlight }}
+          className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300 group-hover/tilt:opacity-100"
+        />
+      )}
+      <div className="relative z-10 flex size-full flex-col justify-between">
+        {children}
+      </div>
     </motion.article>
   );
 }
 
-export function ImageReveal({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
+/**
+ * Word-by-word masked slide-up reveal for headings without layout shift.
+ */
+export function AnimatedSplitText({
+  text,
+  className = "",
+  delay = 0,
+  immediate = false,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+  immediate?: boolean;
+}) {
+  const reduceMotion = useReducedMotion();
+  const words = text.split(" ");
+
+  if (reduceMotion) {
+    return <span className={className}>{text}</span>;
+  }
+
+  return (
+    <span className={className}>
+      {words.map((word, idx) => (
+        <span
+          key={`${word}-${idx}`}
+          className="inline-block overflow-hidden align-bottom"
+        >
+          <motion.span
+            className="inline-block"
+            initial={{ y: "105%", opacity: 0 }}
+            animate={immediate ? { y: "0%", opacity: 1 } : undefined}
+            whileInView={!immediate ? { y: "0%", opacity: 1 } : undefined}
+            viewport={!immediate ? { once: true, amount: 0.3 } : undefined}
+            transition={{
+              duration: 0.68,
+              delay: delay + idx * 0.045,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+          >
+            {word}
+          </motion.span>
+          {idx < words.length - 1 ? "\u00A0" : ""}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Interactive italic serif accent phrase with subtle hover lift and gradient highlight.
+ */
+export function InteractiveItalicText({
+  children,
+  className = "",
+  delay = 0.16,
+  immediate = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  immediate?: boolean;
+}) {
+  const reduceMotion = useReducedMotion();
+
+  if (reduceMotion) {
+    return <span className={className}>{children}</span>;
+  }
+
+  return (
+    <motion.span
+      className={`inline-block transition-colors duration-300 hover:text-[#3f3568] ${className}`}
+      initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
+      animate={immediate ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined}
+      whileInView={
+        !immediate ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined
+      }
+      viewport={!immediate ? { once: true, amount: 0.3 } : undefined}
+      whileHover={{ scale: 1.018, y: -1 }}
+      transition={{
+        duration: 0.78,
+        delay,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+    >
+      {children}
+    </motion.span>
+  );
+}
+
+export function ImageReveal({
+  src,
+  alt,
+  className = "",
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+}) {
   const reduceMotion = useReducedMotion();
 
   return (
     <motion.div
       className="size-full overflow-hidden"
-      initial={reduceMotion ? false : { clipPath: "inset(10% 0 10% 0)", opacity: 0.6 }}
-      whileInView={reduceMotion ? undefined : { clipPath: "inset(0% 0 0% 0)", opacity: 1 }}
+      initial={
+        reduceMotion
+          ? false
+          : { clipPath: "inset(10% 0 10% 0)", opacity: 0.6 }
+      }
+      whileInView={
+        reduceMotion
+          ? undefined
+          : { clipPath: "inset(0% 0 0% 0)", opacity: 1 }
+      }
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
     >
@@ -58,7 +215,15 @@ export function ImageReveal({ src, alt, className = "" }: { src: string; alt: st
   );
 }
 
-export function ParallaxLayer({ children, distance = 80, className = "" }: { children: ReactNode; distance?: number; className?: string }) {
+export function ParallaxLayer({
+  children,
+  distance = 80,
+  className = "",
+}: {
+  children: ReactNode;
+  distance?: number;
+  className?: string;
+}) {
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const y = useTransform(scrollYProgress, [0, 1], [-distance, distance]);

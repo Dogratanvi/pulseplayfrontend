@@ -226,6 +226,7 @@ export interface CaseStudyClient {
   landingDescription?: string | null;
   projectIndustry?: CategoryOption[] | null;
   services?: CategoryOption[] | null;
+  tools?: { id?: string | null; label?: string | null }[] | null;
   employeeWork?: CategoryOption[] | null;
   sort?: number | null;
   status?: boolean | null;
@@ -278,6 +279,10 @@ export const ALL_CLIENTS_WEB = gql`
         value
         label
       }
+      tools {
+        id
+        label
+      }
       kpi {
         kpi
         list {
@@ -322,6 +327,10 @@ export const SINGLE_CLIENT_BY_SLUG = gql`
       }
       services {
         value
+        label
+      }
+      tools {
+        id
         label
       }
       employeeWork {

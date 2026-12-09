@@ -7,7 +7,11 @@ import type { CaseStudyClient, ServiceItemData } from "@/apollo/queries";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
 import { ActionPill } from "./ActionPill";
 import { Reveal } from "./Reveal";
-import { TiltCard } from "./PremiumMotion";
+import {
+  AnimatedSplitText,
+  InteractiveItalicText,
+  TiltCard,
+} from "./PremiumMotion";
 
 interface ServiceCardView {
   id: string;
@@ -253,12 +257,16 @@ export function ServicesSection() {
           className="flex max-w-[900px] flex-col items-center gap-[15px] text-center"
         >
           <h2 id="services-heading" className="text-[#111111]">
-            <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-              Everything You Need,
-            </span>
-            <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+            <AnimatedSplitText
+              text="Everything You Need,"
+              className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
+            />
+            <InteractiveItalicText
+              delay={0.2}
+              className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
+            >
               Under one Roof.
-            </span>
+            </InteractiveItalicText>
           </h2>
           <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
             Digital &amp; Performance Marketing Company in marketing your brand
@@ -294,7 +302,7 @@ export function ServicesSection() {
                       {service.tags.map((tag, tIdx) => (
                         <span
                           key={`${tag}-${tIdx}`}
-                          className="rounded-full border border-[rgba(17,17,17,0.08)] bg-white/75 px-[10px] py-[4px] text-[12px] font-medium leading-[16px] text-[#333333]"
+                          className="rounded-full border border-[rgba(17,17,17,0.08)] bg-white/75 px-[10px] py-[4px] text-[12px] font-medium leading-[16px] text-[#333333] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-xs"
                         >
                           {tag}
                         </span>
@@ -306,9 +314,15 @@ export function ServicesSection() {
                 <div className="mt-6 flex items-center justify-between border-t border-[rgba(17,17,17,0.07)] pt-4">
                   <Link
                     href={service.href}
-                    className="text-[14px] font-semibold text-[#111111] underline-offset-4 hover:underline"
+                    className="group/link inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#111111] underline-offset-4 hover:underline"
                   >
-                    View Service
+                    <span>View Service</span>
+                    <span
+                      aria-hidden="true"
+                      className="inline-block transition-transform duration-200 group-hover/link:translate-x-1"
+                    >
+                      →
+                    </span>
                   </Link>
                   <div className="flex items-center gap-2">
                     <div className="flex -space-x-2">
