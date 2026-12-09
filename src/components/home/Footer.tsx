@@ -1,118 +1,13 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useNewsLetter } from "@/apollo/actions";
 import { ActionPill } from "./ActionPill";
 import { FooterShapeMatrixText } from "./FooterShapeMatrixText";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
-
-interface SocialLink {
-  name: string;
-  href: string;
-  icon: ReactNode;
-}
-
-const SOCIAL_LINKS: SocialLink[] = [
-  {
-    name: "Instagram",
-    href: "https://www.instagram.com/pulseplaydigital/",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="size-[15px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-        <rect width="18" height="18" x="3" y="3" rx="5" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none" />
-      </svg>
-    ),
-  },
-  {
-    name: "Facebook",
-    href: "https://www.facebook.com/pulseplaydigital",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor" className="size-[15px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-        <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H8v3h2.4V21h3.1z" />
-      </svg>
-    ),
-  },
-  {
-    name: "LinkedIn",
-    href: "https://www.linkedin.com/company/pulseplaydigital/",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor" className="size-[15px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-        <path d="M6.9 8.5a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6zM5.3 19.5h3.2V10H5.3v9.5zm5.2 0h3.1v-5.1c0-1.4.3-2.7 2-2.7 1.7 0 1.7 1.6 1.7 2.8v5h3.2v-5.6c0-2.7-.6-4.8-3.8-4.8-1.5 0-2.6.8-3 1.6h-.1V10h-3.1v9.5z" />
-      </svg>
-    ),
-  },
-  {
-    name: "X",
-    href: "https://twitter.com/PulsePlayD",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor" className="size-[14px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-      </svg>
-    ),
-  },
-  {
-    name: "YouTube",
-    href: "https://www.youtube.com/channel/UC-Zqx8qL5Er9GMXWj0KXKqA",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor" className="size-[16px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-        <path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2 28.4 28.4 0 0 0 2 12a28.4 28.4 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28.4 28.4 0 0 0 22 12a28.4 28.4 0 0 0-.4-4.8zM10 15.1V8.9l5.2 3.1-5.2 3.1z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Google",
-    href: "https://www.google.com/maps/place//data=!4m3!3m2!1s0x391b511868385d05:0x1137ef5b9dec748!12e1?source=g.page.m.ia._&laa=nmx-review-solicitation-ia2",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor" className="size-[14px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-        <path d="M21.35 11.1h-9.18v2.92h5.27c-.23 1.48-1.73 4.34-5.27 4.34-3.17 0-5.76-2.62-5.76-5.86s2.59-5.86 5.76-5.86c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.79 4.1 14.69 3.1 12.17 3.1 7.2 3.1 3.17 7.13 3.17 12.1s4.03 9 9 9c5.2 0 8.64-3.65 8.64-8.8 0-.59-.06-1.04-.14-1.2z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Pinterest",
-    href: "https://in.pinterest.com/pulseplaydigital/",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor" className="size-[15px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-        <path d="M12.2 3C7.2 3 4.5 6.4 4.5 9.9c0 1.7.9 3.8 2.4 4.5.2.1.4 0 .4-.2l.4-1.5c0-.1 0-.3-.1-.4-.5-.6-.9-1.7-.9-2.8 0-2.7 2-5.2 5.4-5.2 2.9 0 4.9 2 4.9 4.7 0 3.1-1.6 5.4-3.7 5.4-1.2 0-2.1-1-1.8-2.2.3-1.4 1-2.9 1-3.9 0-.9-.5-1.7-1.5-1.7-1.2 0-2.1 1.2-2.1 2.9 0 1 .3 1.7.3 1.7l-1.4 5.9c-.4 1.6-.1 3.6 0 3.8 0 .1.1.2.2.1.1-.1 1.5-1.9 2-3.5l.8-3c.4.7 1.5 1.3 2.7 1.3 3.5 0 6.1-3.2 6.1-7.2C19.5 6.1 16.4 3 12.2 3z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Snapchat",
-    href: "https://www.snapchat.com/add/pulseplayd",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="currentColor" className="size-[15px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-        <path d="M12.1 3.5c-2.7 0-4.8 1.9-4.9 4.8 0 .8.1 1.7.2 2.2-.3.2-.8.1-1.1 0-.4-.1-.8.1-.9.4-.1.4.2.8.8 1 .7.2 1.1.5 1.2.8.1.3-.3 1.1-1.2 2-.8.8-1.7 1.2-2.2 1.4-.3.1-.5.4-.4.7.1.4.7.7 1.8.9.2 0 .3.2.4.5.1.3.2.6.6.6.4 0 .9-.2 1.7-.2.7 0 1.3.2 2 .6.6.4 1.3.8 2.2.8.9 0 1.6-.4 2.2-.8.7-.4 1.3-.6 2-.6.8 0 1.3.2 1.7.2.4 0 .5-.3.6-.6.1-.3.2-.5.4-.5 1.1-.2 1.7-.5 1.8-.9.1-.3-.1-.6-.4-.7-.5-.2-1.4-.6-2.2-1.4-.9-.9-1.3-1.7-1.2-2 .1-.3.5-.6 1.2-.8.6-.2.9-.6.8-1-.1-.3-.5-.5-.9-.4-.3.1-.8.2-1.1 0 .1-.5.2-1.4.2-2.2-.1-2.9-2.2-4.8-5.1-4.8z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Clubhouse",
-    href: "https://www.clubhouse.com/club/pulseplay-digital",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-[15px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-        <path d="M18 11V6a2 2 0 0 0-4 0" />
-        <path d="M14 10V4a2 2 0 0 0-4 0v2" />
-        <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
-        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.3L3.3 16.9a2 2 0 0 1 2.8-2.8L8 16" />
-      </svg>
-    ),
-  },
-  {
-    name: "Threads",
-    href: "https://www.threads.net/@pulseplaydigital",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="size-[15px] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-        <path d="M19 12a7 7 0 1 0-3 5.8" />
-        <path d="M16 11.5c0-2.2-1.6-3.8-4-3.8-2.2 0-3.8 1.5-3.8 3.6 0 2.3 1.7 3.7 4 3.7 1.9 0 3.3-1 3.7-2.6.2-.8.1-1.7.1-2.4 0-3.2-1.8-5.3-4.6-5.3" />
-        <path d="M15.8 12.2c1.7.6 3.2 1.9 3.2 3.8 0 2.4-2.1 4.2-5.4 4.2" />
-      </svg>
-    ),
-  },
-];
+import { SOCIAL_LINKS } from "./SocialIcons";
 
 const FOOTER_GROUPS = [
   {
@@ -453,7 +348,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     aria-label={social.name}
                     title={social.name}
-                    className="group inline-flex size-[34px] items-center justify-center rounded-full border border-black/[0.12] bg-white text-[#222222] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-110 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:shadow-[0_8px_18px_-6px_rgba(17,17,17,0.35)]"
+                    className="group inline-flex size-[38px] items-center justify-center rounded-full border border-black/[0.08] bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06)] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-110 hover:border-black/20 hover:shadow-[0_10px_22px_-8px_rgba(0,0,0,0.18)]"
                   >
                     {social.icon}
                   </a>
