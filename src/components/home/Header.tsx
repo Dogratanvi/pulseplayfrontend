@@ -1,51 +1,281 @@
-import Link from "next/link";
-import { ActionPill } from "./ActionPill";
+"use client";
 
-const NAV_ITEMS = [
-  { label: "Services", href: "/services" },
-  { label: "Products", href: "/products" },
-  { label: "AI", href: "/#ai-capability" },
-  { label: "About us", href: "/about/line-of-business" },
-  { label: "Resources", href: "/blogs" },
-];
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useAllActiveProducts, useAllServices } from "@/apollo/actions";
+import { ActionPill } from "./ActionPill";
+import {
+  AnchoredDropdown,
+  MobileNavDrawer,
+  ServicesMegaMenu,
+} from "./HeaderMegaMenu";
+import {
+  TOP_NAV_ITEMS,
+  resolveProductMenuItems,
+  resolveServiceCategories,
+  type NavMenuKey,
+} from "./headerMenuData";
+
+function RouteChangeWatcher({ onRouteChange }: { onRouteChange: () => void }) {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    onRouteChange();
+  }, [pathname, onRouteChange]);
+
+  return null;
+}
+
+function HamburgerIcon({ open }: { open: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative flex h-[14px] w-[18px] flex-col justify-between"
+    >
+      <span
+        className={`block h-[1.8px] rounded-full bg-[#111111] transition-all duration-250 ease-out origin-center ${
+          open ? "w-[18px] translate-y-[6.1px] rotate-45" : "w-[13px] self-end"
+        }`}
+      />
+      <span
+        className={`block h-[1.8px] rounded-full bg-[#111111] transition-all duration-200 ease-out ${
+          open ? "w-0 opacity-0" : "w-[18px] opacity-100"
+        }`}
+      />
+      <span
+        className={`block h-[1.8px] rounded-full bg-[#111111] transition-all duration-250 ease-out origin-center ${
+          open ? "w-[18px] -translate-y-[6.1px] -rotate-45" : "w-[11px]"
+        }`}
+      />
+    </span>
+  );
+}
 
 export function Header() {
+  const [activeMenu, setActiveMenu] = useState<NavMenuKey | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const headerContainerRef = useRef<HTMLDivElement | null>(null);
+  const reduceMotion = useReducedMotion();
+
+  const { data: servicesData } = useAllServices();
+  const { data: productsData } = useAllActiveProducts();
+
+  const serviceCategories = useMemo(
+    () => resolveServiceCategories(servicesData?.getAllServices),
+    [servicesData]
+  );
+
+  const products = useMemo(
+    () => resolveProductMenuItems(productsData?.getAllActiveProduct),
+    [productsData]
+  );
+
+  const clearCloseTimer = useCallback(() => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleClose = useCallback(() => {
+    clearCloseTimer();
+    closeTimerRef.current = setTimeout(() => {
+      setActiveMenu(null);
+    }, 170);
+  }, [clearCloseTimer]);
+
+  const openMenu = useCallback(
+    (key: NavMenuKey) => {
+      clearCloseTimer();
+      setActiveMenu(key);
+    },
+    [clearCloseTimer]
+  );
+
+  const closeAll = useCallback(() => {
+    clearCloseTimer();
+    setActiveMenu(null);
+    setMobileOpen(false);
+  }, [clearCloseTimer]);
+
+  useEffect(() => {
+    return () => clearCloseTimer();
+  }, [clearCloseTimer]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeAll();
+      }
+    };
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        headerContainerRef.current &&
+        !headerContainerRef.current.contains(event.target as Node)
+      ) {
+        setActiveMenu(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handlePointerDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handlePointerDown);
+    };
+  }, [closeAll]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-black/[0.04] bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1920px] items-center justify-between gap-4 px-5 py-[14px] md:px-10 md:py-[18px] xl:px-[56px]">
-        <Link
-          href="/"
-          aria-label="PulsePlay Digital home"
-          className="flex shrink-0 items-center"
-        >
-          <img
-            src="/images/pulseplaydigital-logo.svg"
-            alt="PulsePlay Digital"
-            className="h-[42px] w-auto object-contain md:h-[52px] xl:h-[60px]"
-          />
-        </Link>
+    <div ref={headerContainerRef} className="sticky top-0 z-50 w-full">
+      <Suspense fallback={null}>
+        <RouteChangeWatcher onRouteChange={closeAll} />
+      </Suspense>
 
-        <nav
-          aria-label="Primary navigation"
-          className="hidden h-[44px] items-center gap-[20px] rounded-full bg-[rgba(241,241,241,0.55)] px-[22px] py-[10px] md:flex lg:gap-[34px] lg:px-[30px]"
-        >
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="whitespace-nowrap text-[14px] font-semibold leading-[24px] tracking-[0.4px] text-[#2b2b2b] transition-colors hover:text-[#111111] lg:text-[16px] lg:tracking-[0.5px]"
+      <header className="relative z-50 w-full border-b border-black/[0.04] bg-white/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1920px] items-center justify-between gap-4 px-5 py-[14px] md:px-10 md:py-[18px] xl:px-[56px]">
+          <Link
+            href="/"
+            aria-label="PulsePlay Digital home"
+            onClick={closeAll}
+            className="flex shrink-0 items-center"
+          >
+            <img
+              src="/images/pulseplaydigital-logo.svg"
+              alt="PulsePlay Digital"
+              className="h-[42px] w-auto object-contain md:h-[52px] xl:h-[60px]"
+            />
+          </Link>
+
+          {/* Pill Navigation without arrows */}
+          <nav
+            aria-label="Primary navigation"
+            onMouseLeave={scheduleClose}
+            className="hidden h-[46px] items-center gap-[6px] rounded-full border border-black/[0.04] bg-[rgba(241,241,241,0.65)] p-[5px] md:flex lg:gap-[10px] lg:px-[8px]"
+          >
+            {TOP_NAV_ITEMS.map((item) => {
+              const isActive = activeMenu === item.key;
+              return (
+                <div
+                  key={item.key}
+                  className="relative flex items-center"
+                  onMouseEnter={() => openMenu(item.key)}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isActive}
+                    aria-haspopup="true"
+                    onFocus={() => openMenu(item.key)}
+                    onClick={() =>
+                      setActiveMenu((prev) =>
+                        prev === item.key ? null : item.key
+                      )
+                    }
+                    className={`group relative inline-flex h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-semibold leading-[24px] tracking-[0.4px] transition-colors lg:px-4 lg:text-[15.5px] lg:tracking-[0.45px] ${
+                      isActive
+                        ? "text-[#111111]"
+                        : "text-[#2b2b2b] hover:text-[#111111]"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="header-nav-pill"
+                        transition={
+                          reduceMotion
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 450, damping: 34 }
+                        }
+                        className="absolute inset-0 rounded-full bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.1)]"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                    <svg
+                      viewBox="0 0 14 14"
+                      fill="none"
+                      aria-hidden="true"
+                      className={`relative z-10 size-3.5 transition-transform duration-200 ${
+                        isActive
+                          ? "rotate-180 text-[#111111]"
+                          : "text-[#444444] group-hover:text-[#111111]"
+                      }`}
+                    >
+                      <path
+                        d="M3.5 5.25L7 8.75l3.5-3.5"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+
+                  {item.key !== "services" && (
+                    <AnimatePresence>
+                      {isActive && (
+                        <AnchoredDropdown
+                          menuKey={item.key}
+                          products={products}
+                          onClose={() => setActiveMenu(null)}
+                        />
+                      )}
+                    </AnimatePresence>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2.5">
+            <div className="hidden sm:inline-flex">
+              <ActionPill
+                href="/contact"
+                className="h-[42px] px-[18px] text-[14px] md:h-[48px] md:px-[22px] md:text-[16px]"
+              >
+                Book a Call
+              </ActionPill>
+            </div>
+
+            {/* Custom animated staggered hamburger button */}
+            <button
+              type="button"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="inline-flex size-[42px] cursor-pointer items-center justify-center rounded-full border border-black/[0.08] bg-[#f4f4f6] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors hover:bg-[#ebebee] md:hidden"
             >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-3">
-          <ActionPill href="/contact" className="h-[42px] px-[18px] text-[14px] md:h-[48px] md:px-[22px] md:text-[16px]">
-            Book a Call
-          </ActionPill>
+              <HamburgerIcon open={mobileOpen} />
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      <ServicesMegaMenu
+        open={activeMenu === "services"}
+        categories={serviceCategories}
+        onMouseEnter={clearCloseTimer}
+        onMouseLeave={scheduleClose}
+        onClose={() => setActiveMenu(null)}
+      />
+
+      <MobileNavDrawer
+        open={mobileOpen}
+        serviceCategories={serviceCategories}
+        products={products}
+        onClose={() => setMobileOpen(false)}
+      />
+    </div>
   );
 }
