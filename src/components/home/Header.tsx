@@ -189,8 +189,8 @@ export function Header() {
                       )
                     }
                     className={`group relative inline-flex h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-semibold leading-[24px] tracking-[0.4px] transition-colors lg:px-4 lg:text-[15.5px] lg:tracking-[0.45px] ${isActive
-                        ? "text-[#111111]"
-                        : "text-[#2b2b2b] hover:text-[#111111]"
+                      ? "text-[#111111]"
+                      : "text-[#2b2b2b] hover:text-[#111111]"
                       }`}
                   >
                     {isActive && (
@@ -210,8 +210,8 @@ export function Header() {
                       fill="none"
                       aria-hidden="true"
                       className={`relative z-10 size-3.5 transition-transform duration-200 ${isActive
-                          ? "rotate-180 text-[#111111]"
-                          : "text-[#444444] group-hover:text-[#111111]"
+                        ? "rotate-180 text-[#111111]"
+                        : "text-[#444444] group-hover:text-[#111111]"
                         }`}
                     >
                       <path

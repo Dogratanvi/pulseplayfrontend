@@ -89,10 +89,10 @@ export function InteractiveNeuralDots({
     };
 
     const getCenterSoftener = (x: number, y: number) => {
-      const normDx = (x - width * 0.5) / Math.max(220, width * 0.25);
-      const normDy = (y - height * 0.28) / 145;
+      const normDx = (x - width * 0.5) / Math.max(260, width * 0.28);
+      const normDy = (y - height * 0.34) / 185;
       const dist = Math.hypot(normDx, normDy);
-      return 0.26 + 0.74 * Math.min(1, Math.pow(dist, 1.35));
+      return 0.22 + 0.78 * Math.min(1, Math.pow(dist, 1.4));
     };
 
     const drawStatic = () => {
@@ -100,8 +100,8 @@ export function InteractiveNeuralDots({
       for (const n of nodes) {
         const soften = getCenterSoftener(n.baseX, n.baseY);
         ctx.beginPath();
-        ctx.arc(n.baseX, n.baseY, 1.4 + 0.4 * soften, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(17, 17, 17, ${(0.17 * soften).toFixed(3)})`;
+        ctx.arc(n.baseX, n.baseY, 1.2 + 0.35 * soften, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(17, 17, 17, ${(0.085 * soften).toFixed(3)})`;
         ctx.fill();
       }
     };
@@ -116,8 +116,8 @@ export function InteractiveNeuralDots({
 
       const activeX = pointer.active ? pointer.x : waveX;
       const activeY = pointer.active ? pointer.y : waveY;
-      const activeRadius = pointer.active ? influenceRadius : 175;
-      const activeStrength = pointer.active ? 1 : 0.68;
+      const activeRadius = pointer.active ? influenceRadius : 165;
+      const activeStrength = pointer.active ? 0.85 : 0.45;
 
       const litNodes: DotNode[] = [];
 
@@ -150,7 +150,7 @@ export function InteractiveNeuralDots({
       }
 
       // Delicate neural constellation hairlines between glowing nearby nodes
-      ctx.lineWidth = 1.1;
+      ctx.lineWidth = 0.9;
       for (let i = 0; i < litNodes.length; i++) {
         const a = litNodes[i];
         const [r, g, b] = NODE_COLORS[a.colorIdx];
@@ -162,9 +162,9 @@ export function InteractiveNeuralDots({
             const alpha =
               Math.min(a.glow, bNode.glow) *
               (1 - d / linkRadius) *
-              0.52 *
-              (0.45 + 0.55 * aSoften);
-            if (alpha > 0.015) {
+              0.28 *
+              (0.35 + 0.65 * aSoften);
+            if (alpha > 0.012) {
               ctx.beginPath();
               ctx.moveTo(a.x, a.y);
               ctx.lineTo(bNode.x, bNode.y);
@@ -175,19 +175,19 @@ export function InteractiveNeuralDots({
         }
       }
 
-      // Render micro-dots (lighter in center behind headline text, richer around outer flanks & on hover)
+      // Render micro-dots (very soft behind headline/CTA, crisp outer flanks & subtle color hover)
       for (const n of nodes) {
         const soften = getCenterSoftener(n.x, n.y);
-        const radius = 1.4 + 0.4 * soften + n.glow * 2.1;
+        const radius = 1.2 + 0.35 * soften + n.glow * 1.65;
         ctx.beginPath();
         ctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
 
         if (n.glow > 0.03) {
           const [r, g, b] = NODE_COLORS[n.colorIdx];
-          const glowOpacity = (0.2 + n.glow * 0.65) * (0.45 + 0.55 * soften);
+          const glowOpacity = (0.1 + n.glow * 0.42) * (0.35 + 0.65 * soften);
           ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${glowOpacity.toFixed(3)})`;
         } else {
-          ctx.fillStyle = `rgba(17, 17, 17, ${(0.17 * soften).toFixed(3)})`;
+          ctx.fillStyle = `rgba(17, 17, 17, ${(0.085 * soften).toFixed(3)})`;
         }
         ctx.fill();
       }
