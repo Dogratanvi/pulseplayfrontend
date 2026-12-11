@@ -51,7 +51,6 @@ const AI_SERVICES: AiServiceItem[] = [
     title: "RAG & Knowledge Assistants",
     description:
       "Help your clients make documents, policies and product information easier to search through AI-powered knowledge experiences.",
-    href: "/contact",
     href: "/ai-services/rag-knowledge-assistants",
   },
   {
@@ -59,7 +58,7 @@ const AI_SERVICES: AiServiceItem[] = [
     title: "AI Integrations & API Automation",
     description:
       "Bring AI capabilities into websites, applications and business systems through practical API integrations and automated workflows.",
-    href: "/contact",
+    href: "/ai-services/ai-integrations-api-automation",
   },
 ];
 

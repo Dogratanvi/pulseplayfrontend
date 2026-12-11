@@ -28,7 +28,7 @@ export const AI_MENU_ITEMS: SimpleMenuItem[] = [
   { label: "AI Chatbots & Virtual Assistants", href: "/ai-services/ai-chatbots-virtual-assistants" },
   { label: "Workflow Automation", href: "/ai-services/workflow-automation" },
   { label: "RAG & Knowledge Assistants", href: "/ai-services/rag-knowledge-assistants" },
-  { label: "AI Integrations & API Automation", href: "/ai-services#ai-integrations-api-automation" },
+  { label: "AI Integrations & API Automation", href: "/ai-services/ai-integrations-api-automation" },
 ];
 
 export interface ProductMenuItem {
