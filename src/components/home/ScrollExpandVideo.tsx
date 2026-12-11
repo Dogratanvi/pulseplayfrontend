@@ -1,6 +1,35 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+
+const PULSEPLAY_CONIC_GRADIENT =
+  "conic-gradient(from 0deg, #00A8D6 0deg, #184898 60deg, #9956A2 120deg, #EC008C 180deg, #FFCD05 240deg, #00A651 300deg, #00A8D6 360deg)";
+
+/** Rotating (or static under reduced-motion) multi-color conic layer sized to cover any box aspect ratio. */
+function ConicMotionRing({
+  shouldReduceMotion,
+}: {
+  shouldReduceMotion: boolean;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 flex items-center justify-center"
+    >
+      <motion.div
+        className="aspect-square w-[max(160%,960px)] shrink-0 will-change-transform"
+        style={{ backgroundImage: PULSEPLAY_CONIC_GRADIENT }}
+        animate={shouldReduceMotion ? undefined : { rotate: 360 }}
+        transition={
+          shouldReduceMotion
+            ? undefined
+            : { duration: 8, repeat: Infinity, ease: "linear" }
+        }
+      />
+    </div>
+  );
+}
 
 /**
  * GPU-composited, lerp-smoothed full-width video expansion on scroll.
@@ -9,9 +38,11 @@ import { useEffect, useRef, useState } from "react";
  */
 export function ScrollExpandVideo() {
   const cardRef = useRef<HTMLDivElement>(null);
+  const innerWrapperRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const playBtnRef = useRef<HTMLButtonElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
+  const shouldReduceMotion = Boolean(useReducedMotion());
 
   useEffect(() => {
     const card = cardRef.current;
@@ -21,6 +52,9 @@ export function ScrollExpandVideo() {
     if (mediaQuery.matches) {
       card.style.transform = "scale(1)";
       card.style.borderRadius = "0px";
+      if (innerWrapperRef.current) {
+        innerWrapperRef.current.style.borderRadius = "0px";
+      }
       return;
     }
 
@@ -38,10 +72,15 @@ export function ScrollExpandVideo() {
       const minScale = getInitialScale();
       const scale = minScale + p * (1 - minScale);
       // Compensate border radius so it looks like ~20px when scaled down and 0px at full width
-      const radius = Math.round(((1 - p) * 20) / scale);
+      const radius = p >= 0.99 ? 0 : Math.round(((1 - p) * 20) / scale);
+      const innerRadius = p >= 0.99 ? 0 : Math.max(0, radius - 3);
 
       card.style.transform = `scale(${scale.toFixed(4)})`;
       card.style.borderRadius = `${radius}px`;
+
+      if (innerWrapperRef.current) {
+        innerWrapperRef.current.style.borderRadius = `${innerRadius}px`;
+      }
 
       if (playBtnRef.current) {
         // Keep play button visually consistent while scaling
@@ -100,7 +139,7 @@ export function ScrollExpandVideo() {
   };
 
   return (
-    <div className="relative flex w-full justify-center overflow-hidden">
+    <div className="relative flex w-full justify-center overflow-x-clip">
       <div
         ref={cardRef}
         style={{
@@ -108,33 +147,52 @@ export function ScrollExpandVideo() {
           transform: "scale(0.36)",
           borderRadius: "48px",
         }}
-        className="group relative h-[380px] w-full overflow-hidden border border-[#1e1e1e] bg-black shadow-[0_24px_60px_-15px_rgba(0,0,0,0.28)] will-change-transform sm:h-[520px] md:h-[660px] xl:h-[800px]"
+        className="group relative h-[380px] w-full shadow-[0_24px_60px_-15px_rgba(0,0,0,0.28)] will-change-transform sm:h-[520px] md:h-[660px] xl:h-[800px]"
       >
-        <video
-          ref={videoRef}
-          src="/images/hero-section-video.mp4"
-          poster="/images/home/9a985.png"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          onClick={togglePlayback}
-          className="absolute inset-0 size-full cursor-pointer object-cover"
-        />
-        <button
-          ref={playBtnRef}
-          type="button"
-          onClick={togglePlayback}
-          aria-label={isPlaying ? "Pause overview video" : "Play overview video"}
-          style={{
-            transform: "translate(-50%, -50%)",
-          }}
-          className={`absolute left-1/2 top-1/2 size-[56px] cursor-pointer transition-opacity duration-200 will-change-transform ${isPlaying ? "opacity-0 group-hover:opacity-90" : "opacity-100"
-            }`}
+        {/* Subtle traveling colorful glow halo around the box perimeter */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-[3px] overflow-hidden rounded-[inherit] opacity-55 blur-[14px]"
         >
+          <ConicMotionRing shouldReduceMotion={shouldReduceMotion} />
+        </div>
 
-        </button>
+        {/* Crisp clipped animated multi-color frame */}
+        <div className="relative size-full overflow-hidden rounded-[inherit] bg-[#0a0a0a]">
+          <ConicMotionRing shouldReduceMotion={shouldReduceMotion} />
+
+          {/* Inner video wrapper inset by 3px with radius synced to outer card */}
+          <div
+            ref={innerWrapperRef}
+            style={{ borderRadius: "45px" }}
+            className="absolute inset-[3px] overflow-hidden bg-black"
+          >
+            <video
+              ref={videoRef}
+              src="/images/hero-section-video.mp4"
+              poster="/images/home/9a985.png"
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              onClick={togglePlayback}
+              className="absolute inset-0 size-full cursor-pointer object-cover"
+            />
+            <button
+              ref={playBtnRef}
+              type="button"
+              onClick={togglePlayback}
+              aria-label={isPlaying ? "Pause overview video" : "Play overview video"}
+              style={{
+                transform: "translate(-50%, -50%)",
+              }}
+              className={`absolute left-1/2 top-1/2 size-[56px] cursor-pointer transition-opacity duration-200 will-change-transform ${
+                isPlaying ? "opacity-0 group-hover:opacity-90" : "opacity-100"
+              }`}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
