@@ -23,11 +23,11 @@ export interface SimpleMenuItem {
 }
 
 export const AI_MENU_ITEMS: SimpleMenuItem[] = [
-  { label: "AI Agents & Copilots", href: "/ai-services#ai-agents-copilots" },
-  { label: "Business Process Automation", href: "/ai-services#business-process-automation" },
-  { label: "AI Chatbots & Virtual Assistants", href: "/ai-services#ai-chatbots-virtual-assistants" },
-  { label: "Workflow Automation", href: "/ai-services#workflow-automation" },
-  { label: "RAG & Knowledge Assistants", href: "/ai-services#rag-knowledge-assistants" },
+  { label: "AI Agents & Copilots", href: "/ai-services/ai-agents-copilots" },
+  { label: "Business Process Automation", href: "/ai-services/business-process-automation" },
+  { label: "AI Chatbots & Virtual Assistants", href: "/ai-services/ai-chatbots-virtual-assistants" },
+  { label: "Workflow Automation", href: "/ai-services/workflow-automation" },
+  { label: "RAG & Knowledge Assistants", href: "/ai-services/rag-knowledge-assistants" },
   { label: "AI Integrations & API Automation", href: "/ai-services#ai-integrations-api-automation" },
 ];
 

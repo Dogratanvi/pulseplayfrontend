@@ -44,6 +44,50 @@ body {
   50% { transform: translateY(-14px) scale(1.03); }
 }
 
+@keyframes liquid-bg-shift {
+  0%, 100% {
+    background-position: 0% 35%;
+  }
+  50% {
+    background-position: 100% 65%;
+  }
+}
+
+@keyframes liquid-flow-a {
+  0%, 100% {
+    transform: translate3d(-10%, -8%, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(18%, -12%, 0) scale(1.14, 0.92) rotate(8deg);
+  }
+  66% {
+    transform: translate3d(-14%, 16%, 0) scale(0.92, 1.12) rotate(-6deg);
+  }
+}
+
+@keyframes liquid-flow-b {
+  0%, 100% {
+    transform: translate3d(10%, 8%, 0) scale(1) rotate(0deg);
+  }
+  35% {
+    transform: translate3d(-20%, 14%, 0) scale(1.15, 0.9) rotate(-9deg);
+  }
+  70% {
+    transform: translate3d(16%, -16%, 0) scale(0.92, 1.14) rotate(7deg);
+  }
+}
+
+@keyframes liquid-flow-c {
+  0%, 100% {
+    transform: translate3d(-16%, -8%, 0) scale(0.95, 1.05);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(20%, 12%, 0) scale(1.18, 0.9);
+    opacity: 0.78;
+  }
+}
+
 @keyframes sidefan-spin {
   to { transform: rotate(360deg); }
 }
@@ -72,6 +116,27 @@ body {
   animation: float-slow 10s ease-in-out infinite;
 }
 
+.animate-liquid-bg {
+  background-size: 240% 240%;
+  animation: liquid-bg-shift 9s ease-in-out infinite;
+  will-change: background-position;
+}
+
+.animate-liquid-a {
+  animation: liquid-flow-a 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-liquid-b {
+  animation: liquid-flow-b 10s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-liquid-c {
+  animation: liquid-flow-c 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 .sidefan-spin {
   transform-origin: 49.42% 50%;
   animation: sidefan-spin 18s linear infinite;
@@ -92,6 +157,10 @@ body {
   .animate-marquee,
   .animate-marquee-reverse,
   .animate-float-slow,
+  .animate-liquid-bg,
+  .animate-liquid-a,
+  .animate-liquid-b,
+  .animate-liquid-c,
   .sidefan-spin,
   .sidefan-fill,
   .sidefan-edge {

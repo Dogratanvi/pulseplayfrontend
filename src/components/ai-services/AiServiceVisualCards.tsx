@@ -9,95 +9,177 @@ import { motion } from "framer-motion";
  */
 export function AtmosphericBokehBackdrop({
   activeIndex = 0,
+  variant = "default",
   className = "",
 }: {
   activeIndex?: number;
+  variant?: "default" | "rich";
   className?: string;
 }) {
-  // Subtle organic drift per active step so the sticky canvas feels alive on scroll
+  // Subtle organic drift per active step so the sticky canvas responds to scroll
   const offsets = [
     { x1: "0%", y1: "0%", x2: "0%", y2: "0%", scale: 1 },
-    { x1: "4%", y1: "-5%", x2: "-4%", y2: "4%", scale: 1.04 },
-    { x1: "-5%", y1: "4%", x2: "5%", y2: "-3%", scale: 1.02 },
-    { x1: "3%", y1: "6%", x2: "-5%", y2: "-4%", scale: 1.05 },
-    { x1: "-4%", y1: "-4%", x2: "4%", y2: "5%", scale: 1.03 },
-    { x1: "5%", y1: "2%", x2: "-3%", y2: "-5%", scale: 1.04 },
+    { x1: "4%", y1: "-4%", x2: "-4%", y2: "3%", scale: 1.03 },
+    { x1: "-4%", y1: "3%", x2: "4%", y2: "-3%", scale: 1.02 },
+    { x1: "3%", y1: "5%", x2: "-4%", y2: "-4%", scale: 1.04 },
+    { x1: "-3%", y1: "-3%", x2: "3%", y2: "4%", scale: 1.02 },
+    { x1: "4%", y1: "2%", x2: "-3%", y2: "-4%", scale: 1.03 },
   ];
   const shift = offsets[activeIndex % offsets.length];
+
+  if (variant === "rich") {
+    return (
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#64b7ec] saturate-[1.15] contrast-[1.05] ${className}`}
+      >
+        <div
+          className="animate-liquid-bg absolute inset-0"
+          style={{
+            backgroundImage:
+              "linear-gradient(155deg, #4ba8e6 0%, #74c2f0 32%, #a6d7f3 50%, #f4a460 76%, #ee7a36 100%)",
+          }}
+        />
+        <motion.div
+          animate={{ x: shift.x1, y: shift.y1, scale: shift.scale }}
+          transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute -inset-[10%]"
+        >
+          <div
+            className="animate-liquid-a absolute -left-[10%] -top-[14%] h-[74%] w-[78%] rounded-full opacity-95 blur-[28px]"
+            style={{
+              background:
+                "radial-gradient(ellipse at 40% 40%, #44a4e4 0%, #6ec0f0 48%, rgba(110,192,240,0) 100%)",
+            }}
+          />
+        </motion.div>
+        <motion.div
+          animate={{ x: shift.x2, y: shift.y2 }}
+          transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute -inset-[8%]"
+        >
+          <div
+            className="animate-liquid-b absolute left-[24%] top-[8%] h-[68%] w-[64%] rounded-full opacity-95 blur-[30px]"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 48%, #b32d12 0%, #d4471e 38%, #ec7134 68%, rgba(236,113,52,0) 100%)",
+            }}
+          />
+        </motion.div>
+        <motion.div
+          animate={{ x: shift.x1, y: shift.y2 }}
+          transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute -inset-[8%]"
+        >
+          <div
+            className="animate-liquid-a absolute -bottom-[18%] -left-[4%] h-[60%] w-[104%] rounded-full opacity-95 blur-[28px]"
+            style={{
+              background:
+                "radial-gradient(ellipse at 55% 65%, #e66424 0%, #f49548 45%, #fac284 74%, rgba(250,194,132,0) 100%)",
+            }}
+          />
+        </motion.div>
+        <div
+          className="animate-liquid-b absolute -right-[14%] -top-[16%] h-[56%] w-[58%] rounded-full opacity-80 blur-[28px]"
+          style={{
+            background:
+              "radial-gradient(circle, #5ab3ec 0%, #8cd0f6 52%, rgba(140,208,246,0) 100%)",
+          }}
+        />
+        <div
+          className="animate-liquid-c absolute left-[12%] top-[28%] h-[32%] w-[44%] rounded-full blur-[30px]"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, rgba(255,244,235,0.28) 0%, rgba(255,244,235,0) 75%)",
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#8dc7ee] ${className}`}
+      className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#82c6f2] ${className}`}
     >
-      {/* Sky gradient base */}
+      {/* Airy light-blue dominant sky/water base with animated flowing gradient */}
       <div
-        className="absolute inset-0"
+        className="animate-liquid-bg absolute inset-0"
         style={{
-          background:
-            "linear-gradient(155deg, #74b8e8 0%, #98cef2 38%, #c6dff1 62%, #f4c395 100%)",
+          backgroundImage:
+            "linear-gradient(135deg, #56b2ee 0%, #8cd0f6 28%, #c3e6fa 48%, #f5b482 72%, #ee783c 88%, #7ac8f4 100%)",
         }}
       />
 
-      {/* Primary deep coral/poppy blurred bloom (top-left / upper-center) */}
+      {/* Flowing light-blue primary water current (top-left & center) */}
       <motion.div
         animate={{ x: shift.x1, y: shift.y1, scale: shift.scale }}
-        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute -left-[12%] -top-[10%] h-[68%] w-[72%] rounded-full opacity-90 blur-[48px]"
+        transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute -inset-[12%]"
+      >
+        <div
+          className="animate-liquid-a absolute -left-[6%] -top-[8%] h-[74%] w-[76%] rounded-full opacity-90 blur-[44px]"
+          style={{
+            background:
+              "radial-gradient(ellipse at 42% 45%, #58b4ee 0%, #84ccf6 46%, #b2e0fa 74%, rgba(178,224,250,0) 100%)",
+          }}
+        />
+      </motion.div>
+
+      {/* Flowing cerulean/aqua current (top-right) */}
+      <div
+        className="animate-liquid-b absolute -right-[10%] -top-[12%] h-[64%] w-[66%] rounded-full opacity-85 blur-[42px]"
         style={{
           background:
-            "radial-gradient(circle at 45% 45%, #d93d1a 0%, #ea5d2b 38%, #f48b47 68%, rgba(244,139,71,0) 100%)",
+            "radial-gradient(ellipse at 55% 40%, #68bdf1 0%, #98d7f9 50%, rgba(152,215,249,0) 100%)",
         }}
       />
 
-      {/* Secondary warm coral-orange bloom (bottom-left) */}
+      {/* Warm coral-orange liquid bloom */}
       <motion.div
         animate={{ x: shift.x2, y: shift.y2 }}
-        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute -bottom-[14%] -left-[8%] h-[62%] w-[74%] rounded-full opacity-90 blur-[44px]"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 55%, #de4f24 0%, #f07b3c 42%, #f9b56c 72%, rgba(249,181,108,0) 100%)",
-        }}
-      />
+        transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute -inset-[10%]"
+      >
+        <div
+          className="animate-liquid-b absolute left-[18%] top-[14%] h-[60%] w-[62%] rounded-full opacity-92 blur-[46px]"
+          style={{
+            background:
+              "radial-gradient(circle at 48% 48%, #de4b1e 0%, #ee7236 44%, #f7a768 74%, rgba(247,167,104,0) 100%)",
+          }}
+        />
+      </motion.div>
 
-      {/* Warm amber/peach bloom (bottom-right) */}
+      {/* Warm tangerine/peach water reflection */}
       <motion.div
         animate={{ x: shift.x1, y: shift.y2 }}
-        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute -bottom-[12%] -right-[10%] h-[60%] w-[64%] rounded-full opacity-95 blur-[40px]"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 50%, #f59442 0%, #f8ba74 48%, #fde0b4 76%, rgba(253,224,180,0) 100%)",
-        }}
-      />
+        transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute -inset-[8%]"
+      >
+        <div
+          className="animate-liquid-a absolute -bottom-[14%] -right-[4%] h-[64%] w-[74%] rounded-full opacity-95 blur-[42px]"
+          style={{
+            background:
+              "radial-gradient(ellipse at 52% 55%, #e86328 0%, #f4954e 46%, #fbd099 76%, rgba(251,208,153,0) 100%)",
+          }}
+        />
+      </motion.div>
 
-      {/* Mid-right soft coral accent */}
-      <motion.div
-        animate={{ x: shift.x2, y: shift.y1 }}
-        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute right-[4%] top-[28%] h-[36%] w-[36%] rounded-full opacity-75 blur-[36px]"
-        style={{
-          background:
-            "radial-gradient(circle, #ee6c38 0%, #f6a066 55%, rgba(246,160,102,0) 100%)",
-        }}
-      />
-
-      {/* Soft sky-blue pocket (top-right) */}
+      {/* Secondary soft sky-blue wave (bottom-left) */}
       <div
-        className="absolute -right-[10%] -top-[10%] h-[50%] w-[52%] rounded-full opacity-85 blur-[36px]"
+        className="animate-liquid-b absolute -bottom-[14%] -left-[12%] h-[54%] w-[56%] rounded-full opacity-80 blur-[42px]"
         style={{
           background:
-            "radial-gradient(circle, #69b5e8 0%, #9ad1f5 55%, rgba(154,209,245,0) 100%)",
+            "radial-gradient(circle, #6cbdf1 0%, #9fd8f9 52%, rgba(159,216,249,0) 100%)",
         }}
       />
 
-      {/* Subtle warm white bokeh glow in center */}
+      {/* Silky water-caustic white shimmer gliding across the surface */}
       <div
-        className="absolute left-[22%] top-[36%] h-[32%] w-[46%] rounded-full opacity-45 blur-[42px]"
+        className="animate-liquid-c absolute left-[18%] top-[26%] h-[38%] w-[52%] rounded-full blur-[42px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,250,244,0.9) 0%, rgba(255,250,244,0) 75%)",
+            "radial-gradient(ellipse at center, rgba(255,255,255,0.6) 0%, rgba(232,245,255,0.28) 48%, rgba(255,255,255,0) 78%)",
         }}
       />
     </div>

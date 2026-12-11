@@ -178,51 +178,95 @@ export function Header() {
                   className="relative flex items-center"
                   onMouseEnter={() => openMenu(item.key)}
                 >
-                  <button
-                    type="button"
-                    aria-expanded={isActive}
-                    aria-haspopup="true"
-                    onFocus={() => openMenu(item.key)}
-                    onClick={() =>
-                      setActiveMenu((prev) =>
-                        prev === item.key ? null : item.key
-                      )
-                    }
-                    className={`group relative inline-flex h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-semibold leading-[24px] tracking-[0.4px] transition-colors lg:px-4 lg:text-[15.5px] lg:tracking-[0.45px] ${isActive
-                      ? "text-[#111111]"
-                      : "text-[#2b2b2b] hover:text-[#111111]"
-                      }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="header-nav-pill"
-                        transition={
-                          reduceMotion
-                            ? { duration: 0 }
-                            : { type: "spring", stiffness: 450, damping: 34 }
-                        }
-                        className="absolute inset-0 rounded-full bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.1)]"
-                      />
-                    )}
-                    <span className="relative z-10">{item.label}</span>
-                    <svg
-                      viewBox="0 0 14 14"
-                      fill="none"
-                      aria-hidden="true"
-                      className={`relative z-10 size-3.5 transition-transform duration-200 ${isActive
-                        ? "rotate-180 text-[#111111]"
-                        : "text-[#444444] group-hover:text-[#111111]"
+                  {item.key === "ai" ? (
+                    <Link
+                      href={item.href}
+                      aria-expanded={isActive}
+                      aria-haspopup="true"
+                      onFocus={() => openMenu(item.key)}
+                      onClick={closeAll}
+                      className={`group relative inline-flex h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-semibold leading-[24px] tracking-[0.4px] transition-colors lg:px-4 lg:text-[15.5px] lg:tracking-[0.45px] ${isActive
+                        ? "text-[#111111]"
+                        : "text-[#2b2b2b] hover:text-[#111111]"
                         }`}
                     >
-                      <path
-                        d="M3.5 5.25L7 8.75l3.5-3.5"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
+                      {isActive && (
+                        <motion.span
+                          layoutId="header-nav-pill"
+                          transition={
+                            reduceMotion
+                              ? { duration: 0 }
+                              : { type: "spring", stiffness: 450, damping: 34 }
+                          }
+                          className="absolute inset-0 rounded-full bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.1)]"
+                        />
+                      )}
+                      <span className="relative z-10">{item.label}</span>
+                      <svg
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        aria-hidden="true"
+                        className={`relative z-10 size-3.5 transition-transform duration-200 ${isActive
+                          ? "rotate-180 text-[#111111]"
+                          : "text-[#444444] group-hover:text-[#111111]"
+                          }`}
+                      >
+                        <path
+                          d="M3.5 5.25L7 8.75l3.5-3.5"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-expanded={isActive}
+                      aria-haspopup="true"
+                      onFocus={() => openMenu(item.key)}
+                      onClick={() =>
+                        setActiveMenu((prev) =>
+                          prev === item.key ? null : item.key
+                        )
+                      }
+                      className={`group relative inline-flex h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[14px] font-semibold leading-[24px] tracking-[0.4px] transition-colors lg:px-4 lg:text-[15.5px] lg:tracking-[0.45px] ${isActive
+                        ? "text-[#111111]"
+                        : "text-[#2b2b2b] hover:text-[#111111]"
+                        }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="header-nav-pill"
+                          transition={
+                            reduceMotion
+                              ? { duration: 0 }
+                              : { type: "spring", stiffness: 450, damping: 34 }
+                          }
+                          className="absolute inset-0 rounded-full bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.1)]"
+                        />
+                      )}
+                      <span className="relative z-10">{item.label}</span>
+                      <svg
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        aria-hidden="true"
+                        className={`relative z-10 size-3.5 transition-transform duration-200 ${isActive
+                          ? "rotate-180 text-[#111111]"
+                          : "text-[#444444] group-hover:text-[#111111]"
+                          }`}
+                      >
+                        <path
+                          d="M3.5 5.25L7 8.75l3.5-3.5"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  )}
 
                   {item.key !== "services" && (
                     <AnimatePresence>

@@ -8,6 +8,7 @@ import {
   AiServiceVisualCard,
   AtmosphericBokehBackdrop,
 } from "./AiServiceVisualCards";
+import { AiServicesLowerSections } from "./AiServicesLowerSections";
 
 export interface AiServiceItem {
   id: string;
@@ -22,28 +23,28 @@ const AI_SERVICES: AiServiceItem[] = [
     title: "AI Agents & Copilots",
     description:
       "Deliver intelligent AI solutions to your clients without the cost and complexity of building an in-house AI team. We design, develop, and support AI agents that fit real business needs.",
-    href: "/contact",
+    href: "/ai-services/ai-agents-copilots",
   },
   {
     id: "business-process-automation",
     title: "Business Process Automation",
     description:
       "Reduce repetitive work, simplify hand-offs and connect business operations with reliable automation—delivered through your agency.",
-    href: "/contact",
+    href: "/ai-services/business-process-automation",
   },
   {
     id: "ai-chatbots-virtual-assistants",
     title: "AI Chatbots & Virtual Assistants",
     description:
       "Help your clients respond faster, guide website visitors and manage common enquiries with conversational AI built around their business.",
-    href: "/contact",
+    href: "/ai-services/ai-chatbots-virtual-assistants",
   },
   {
     id: "workflow-automation",
     title: "Workflow Automation",
     description:
       "Deliver connected workflows that move information between apps, trigger actions and reduce manual effort—without adding in-house development overhead.",
-    href: "/contact",
+    href: "/ai-services/workflow-automation",
   },
   {
     id: "rag-knowledge-assistants",
@@ -51,6 +52,7 @@ const AI_SERVICES: AiServiceItem[] = [
     description:
       "Help your clients make documents, policies and product information easier to search through AI-powered knowledge experiences.",
     href: "/contact",
+    href: "/ai-services/rag-knowledge-assistants",
   },
   {
     id: "ai-integrations-api-automation",
@@ -117,7 +119,7 @@ export function AiServicesClient() {
       <AmbientPastelBg />
 
       {/* Hero Section */}
-      <section className="relative z-10 mx-auto flex max-w-[1200px] flex-col items-center px-6 pb-16 pt-12 text-center md:pt-16 lg:pb-24 lg:pt-20">
+      <section className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pb-16 pt-12 text-center md:pt-16 lg:pb-24 lg:pt-20">
         <span className="rounded-full border border-black/[0.08] bg-[#f5f5f7]/90 px-4 py-1.5 text-[11px] font-semibold tracking-[0.9px] text-[#222222] uppercase backdrop-blur-sm">
           AI SERVICES
         </span>
@@ -146,8 +148,8 @@ export function AiServicesClient() {
           </ActionPill>
         </div>
 
-        {/* Hero Atmospheric Visual Frame (matching ai-landing screenshot) */}
-        <div className="relative mt-12 w-full max-w-[1040px] overflow-hidden rounded-[28px] shadow-[0_28px_80px_-24px_rgba(17,17,17,0.16)] md:mt-16">
+        {/* Hero Atmospheric Visual Frame (aligned flush with AI Services container) */}
+        <div className="relative mt-12 w-full overflow-hidden rounded-[28px] shadow-[0_28px_80px_-24px_rgba(17,17,17,0.16)] md:mt-16">
           <div className="relative aspect-[16/10] w-full sm:aspect-[16/9] lg:h-[520px] xl:h-[560px]">
             <AtmosphericBokehBackdrop activeIndex={0} />
             {/* Signature crisp inner white frame */}
@@ -201,9 +203,9 @@ export function AiServicesClient() {
                   </div>
 
                   {/* Mobile / Tablet inline visual card */}
-                  <div className="relative mt-8 overflow-hidden rounded-[24px] p-6 shadow-[0_18px_45px_-16px_rgba(17,17,17,0.16)] sm:p-10 lg:hidden">
+                  <div className="relative mt-8 overflow-hidden rounded-[22px] p-4 shadow-[0_18px_45px_-16px_rgba(17,17,17,0.16)] sm:p-10 lg:hidden">
                     <AtmosphericBokehBackdrop activeIndex={idx} />
-                    <div className="relative z-10 flex items-center justify-center py-4">
+                    <div className="relative z-10 flex items-center justify-center py-2 sm:py-4">
                       <AiServiceVisualCard index={idx} />
                     </div>
                   </div>
@@ -272,6 +274,8 @@ export function AiServicesClient() {
           </div>
         </div>
       </section>
+
+      <AiServicesLowerSections />
     </div>
   );
 }
