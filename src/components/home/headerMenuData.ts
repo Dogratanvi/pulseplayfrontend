@@ -9,7 +9,7 @@ export interface TopNavItem {
 }
 
 export const TOP_NAV_ITEMS: TopNavItem[] = [
-  { key: "ai", label: "AI", href: "/#ai-capability" },
+  { key: "ai", label: "AI", href: "/ai-services" },
   { key: "services", label: "Services", href: "/services" },
   { key: "products", label: "Products", href: "/products" },
   { key: "about", label: "About Us", href: "/about/line-of-business" },
@@ -23,12 +23,12 @@ export interface SimpleMenuItem {
 }
 
 export const AI_MENU_ITEMS: SimpleMenuItem[] = [
-  { label: "AI Agents & Copilots", href: "/#ai-capability" },
-  { label: "Business Process Automation", href: "/#ai-capability" },
-  { label: "AI Chatbots & Virtual Assistants", href: "/#ai-capability" },
-  { label: "Workflow Automation", href: "/#ai-capability" },
-  { label: "RAG & Knowledge Assistants", href: "/#ai-capability" },
-  { label: "AI Integrations & API Automation", href: "/#ai-capability" },
+  { label: "AI Agents & Copilots", href: "/ai-services#ai-agents-copilots" },
+  { label: "Business Process Automation", href: "/ai-services#business-process-automation" },
+  { label: "AI Chatbots & Virtual Assistants", href: "/ai-services#ai-chatbots-virtual-assistants" },
+  { label: "Workflow Automation", href: "/ai-services#workflow-automation" },
+  { label: "RAG & Knowledge Assistants", href: "/ai-services#rag-knowledge-assistants" },
+  { label: "AI Integrations & API Automation", href: "/ai-services#ai-integrations-api-automation" },
 ];
 
 export interface ProductMenuItem {
