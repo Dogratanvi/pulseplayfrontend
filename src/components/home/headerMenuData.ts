@@ -82,11 +82,7 @@ export const RESOURCE_MENU_ITEMS: SimpleMenuItem[] = [
   { label: "Blog", href: "/blogs" },
   { label: "Case Studies", href: "/case-studies" },
   { label: "Awards", href: "/#testimonials-heading" },
-  {
-    label: "Podcast",
-    href: "https://thrivingcommunities.co",
-    external: true,
-  },
+  { label: "Podcast", href: "/podcast" },
 ];
 
 export interface ServiceSubItem {
