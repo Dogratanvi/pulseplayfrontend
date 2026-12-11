@@ -1,0 +1,38 @@
+import { Suspense } from "react";
+import { Header } from "@/components/home/Header";
+import { Footer } from "@/components/home/Footer";
+import { TeamDetailClient } from "@/components/team/TeamDetailClient";
+
+async function TeamDetailContent({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  return <TeamDetailClient slug={slug} />;
+}
+
+export default function TeamDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <div className="flex min-h-screen w-full flex-col bg-white text-[#111111]">
+      <Header />
+      <main className="flex-1">
+        <Suspense
+          fallback={
+            <div className="mx-auto flex min-h-[60vh] max-w-[1520px] items-center justify-center px-6">
+              <span className="size-10 animate-spin rounded-full border-[3px] border-[#111111]/15 border-t-[#111111]" />
+            </div>
+          }
+        >
+          <TeamDetailContent params={params} />
+        </Suspense>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+

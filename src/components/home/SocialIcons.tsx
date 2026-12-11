@@ -184,3 +184,38 @@ export const SOCIAL_LINKS: SocialLink[] = [
     ),
   },
 ];
+
+export const BRAND_SOCIAL_ICONS: Record<string, ReactNode> = {
+  instagram: SOCIAL_LINKS[0].icon,
+  facebook: SOCIAL_LINKS[1].icon,
+  linkedin: SOCIAL_LINKS[2].icon,
+  youtube: SOCIAL_LINKS[3].icon,
+  twitter: SOCIAL_LINKS[4].icon,
+  medium: (
+    <svg viewBox="0 0 24 24" className={ICON_CLASS} aria-hidden="true">
+      <circle cx="12" cy="12" r="10.5" fill="#111111" />
+      <circle cx="8.2" cy="12" r="3.1" fill="#ffffff" />
+      <ellipse cx="13.8" cy="12" rx="1.6" ry="2.9" fill="#ffffff" />
+      <ellipse cx="16.9" cy="12" rx="0.7" ry="2.6" fill="#ffffff" />
+    </svg>
+  ),
+  dribble: (
+    <svg viewBox="0 0 24 24" className={ICON_CLASS} aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill="#EA4C89" />
+      <path
+        d="M8.56 3.75c2.8 3.6 4.7 7.8 5.64 12.6M4.2 10.6c4.2 0 8.5-.9 12.1-3.4M6.3 18.6c2.6-3.4 6.2-5.3 10.7-5.3"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+  portfolio: (
+    <svg viewBox="0 0 24 24" className={ICON_CLASS} aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill="#00A2CE" />
+      <ellipse cx="12" cy="12" rx="4.2" ry="9.5" fill="none" stroke="#ffffff" strokeWidth="1.5" />
+      <path d="M2.8 12h18.4" stroke="#ffffff" strokeWidth="1.5" />
+    </svg>
+  ),
+};

@@ -9,6 +9,7 @@ import {
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import {
   buildCdnUrl,
+  editorJsToHtml,
   estimateReadTime,
   formatBlogDate,
   stripHtml,
@@ -26,11 +27,28 @@ const WAVEFORM_BARS = [
   17, 17, 20, 12, 23, 20,
 ];
 
-function normalizeArticleHtml(rawHtml: string): string {
+function normalizeArticleHtml(rawHtml: string, depth = 0): string {
   const trimmed = rawHtml.trim();
   if (!trimmed) return "";
 
-  if (trimmed.startsWith("[") || trimmed.startsWith('"')) {
+  if (depth < 3 && trimmed.startsWith("{")) {
+    const converted = editorJsToHtml(trimmed);
+    if (converted) return converted;
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      if (
+        parsed &&
+        typeof parsed === "object" &&
+        Array.isArray((parsed as { blocks?: unknown }).blocks)
+      ) {
+        return "";
+      }
+    } catch {
+      // Fall through if not valid JSON
+    }
+  }
+
+  if (depth < 3 && (trimmed.startsWith("[") || trimmed.startsWith('"'))) {
     try {
       const parsed = JSON.parse(trimmed);
       if (Array.isArray(parsed)) {
@@ -39,7 +57,7 @@ function normalizeArticleHtml(rawHtml: string): string {
           .join("\n");
       }
       if (typeof parsed === "string") {
-        return parsed;
+        return normalizeArticleHtml(parsed, depth + 1);
       }
     } catch {
       // Fall through if not valid JSON
@@ -253,9 +271,14 @@ export function BlogDetailClient({ slug }: { slug: string }) {
   const shareTitle = encodeURIComponent(post.blogTitle || "");
 
   return (
-    <div className="relative w-full overflow-hidden bg-white">
+    <div className="relative w-full bg-white">
       {/* Ambient pastel radial mesh matching Figma Frame 154 */}
-      <AmbientPastelBg />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[960px] overflow-hidden"
+      >
+        <AmbientPastelBg />
+      </div>
 
       {/* Hero matching Figma Header (53:6703) */}
       <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-4 pt-10 md:pt-[72px]">
@@ -288,7 +311,7 @@ export function BlogDetailClient({ slug }: { slug: string }) {
       <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-24 pt-10 md:pt-[56px]">
         <div className="grid grid-cols-1 items-start justify-between gap-10 lg:grid-cols-[256px_minmax(0,680px)_256px]">
           {/* Left Sticky Sidebar: Author + Collapsible TOC + Date */}
-          <aside className="flex flex-col gap-[32px] lg:sticky lg:top-28">
+          <aside className="flex flex-col gap-[32px] lg:sticky lg:top-[108px] lg:max-h-[calc(100vh-132px)] lg:self-start lg:overflow-y-auto lg:pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div className="flex flex-col gap-[12px]">
               <span className="font-[var(--font-inter)] text-[14px] font-normal leading-[20px] tracking-[-0.176px] text-[#626366]">
                 Written by
@@ -349,9 +372,8 @@ export function BlogDetailClient({ slug }: { slug: string }) {
                     height="12"
                     viewBox="0 0 12 12"
                     fill="none"
-                    className={`ml-auto shrink-0 transition-transform ${
-                      tocOpen ? "rotate-180" : ""
-                    }`}
+                    className={`ml-auto shrink-0 transition-transform ${tocOpen ? "rotate-180" : ""
+                      }`}
                   >
                     <path
                       d="M3 4.5L6 7.5L9 4.5"
@@ -372,13 +394,11 @@ export function BlogDetailClient({ slug }: { slug: string }) {
                           key={item.id}
                           href={`#${item.id}`}
                           onClick={() => setActiveHeadingId(item.id)}
-                          className={`relative py-[6px] pl-[16px] font-[var(--font-inter)] text-[15px] leading-[22px] tracking-[-0.176px] transition-colors ${
-                            item.level === 3 ? "pl-[24px] text-[14px]" : ""
-                          } ${
-                            isActive
+                          className={`relative py-[6px] pl-[16px] font-[var(--font-inter)] text-[15px] leading-[22px] tracking-[-0.176px] transition-colors ${item.level === 3 ? "pl-[24px] text-[14px]" : ""
+                            } ${isActive
                               ? "font-medium text-[#1c1d1f]"
                               : "font-normal text-[#8c8e91] hover:text-[#1c1d1f]"
-                          }`}
+                            }`}
                         >
                           {isActive && (
                             <span
@@ -445,7 +465,7 @@ export function BlogDetailClient({ slug }: { slug: string }) {
           </article>
 
           {/* Right Sticky Sidebar: Listen + Share + Quick Links (53:6847) */}
-          <aside className="flex flex-col gap-[32px] lg:sticky lg:top-28">
+          <aside className="flex flex-col gap-[32px] lg:sticky lg:top-[108px] lg:self-start">
             {/* Listen to this post audio card */}
             <div className="flex flex-col gap-[12px] rounded-[12px] border border-[#eaedea] bg-white p-[14px]">
               <div className="flex items-center gap-[10px]">
@@ -493,13 +513,12 @@ export function BlogDetailClient({ slug }: { slug: string }) {
                   <span
                     key={idx}
                     style={{ height: `${height}px` }}
-                    className={`w-[2px] rounded-[2px] transition-colors duration-300 ${
-                      isSpeaking
-                        ? idx % 3 === 0
-                          ? "bg-[#1c1d1f]/75"
-                          : "bg-[#1c1d1f]/35"
-                        : "bg-[rgba(28,29,31,0.14)]"
-                    }`}
+                    className={`w-[2px] rounded-[2px] transition-colors duration-300 ${isSpeaking
+                      ? idx % 3 === 0
+                        ? "bg-[#1c1d1f]/75"
+                        : "bg-[#1c1d1f]/35"
+                      : "bg-[rgba(28,29,31,0.14)]"
+                      }`}
                   />
                 ))}
               </div>

@@ -74,7 +74,7 @@ export const PRODUCT_MENU_ITEMS: ProductMenuItem[] = [
 export const ABOUT_MENU_ITEMS: SimpleMenuItem[] = [
   { label: "Overview", href: "/#kpi" },
   { label: "Lines of Business", href: "/about/line-of-business" },
-  { label: "Team", href: "/#team" },
+  { label: "Team", href: "/team" },
   { label: "Career", href: "/careers" },
 ];
 

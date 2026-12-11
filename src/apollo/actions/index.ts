@@ -43,6 +43,16 @@ import {
   type NewsLetterData,
   type NewsLetterVars,
 } from "../queries";
+import {
+  BLOGS_BY_MEMBER,
+  MEMORIES_BY_MEMBER,
+  PROJECTS_BY_MEMBER,
+  TEAM_MEMBER_BY_SLUG,
+  type GetBlogsByMemberData,
+  type GetMemoriesByMemberData,
+  type GetProjectsByMemberData,
+  type GetTeamMemberBySlugData,
+} from "../queries/team";
 
 export const useAllLogoHomePage = () =>
   useQuery<GetAllLogoHomePageData>(ALL_LOGOS_HOMEPAGE, {
@@ -139,3 +149,30 @@ export const useProductBySlug = (slug: string) =>
   });
 
 
+export const useTeamMemberBySlug = (slug: string) =>
+  useQuery<GetTeamMemberBySlugData>(TEAM_MEMBER_BY_SLUG, {
+    variables: { slug },
+    skip: !slug,
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useProjectsByMember = (id?: string | null) =>
+  useQuery<GetProjectsByMemberData>(PROJECTS_BY_MEMBER, {
+    variables: { id: id || "" },
+    skip: !id,
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useMemoriesByMember = (id?: string | null) =>
+  useQuery<GetMemoriesByMemberData>(MEMORIES_BY_MEMBER, {
+    variables: { id: id || "" },
+    skip: !id,
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useBlogsByMember = (id?: string | null) =>
+  useQuery<GetBlogsByMemberData>(BLOGS_BY_MEMBER, {
+    variables: { blogAuthor: id || "" },
+    skip: !id,
+    fetchPolicy: "cache-and-network",
+  });

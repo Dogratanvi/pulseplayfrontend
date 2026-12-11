@@ -11,12 +11,117 @@ import {
   useServicesWork,
 } from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
+import { TiltCard } from "@/components/home/PremiumMotion";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
+import {
+  resolveMatchedClients,
+  resolveMatchedExperts,
+  splitTwoLineServiceTitle,
+} from "@/lib/services";
 
 interface SubServiceDetailClientProps {
   parentSlug?: string;
   subSlug: string;
+}
+
+const CAPABILITY_CARD_PALETTES = [
+  "from-[#f5f8ff] via-[#eef3fc] to-[#e7eefb]",
+  "from-[#f4f9f6] via-[#ebf5ef] to-[#e3efe8]",
+  "from-[#fff8f1] via-[#fcf1e6] to-[#f8e9db]",
+  "from-[#f9f5fd] via-[#f3ecfa] to-[#ece3f7]",
+];
+
+function CapabilityMiniPreview({
+  label,
+  index,
+}: {
+  label?: string | null;
+  index: number;
+}) {
+  const gradient = CAPABILITY_CARD_PALETTES[index % CAPABILITY_CARD_PALETTES.length];
+  const shortLabel = label?.trim() || "Capability";
+  const variant = index % 4;
+
+  return (
+    <div
+      className={`flex aspect-[16/9.5] w-full flex-col justify-between overflow-hidden rounded-[12px] border border-black/[0.04] bg-gradient-to-br ${gradient} p-3.5`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
+          <span className="size-1.5 rounded-full bg-[#ef4444]/60" />
+          <span className="size-1.5 rounded-full bg-[#f59e0b]/60" />
+          <span className="size-1.5 rounded-full bg-[#10b981]/60" />
+        </div>
+        <span className="truncate rounded-full bg-white/90 px-2 py-0.5 text-[9.5px] font-semibold text-[#111218] shadow-2xs">
+          {shortLabel}
+        </span>
+      </div>
+
+      {variant === 0 && (
+        <div className="my-auto flex flex-col gap-2">
+          <div className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-xs">
+            <span className="text-[10px] font-bold text-[#00A2CE]">G</span>
+            <span className="truncate text-[10px] font-medium text-[#555]">
+              {shortLabel}
+            </span>
+          </div>
+          <div className="rounded-[10px] bg-white/95 p-2 shadow-xs">
+            <div className="h-1.5 w-2/3 rounded-full bg-[#1a4ca8]/25" />
+            <div className="mt-1.5 h-1.5 w-1/2 rounded-full bg-black/10" />
+          </div>
+        </div>
+      )}
+
+      {variant === 1 && (
+        <div className="my-auto grid grid-cols-[1.1fr_0.9fr] items-center gap-2 rounded-[10px] bg-white/95 p-2.5 shadow-xs">
+          <div className="space-y-1.5">
+            <span className="inline-block rounded bg-[#00A651]/15 px-1.5 py-0.5 text-[9px] font-semibold text-[#00A651]">
+              Active
+            </span>
+            <div className="h-1.5 w-full rounded-full bg-black/15" />
+            <div className="h-1.5 w-3/4 rounded-full bg-black/10" />
+          </div>
+          <div className="flex h-11 items-end justify-center gap-1 rounded-md bg-[#f5f7fb] p-1.5">
+            <span className="h-4 w-2 rounded-t bg-[#00A2CE]/50" />
+            <span className="h-6 w-2 rounded-t bg-[#00A2CE]/75" />
+            <span className="h-8 w-2 rounded-t bg-[#00A651]" />
+          </div>
+        </div>
+      )}
+
+      {variant === 2 && (
+        <div className="my-auto flex items-center justify-between gap-2 rounded-[10px] bg-white/95 p-2.5 shadow-xs">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#FFCD05]/20 text-[13px] font-bold text-[#b45309]">
+            ▶
+          </div>
+          <div className="flex-1 space-y-1.5">
+            <div className="h-2 w-4/5 rounded-full bg-black/15" />
+            <div className="h-1.5 w-1/2 rounded-full bg-[#EE2A7B]/40" />
+          </div>
+        </div>
+      )}
+
+      {variant === 3 && (
+        <div className="my-auto flex flex-col gap-1.5 rounded-[10px] bg-white/95 p-2.5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-[9.5px] font-semibold text-[#555]">
+              Growth Curve
+            </span>
+            <span className="rounded-full bg-[#00A651]/15 px-1.5 py-0.5 text-[9px] font-bold text-[#00A651]">
+              Live
+            </span>
+          </div>
+          <div className="flex h-8 items-end gap-1.5 pt-1">
+            <span className="h-2.5 flex-1 rounded bg-[#e5e7eb]" />
+            <span className="h-4 flex-1 rounded bg-[#cbd5e1]" />
+            <span className="h-5 flex-1 rounded bg-[#00A2CE]/60" />
+            <span className="h-7 flex-1 rounded bg-[#00A2CE]" />
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function SubServiceDetailClient({
@@ -69,53 +174,27 @@ export function SubServiceDetailClient({
   const { data: expertsData } = useServicesExpert(service?.id);
   const { data: workData } = useServicesWork(service?.id);
 
-  // Resolve experts from getServicesExpert or match service.expert against active team members
-  const experts = useMemo(() => {
-    const direct = expertsData?.getServicesExpert ?? [];
-    if (direct.length > 0) return direct;
-
-    const allMembers = allTeamData?.getAllActiveTeamMember ?? [];
-    const refs = service?.expert ?? [];
-    if (refs.length > 0) {
-      const matched = refs
-        .map((ref) =>
-          allMembers.find(
-            (m) =>
-              (ref.value && m.id === ref.value) ||
-              (ref.label &&
-                m.memberName?.toLowerCase() === ref.label.trim().toLowerCase())
-          )
-        )
-        .filter((m): m is NonNullable<typeof m> => Boolean(m));
-      if (matched.length > 0) return matched;
-    }
-    return allMembers.slice(0, 5);
-  }, [expertsData, allTeamData, service]);
+  // Resolve experts strictly when mapped to this service
+  const experts = useMemo(
+    () =>
+      resolveMatchedExperts(
+        expertsData?.getServicesExpert,
+        allTeamData?.getAllActiveTeamMember ?? [],
+        service?.expert
+      ),
+    [expertsData, allTeamData, service]
+  );
 
   // Strictly only clients who used this sub-service (matched by service ID or name)
-  const brandClients = useMemo(() => {
-    const map = new Map<string, (typeof allClientsData extends { getAllClientsWeb: (infer U)[] } | undefined ? U : never)>();
-    const direct = (workData?.getServicesWork ?? []).filter((c) => c.slug);
-    direct.forEach((c) => {
-      if (c.id) map.set(c.id, c);
-    });
-
-    const allClients = (allClientsData?.getAllClientsWeb ?? []).filter(
-      (c) => c.slug
-    );
-    const serviceNameLower = service?.servicesName?.trim().toLowerCase();
-    allClients.forEach((c) => {
-      const matched = c.services?.some((s) => {
-        if (service?.id && s.value && s.value === service.id) return true;
-        if (serviceNameLower && s.label?.trim().toLowerCase() === serviceNameLower)
-          return true;
-        return false;
-      });
-      if (matched) map.set(c.id, c);
-    });
-
-    return Array.from(map.values()).slice(0, 12);
-  }, [workData, allClientsData, service]);
+  const brandClients = useMemo(
+    () =>
+      resolveMatchedClients(
+        workData?.getServicesWork,
+        allClientsData?.getAllClientsWeb ?? [],
+        service ?? null
+      ).slice(0, 12),
+    [workData, allClientsData, service]
+  );
 
   if (loading && !service) {
     return (
@@ -144,8 +223,12 @@ export function SubServiceDetailClient({
   const coverImg = buildCdnUrl(
     service.servicesCover || service.servicesImg1 || service.servicesAvatar
   );
+  const { line1: heroTitle1, line2: heroTitle2 } = splitTwoLineServiceTitle(
+    service,
+    "Built for Conversions."
+  );
   const heroDescription =
-    service.servicesHeading?.trim() || stripHtml(service.servicesPara1);
+    stripHtml(service.servicesPara1) || service.servicesHeading?.trim() || "";
   const capabilities = (service.capabilities ?? []).filter(
     (c) => c.label?.trim() || c.description?.trim()
   );
@@ -162,100 +245,125 @@ export function SubServiceDetailClient({
     ? `/services/${parentService.slug}`
     : "/services";
 
+  // Build up to 3 dynamic KPI stat cards from matching client KPIs + real service metrics
+  const kpiCards: { value: string; subtitle: string; description: string }[] = [];
+  brandClients.forEach((client) => {
+    if (kpiCards.length >= 3) return;
+    (client.kpi?.list ?? []).forEach((item) => {
+      if (kpiCards.length >= 3) return;
+      const num = item.number?.trim();
+      const head = item.heading?.trim() || item.text?.trim();
+      if (num && head) {
+        kpiCards.push({
+          value: num,
+          subtitle: head,
+          description:
+            item.subText?.trim() ||
+            `Achieved with ${client.projectName || "brand"} across ${service.servicesName}.`,
+        });
+      }
+    });
+  });
+
+  if (kpiCards.length < 3 && capabilities.length > 0) {
+    kpiCards.push({
+      value: `${capabilities.length}+`,
+      subtitle: "Core Capabilities",
+      description: `End-to-end execution across ${service.servicesName} workflows.`,
+    });
+  }
+  if (kpiCards.length < 3 && brandClients.length > 0) {
+    kpiCards.push({
+      value: `${brandClients.length}+`,
+      subtitle: "Brands Scaled",
+      description: `Verified case studies powered by our ${service.servicesName} team.`,
+    });
+  }
+  if (kpiCards.length < 3 && experts.length > 0) {
+    kpiCards.push({
+      value: `${experts.length}+`,
+      subtitle: "Dedicated Specialists",
+      description: `Strategists, media buyers, and creative leads focused on growth.`,
+    });
+  }
+
   return (
     <div className="relative w-full overflow-hidden bg-white">
       {/* Ambient pastel radial mesh matching Figma */}
       <AmbientPastelBg />
 
-      {/* Hero Section matching Figma Sub-Service (62:7332) */}
-      <section className="relative z-10 mx-auto max-w-[1520px] px-6 pb-20 pt-10 md:pt-14">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
-          {/* Left column */}
-          <div className="flex flex-col items-start">
-            <Link
-              href={parentHref}
-              className="rounded-full border border-black/10 bg-white/85 px-3.5 py-1 text-[11px] font-semibold tracking-[0.9px] text-[#4a4a4a] uppercase backdrop-blur-sm transition hover:border-black/25 hover:text-[#111111]"
-            >
-              {parentBadge}
-            </Link>
+      {/* Centered Hero Section matching Figma Sub-Service Detail */}
+      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pb-12 pt-10 text-center md:px-10 md:pt-14">
+        <Link
+          href={parentHref}
+          className="rounded-full border border-black/10 bg-white/90 px-4 py-1 text-[11.5px] font-medium text-[#4a4a4a] shadow-2xs backdrop-blur-sm transition hover:border-black/25 hover:text-[#111111]"
+        >
+          {service.servicesName}
+        </Link>
 
-            <h1 className="mt-5 text-[38px] font-bold leading-[1.12] tracking-[-0.02em] text-[#111111] md:text-[52px] xl:text-[60px]">
-              {service.servicesName}
-            </h1>
+        <h1 className="mt-5 max-w-[920px] text-[#111111]">
+          <span className="block text-[38px] font-bold leading-[1.14] tracking-[-0.02em] md:text-[52px] xl:text-[60px]">
+            {heroTitle1}
+          </span>
+          {heroTitle2 && (
+            <span className="font-serif-italic mt-1 block text-[40px] font-normal leading-[1.15] md:text-[54px] xl:text-[62px]">
+              {heroTitle2}
+            </span>
+          )}
+        </h1>
 
-            {heroDescription && (
-              <p className="mt-5 max-w-[640px] text-[16px] leading-[28px] text-[#555555] md:text-[18px] md:leading-[30px]">
-                {heroDescription}
-              </p>
-            )}
+        {heroDescription && (
+          <p className="mt-5 max-w-[760px] text-[15.5px] leading-[27px] text-[#6f6f6f] md:text-[17px] md:leading-[29px]">
+            {heroDescription}
+          </p>
+        )}
 
-            {/* Structured metadata table matching Figma */}
-            <div className="mt-7 w-full max-w-[560px] border-t border-black/[0.08]">
-              <div className="grid grid-cols-[130px_1fr] items-center border-b border-black/[0.08] py-3.5 text-[14px]">
-                <span className="text-[#858792]">Category</span>
-                <Link
-                  href={parentHref}
-                  className="font-medium text-[#111111] hover:underline"
-                >
-                  {parentBadge}
-                </Link>
-              </div>
-              {capabilities.length > 0 && (
-                <div className="grid grid-cols-[130px_1fr] items-center border-b border-black/[0.08] py-3.5 text-[14px]">
-                  <span className="text-[#858792]">Capabilities</span>
-                  <span className="font-medium text-[#111111]">
-                    {capabilities
-                      .slice(0, 3)
-                      .map((c) => c.label)
-                      .filter(Boolean)
-                      .join(", ")}
-                    {capabilities.length > 3
-                      ? ` +${capabilities.length - 3} more`
-                      : ""}
-                  </span>
-                </div>
-              )}
-              {experts.length > 0 && (
-                <div className="grid grid-cols-[130px_1fr] items-center border-b border-black/[0.08] py-3.5 text-[14px]">
-                  <span className="text-[#858792]">Specialists</span>
-                  <span className="font-medium text-[#111111]">
-                    {experts.length} Dedicated Experts
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-8">
-              <ActionPill href="/#contact" className="px-[28px]">
-                Let&apos;s Scale Your Business
-              </ActionPill>
-            </div>
+        {coverImg && (
+          <div className="mt-8 w-full max-w-[720px]">
+            <img
+              src={coverImg}
+              alt={service.servicesName || "Service showcase"}
+              className="mx-auto max-h-[340px] w-auto max-w-full rounded-[20px] object-contain"
+            />
           </div>
+        )}
 
-          {/* Right visual */}
-          <div className="relative flex items-center justify-center">
-            <div className="relative aspect-[4/3.4] w-full overflow-hidden rounded-[24px] border border-[#e2dcd0] bg-[#111111] shadow-[0_24px_60px_rgba(0,0,0,0.08)]">
-              {coverImg ? (
-                <img
-                  src={coverImg}
-                  alt={service.servicesName || "Service visual"}
-                  className="size-full object-cover"
-                />
-              ) : (
-                <div className="flex size-full items-center justify-center bg-gradient-to-br from-[#f4f7f9] to-[#ebe6f6] p-8 text-center">
-                  <span className="text-[28px] font-bold text-[#111218]">
-                    {service.servicesName}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
+        <div className="mt-7">
+          <ActionPill href="/#contact" className="px-[28px]">
+            Let&apos;s Scale Your Business
+          </ActionPill>
         </div>
       </section>
 
-      {/* Capabilities Section matching Figma ("Beyond Clicks. Built for Conversions.") */}
+      {/* 3-Column KPI / Stats Cards Strip */}
+      {kpiCards.length > 0 && (
+        <section className="relative z-10 mx-auto max-w-[1200px] px-6 pb-16 pt-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {kpiCards.slice(0, 3).map((kpi, idx) => (
+              <TiltCard
+                key={`${kpi.subtitle}-${idx}`}
+                className="rounded-[18px] border border-black/[0.06] bg-white p-6 shadow-[0_6px_24px_rgba(0,0,0,0.03)]"
+              >
+                <div>
+                  <p className="text-[36px] font-bold leading-none tracking-[-0.02em] text-[#111111] md:text-[42px]">
+                    {kpi.value}
+                  </p>
+                  <p className="font-serif-italic mt-2.5 text-[14px] text-[#333333]">
+                    {kpi.subtitle}
+                  </p>
+                  <p className="mt-1.5 text-[12.5px] leading-[19px] text-[#777777]">
+                    {kpi.description}
+                  </p>
+                </div>
+              </TiltCard>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 4-Column Illustrated Capabilities Grid ("Beyond Clicks. Built for Conversions.") */}
       {capabilities.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1280px] px-6 py-16 md:py-20">
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 py-14 md:px-10 md:py-18">
           <div className="mx-auto mb-12 flex max-w-[780px] flex-col items-center gap-3 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
@@ -266,25 +374,32 @@ export function SubServiceDetailClient({
               </span>
             </h2>
             {capDescription && (
-              <p className="max-w-[660px] text-[16px] leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
+              <p className="max-w-[660px] text-[15.5px] leading-[27px] text-[#6f6f6f] md:text-[17px] md:leading-[29px]">
                 {capDescription}
               </p>
             )}
           </div>
 
-          <div className="border-t border-black/[0.08]">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {capabilities.map((cap, idx) => (
-              <div
+              <TiltCard
                 key={cap.id || `${cap.label}-${idx}`}
-                className="grid grid-cols-1 items-baseline gap-2 border-b border-black/[0.08] py-5 transition-colors hover:bg-[#fafafa] md:grid-cols-[340px_1fr] md:gap-8 md:px-4"
+                className="rounded-[18px] border border-black/[0.06] bg-white p-4 shadow-[0_6px_20px_rgba(0,0,0,0.03)] transition-shadow hover:shadow-[0_16px_36px_rgba(0,0,0,0.08)]"
               >
-                <h3 className="text-[17px] font-bold text-[#111218] md:text-[18px]">
-                  {cap.label}
-                </h3>
-                <p className="text-[15px] leading-[26px] text-[#6f6f6f]">
-                  {stripHtml(cap.description)}
-                </p>
-              </div>
+                <div className="flex h-full flex-col gap-3.5">
+                  <CapabilityMiniPreview label={cap.label} index={idx} />
+                  <div className="px-1 pb-1">
+                    <h3 className="text-[15.5px] font-bold leading-[1.35] text-[#111218]">
+                      {cap.label}
+                    </h3>
+                    {cap.description && (
+                      <p className="mt-1.5 line-clamp-3 text-[12.5px] leading-[19px] text-[#6f6f6f]">
+                        {stripHtml(cap.description)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </TiltCard>
             ))}
           </div>
         </section>
@@ -292,7 +407,7 @@ export function SubServiceDetailClient({
 
       {/* Trusted By Brands matching Figma ("Trusted By Brands, Chosen for Performance.") */}
       {brandClients.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1280px] px-6 py-16">
+        <section className="relative z-10 mx-auto max-w-[1200px] px-6 py-16">
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
@@ -312,26 +427,31 @@ export function SubServiceDetailClient({
                   client.sliderImage
               );
               return (
-                <Link
+                <TiltCard
                   key={client.id}
-                  href={`/case-studies/${client.slug}`}
-                  className="group flex h-[100px] items-center justify-center overflow-hidden rounded-[16px] border border-[#e2dcd0] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.06)]"
-                  style={{
-                    backgroundColor: client.clientColorTheme || "#ffffff",
-                  }}
+                  className="rounded-[14px] border border-black/[0.06] shadow-[0_6px_18px_rgba(0,0,0,0.03)] transition-shadow hover:shadow-[0_14px_30px_rgba(0,0,0,0.08)]"
                 >
-                  {logoSrc ? (
-                    <img
-                      src={logoSrc}
-                      alt={client.projectName || "Brand"}
-                      className="max-h-[56px] max-w-[130px] object-contain transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <span className="text-center text-[14px] font-bold text-[#111218]">
-                      {client.projectName}
-                    </span>
-                  )}
-                </Link>
+                  <Link
+                    href={`/case-studies/${client.slug}`}
+                    title={client.projectName || "View case study"}
+                    className="group flex h-[96px] w-full items-center justify-center p-4"
+                    style={{
+                      backgroundColor: client.clientColorTheme || "#ffffff",
+                    }}
+                  >
+                    {logoSrc ? (
+                      <img
+                        src={logoSrc}
+                        alt={client.projectName || "Brand"}
+                        className="max-h-[54px] max-w-[126px] object-contain transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <span className="text-center text-[14px] font-bold text-[#111218]">
+                        {client.projectName}
+                      </span>
+                    )}
+                  </Link>
+                </TiltCard>
               );
             })}
           </div>

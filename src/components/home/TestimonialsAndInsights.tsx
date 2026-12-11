@@ -1,12 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ActionPill } from "./ActionPill";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
-import { usePublicTestimonials } from "@/apollo/actions";
+import { useAllPublishedBlogs, usePublicTestimonials } from "@/apollo/actions";
 import type { PublicTestimonial } from "@/apollo/queries";
+import {
+  buildCdnUrl,
+  estimateReadTime,
+  formatBlogDate,
+  stripHtml,
+} from "@/lib/media";
 
 interface VideoTestimonial {
   name: string;
@@ -128,6 +135,7 @@ const WRITTEN_TESTIMONIALS: WrittenTestimonial[] = [
 
 const INSIGHTS = [
   {
+    href: "/blogs",
     tag: "AI Agents",
     date: "Nov 30, 2026",
     readTime: "5 min read",
@@ -138,6 +146,7 @@ const INSIGHTS = [
     cardBg: "bg-[#f3f8f5]",
   },
   {
+    href: "/blogs",
     tag: "AI & Marketing",
     date: "Sep 18, 2026",
     readTime: "6 min read",
@@ -148,6 +157,7 @@ const INSIGHTS = [
     cardBg: "bg-[#fdf3f4]",
   },
   {
+    href: "/blogs",
     tag: "AI Automation",
     date: "Aug 27, 2026",
     readTime: "4 min read",
@@ -396,6 +406,46 @@ export function TestimonialsAndInsights() {
   const [activeWritten, setActiveWritten] = useState<WrittenTestimonial | null>(null);
 
   const { data } = usePublicTestimonials();
+  const { data: blogsData } = useAllPublishedBlogs();
+
+  const rawBlogs = blogsData?.getAllPublishedBlog ?? [];
+  const apiBlogs = rawBlogs
+    .filter((post) => Boolean(post.slug?.trim()))
+    .slice(0, 3)
+    .map((post, idx) => ({
+      href: `/blogs/${post.slug}`,
+      tag: post.category?.[0]?.label?.trim() || "Insights",
+      date: formatBlogDate(post.createdAt),
+      readTime: estimateReadTime(
+        post.blogDescriptionHtml || post.blogDescription
+      ),
+      title: post.blogTitle || "PulsePlay Insights",
+      excerpt:
+        post.blogSubTitle?.trim() ||
+        stripHtml(post.blogDescription) ||
+        stripHtml(post.blogDescriptionHtml),
+      image:
+        buildCdnUrl(post.blogAvatar) ||
+        [
+          "/images/home/bd229.png",
+          "/images/home/c6ffc.png",
+          "/images/home/e4994.png",
+        ][idx % 3],
+      cardBg: ["bg-[#f3f8f5]", "bg-[#fdf3f4]", "bg-[#f7f3fb]"][idx % 3],
+    }));
+
+  const insights = apiBlogs.length > 0 ? apiBlogs : INSIGHTS;
+  const dynamicTopics = Array.from(
+    new Set(
+      rawBlogs.flatMap(
+        (post) =>
+          post.category
+            ?.map((cat) => cat?.label?.trim())
+            .filter((label): label is string => Boolean(label)) ?? []
+      )
+    )
+  ).slice(0, 6);
+  const topics = dynamicTopics.length > 0 ? dynamicTopics : TOPICS;
   const apiTestimonials: PublicTestimonial[] =
     data?.getTestimonialClientWeb ?? [];
 
@@ -657,40 +707,44 @@ export function TestimonialsAndInsights() {
           </Reveal>
 
           <div className="grid w-full grid-cols-1 gap-[24px] md:grid-cols-3">
-            {INSIGHTS.map((post, idx) => (
+            {insights.map((post, idx) => (
               <Reveal
-                key={post.title}
+                key={`${post.href}-${idx}`}
                 variant="card"
                 delay={idx * 90}
                 className="flex"
               >
-                <article className="group flex w-full flex-col overflow-hidden rounded-[20px] border border-[rgba(17,17,17,0.08)] bg-white transition-all duration-200 hover:-translate-y-1.5 hover:shadow-lg [&_img]:transition-transform [&_img]:duration-500 hover:[&_img]:scale-[1.03]">
-                  <div
-                    className={`relative h-[220px] w-full overflow-hidden ${post.cardBg} p-4`}
-                  >
-                    <img
-                      src={post.image}
-                      alt={post.title}
-                      className="size-full rounded-[12px] object-cover"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col gap-3 p-6">
-                    <div className="flex items-center justify-between text-[12px] font-medium leading-[18px] text-[#6f6f6f]">
-                      <span className="rounded-full bg-[#f5f4f2] px-3 py-1 text-[#111111]">
-                        {post.tag}
-                      </span>
-                      <span>
-                        {post.date} · {post.readTime}
-                      </span>
+                <Link href={post.href} className="flex w-full">
+                  <article className="group flex w-full flex-col overflow-hidden rounded-[20px] border border-[rgba(17,17,17,0.08)] bg-white transition-all duration-200 hover:-translate-y-1.5 hover:shadow-lg [&_img]:transition-transform [&_img]:duration-500 hover:[&_img]:scale-[1.03]">
+                    <div
+                      className={`relative h-[220px] w-full overflow-hidden ${post.cardBg} p-4`}
+                    >
+                      <img
+                        src={post.image}
+                        alt={post.title}
+                        className="size-full rounded-[12px] object-cover"
+                      />
                     </div>
-                    <h3 className="text-[18px] font-semibold leading-[1.35] text-[#111111]">
-                      {post.title}
-                    </h3>
-                    <p className="text-[14px] font-normal leading-[22px] tracking-[0.5px] text-[#6f6f6f]">
-                      {post.excerpt}
-                    </p>
-                  </div>
-                </article>
+                    <div className="flex flex-1 flex-col gap-3 p-6">
+                      <div className="flex items-center justify-between text-[12px] font-medium leading-[18px] text-[#6f6f6f]">
+                        <span className="rounded-full bg-[#f5f4f2] px-3 py-1 text-[#111111]">
+                          {post.tag}
+                        </span>
+                        <span>
+                          {post.date
+                            ? `${post.date} · ${post.readTime}`
+                            : post.readTime}
+                        </span>
+                      </div>
+                      <h3 className="text-[18px] font-semibold leading-[1.35] text-[#111111]">
+                        {post.title}
+                      </h3>
+                      <p className="line-clamp-3 text-[14px] font-normal leading-[22px] tracking-[0.5px] text-[#6f6f6f]">
+                        {post.excerpt}
+                      </p>
+                    </div>
+                  </article>
+                </Link>
               </Reveal>
             ))}
           </div>
@@ -700,17 +754,18 @@ export function TestimonialsAndInsights() {
             <span className="text-[14px] font-semibold text-[#111111]">
               More Topics
             </span>
-            {TOPICS.map((topic) => (
-              <span
+            {topics.map((topic) => (
+              <Link
                 key={topic}
-                className="cursor-default rounded-full border border-[rgba(17,17,17,0.1)] bg-[#faf8f6] px-4 py-1.5 text-[12px] font-medium leading-[18px] tracking-[0.5px] text-[#3a3a3a] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:shadow-xs"
+                href="/blogs"
+                className="rounded-full border border-[rgba(17,17,17,0.1)] bg-[#faf8f6] px-4 py-1.5 text-[12px] font-medium leading-[18px] tracking-[0.5px] text-[#3a3a3a] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111111] hover:bg-[#111111] hover:text-white hover:shadow-xs"
               >
                 {topic}
-              </span>
+              </Link>
             ))}
           </Reveal>
 
-          <ActionPill href="#insights">View Blog</ActionPill>
+          <ActionPill href="/blogs">View Blog</ActionPill>
         </div>
       </section>
     </>
