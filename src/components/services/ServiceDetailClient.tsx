@@ -12,9 +12,16 @@ import {
 } from "@/apollo/actions";
 import type { CaseStudyClient } from "@/apollo/queries";
 import { ActionPill } from "@/components/home/ActionPill";
+import { TiltCard } from "@/components/home/PremiumMotion";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { SubServiceDetailClient } from "@/components/services/SubServiceDetailClient";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
+import {
+  clientMatchesService,
+  resolveMatchedClients,
+  resolveMatchedExperts,
+  splitTwoLineServiceTitle,
+} from "@/lib/services";
 
 const SUB_CARD_BG = [
   "bg-[#f3f4fa]",
@@ -119,21 +126,6 @@ function ProcessIcon({ type }: { type: string }) {
   );
 }
 
-function clientMatchesService(
-  client: CaseStudyClient,
-  serviceId?: string | null,
-  serviceName?: string | null
-): boolean {
-  const nameLower = serviceName?.trim().toLowerCase();
-  return Boolean(
-    client.services?.some((s) => {
-      if (serviceId && s.value && s.value === serviceId) return true;
-      if (nameLower && s.label?.trim().toLowerCase() === nameLower) return true;
-      return false;
-    })
-  );
-}
-
 export function ServiceDetailClient({ slug }: { slug: string }) {
   const { data: serviceData, loading } = useServiceBySlug(slug);
   const { data: allServicesData } = useAllServices();
@@ -167,25 +159,12 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
   const { data: workData } = useServicesWork(service?.id);
 
   const experts = useMemo(() => {
-    const direct = expertsData?.getServicesExpert ?? [];
-    if (direct.length > 0) return direct;
-
-    const allMembers = allTeamData?.getAllActiveTeamMember ?? [];
-    const refs = service?.expert ?? [];
-    if (refs.length > 0) {
-      const matched = refs
-        .map((ref) =>
-          allMembers.find(
-            (m) =>
-              (ref.value && m.id === ref.value) ||
-              (ref.label &&
-                m.memberName?.toLowerCase() === ref.label.trim().toLowerCase())
-          )
-        )
-        .filter((m): m is NonNullable<typeof m> => Boolean(m));
-      if (matched.length > 0) return matched;
-    }
-    return allMembers.slice(0, 5);
+    const matched = resolveMatchedExperts(
+      expertsData?.getServicesExpert,
+      allTeamData?.getAllActiveTeamMember ?? [],
+      service?.expert
+    );
+    return matched;
   }, [expertsData, allTeamData, service]);
 
   const allClients = useMemo(
@@ -194,29 +173,16 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
   );
 
   // Strictly only clients who used this main service or any of its child sub-services
-  const serviceClients = useMemo(() => {
-    const map = new Map<string, CaseStudyClient>();
-
-    (workData?.getServicesWork ?? []).forEach((c) => {
-      if (c.id && c.slug) map.set(c.id, c);
-    });
-
-    allClients.forEach((client) => {
-      if (clientMatchesService(client, service?.id, service?.servicesName)) {
-        map.set(client.id, client);
-        return;
-      }
-      if (
-        childSubServices.some((sub) =>
-          clientMatchesService(client, sub.id, sub.servicesName)
-        )
-      ) {
-        map.set(client.id, client);
-      }
-    });
-
-    return Array.from(map.values());
-  }, [workData, allClients, service, childSubServices]);
+  const serviceClients = useMemo(
+    () =>
+      resolveMatchedClients(
+        workData?.getServicesWork,
+        allClients,
+        service ?? null,
+        childSubServices
+      ),
+    [workData, allClients, service, childSubServices]
+  );
 
   // Map each child sub-service id -> matching case study clients
   const subServiceClientsMap = useMemo(() => {
@@ -264,31 +230,27 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
     );
   }
 
-  const coverImg = buildCdnUrl(
-    service.servicesCover || service.servicesImg1 || service.servicesAvatar
+  const { line1: heroTitle1, line2: heroTitle2 } = splitTwoLineServiceTitle(
+    service,
+    "Built for Measurable Growth."
   );
   const heroDescription =
-    service.servicesHeading?.trim() || stripHtml(service.servicesPara1);
+    stripHtml(service.servicesPara1) || service.servicesHeading?.trim() || "";
   const capabilities = (service.capabilities ?? []).filter(
     (c) => c.label?.trim() || c.description?.trim()
   );
-
-  // Split sub-services into top row (3) and bottom row (remainder) to match Figma bento when 5 items
-  const topRowSubServices =
-    childSubServices.length === 5
-      ? childSubServices.slice(0, 3)
-      : childSubServices;
-  const bottomRowSubServices =
-    childSubServices.length === 5 ? childSubServices.slice(3) : [];
 
   const renderSubServiceCard = (
     sub: (typeof childSubServices)[number],
     idx: number
   ) => {
     const bgClass = SUB_CARD_BG[idx % SUB_CARD_BG.length];
+    const subCover = buildCdnUrl(
+      sub.servicesCover || sub.servicesImg1 || sub.servicesAvatar
+    );
     const subDesc =
-      sub.servicesHeading?.trim() ||
       stripHtml(sub.servicesPara1) ||
+      sub.servicesHeading?.trim() ||
       sub.capabilitiesDescription?.trim() ||
       "";
     const tags = (sub.capabilities ?? [])
@@ -299,78 +261,102 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
     const previewClients = matchedClients.slice(0, 2);
 
     return (
-      <Link
+      <TiltCard
         key={sub.id}
-        href={`/services/${service.slug}/${sub.slug}`}
-        className={`group flex flex-col justify-between rounded-[18px] ${bgClass} p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(0,0,0,0.06)]`}
+        className={`rounded-[20px] border border-black/[0.04] ${bgClass} p-5 shadow-[0_6px_22px_rgba(0,0,0,0.03)] transition-shadow duration-300 hover:shadow-[0_18px_42px_rgba(0,0,0,0.08)]`}
       >
-        <div>
-          <h3 className="text-[20px] font-bold leading-[1.3] text-[#111218] transition-colors group-hover:text-black/75">
-            {sub.servicesName}
-          </h3>
-          {subDesc && (
-            <p className="mt-2 line-clamp-2 text-[14px] leading-[22px] text-[#5c6066]">
-              {subDesc}
-            </p>
-          )}
-
-          {tags.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {tags.map((tag, tIdx) => (
-                <span
-                  key={`${tag}-${tIdx}`}
-                  className="rounded-full bg-white px-3 py-1 text-[11px] font-medium text-[#111218] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
-                >
-                  {tag}
-                </span>
-              ))}
+        <Link
+          href={`/services/${service.slug}/${sub.slug}`}
+          className="group flex h-full flex-col justify-between gap-4"
+        >
+          <div>
+            {/* Top white preview showcase */}
+            <div className="mb-4 aspect-[16/9.5] w-full overflow-hidden rounded-[12px] border border-black/[0.05] bg-white p-2 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+              {subCover ? (
+                <img
+                  src={subCover}
+                  alt={sub.servicesName || "Service preview"}
+                  className="size-full rounded-[8px] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              ) : (
+                <div className="flex size-full flex-col items-center justify-center rounded-[8px] bg-gradient-to-br from-[#f8faff] via-[#eef3fc] to-[#e9eef8] p-4 text-center">
+                  <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#1a4ca8] shadow-sm">
+                    {service.servicesName}
+                  </span>
+                  <span className="mt-2 text-[17px] font-bold text-[#111218]">
+                    {sub.servicesName}
+                  </span>
+                </div>
+              )}
             </div>
-          )}
-        </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-4 pt-1">
-          <span className="text-[13px] font-semibold text-[#111218] transition group-hover:underline">
-            View Service
-          </span>
+            <h3 className="text-[19px] font-bold leading-[1.3] text-[#111218] transition-colors group-hover:text-black/75">
+              {sub.servicesName}
+            </h3>
+            {subDesc && (
+              <p className="mt-2 line-clamp-3 text-[13.5px] leading-[21px] text-[#5c6066]">
+                {subDesc}
+              </p>
+            )}
 
-          {matchedClients.length > 0 && (
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-[#494c52] shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-              <span className="flex -space-x-1.5">
-                {previewClients.map((cl) => {
-                  const logo = buildCdnUrl(
-                    cl.projectLogoTransparent || cl.projectLogo
-                  );
-                  return (
-                    <span
-                      key={cl.id}
-                      className="flex size-[20px] items-center justify-center overflow-hidden rounded-full border border-white bg-[#f4f4f4]"
-                      style={{
-                        backgroundColor: cl.clientColorTheme || "#f4f4f4",
-                      }}
-                    >
-                      {logo ? (
-                        <img
-                          src={logo}
-                          alt={cl.projectName || ""}
-                          className="size-full object-contain p-0.5"
-                        />
-                      ) : (
-                        <span className="text-[9px] font-bold text-[#111111]">
-                          {cl.projectName?.charAt(0)}
-                        </span>
-                      )}
-                    </span>
-                  );
-                })}
-              </span>
-              <span>
-                {matchedClients.length}{" "}
-                {matchedClients.length === 1 ? "Case Study" : "Case Studies"}
-              </span>
+            {tags.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {tags.map((tag, tIdx) => (
+                  <span
+                    key={`${tag}-${tIdx}`}
+                    className="rounded-full border border-black/[0.05] bg-white px-2.5 py-1 text-[11px] font-medium text-[#111218] shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-1 flex flex-wrap items-center gap-3 pt-1">
+            <span className="text-[13px] font-semibold text-[#111218] transition group-hover:underline">
+              View Service
             </span>
-          )}
-        </div>
-      </Link>
+
+            {matchedClients.length > 0 && (
+              <span className="inline-flex items-center gap-2 rounded-full border border-black/[0.05] bg-white px-3 py-1 text-[11.5px] font-medium text-[#494c52] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                <span className="flex -space-x-1.5">
+                  {previewClients.map((cl) => {
+                    const logo = buildCdnUrl(
+                      cl.projectLogoTransparent || cl.projectLogo
+                    );
+                    return (
+                      <span
+                        key={cl.id}
+                        className="flex size-[18px] items-center justify-center overflow-hidden rounded-full border border-white bg-[#f4f4f4]"
+                        style={{
+                          backgroundColor: cl.clientColorTheme || "#f4f4f4",
+                        }}
+                      >
+                        {logo ? (
+                          <img
+                            src={logo}
+                            alt={cl.projectName || ""}
+                            className="size-full object-contain p-0.5"
+                          />
+                        ) : (
+                          <span className="text-[8px] font-bold text-[#111111]">
+                            {cl.projectName?.charAt(0)}
+                          </span>
+                        )}
+                      </span>
+                    );
+                  })}
+                </span>
+                <span>
+                  {matchedClients.length}{" "}
+                  {matchedClients.length === 1 ? "Case Study" : "Case Studies"}
+                </span>
+              </span>
+            )}
+          </div>
+        </Link>
+      </TiltCard>
     );
   };
 
@@ -379,88 +365,45 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
       {/* Ambient pastel radial mesh matching Figma */}
       <AmbientPastelBg />
 
-      {/* Hero Section matching Figma Service (62:3516) */}
-      <section className="relative z-10 mx-auto max-w-[1520px] px-6 pb-20 pt-10 md:pt-14">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.08fr_0.92fr]">
-          {/* Left */}
-          <div className="flex flex-col items-start">
-            <Link
-              href="/services"
-              className="rounded-full border border-black/10 bg-white/85 px-3.5 py-1 text-[11px] font-semibold tracking-[0.9px] text-[#4a4a4a] uppercase backdrop-blur-sm transition hover:border-black/25 hover:text-[#111111]"
-            >
-              Services
-            </Link>
+      {/* Centered Hero Section matching Figma Service Sub-Page */}
+      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pb-12 pt-10 text-center md:px-10 md:pt-14">
+        <Link
+          href="/services"
+          className="rounded-full border border-black/10 bg-white/90 px-4 py-1 text-[11.5px] font-medium text-[#4a4a4a] shadow-xs backdrop-blur-sm transition hover:border-black/25 hover:text-[#111111]"
+        >
+          {service.servicesName}
+        </Link>
 
-            <h1 className="mt-5 text-[38px] font-bold leading-[1.12] tracking-[-0.02em] text-[#111111] md:text-[54px] xl:text-[64px]">
-              {service.servicesName}
-            </h1>
+        <h1 className="mt-5 max-w-[920px] text-[#111111]">
+          <span className="block text-[38px] font-bold leading-[1.14] tracking-[-0.02em] md:text-[52px] xl:text-[60px]">
+            {heroTitle1}
+          </span>
+          {heroTitle2 && (
+            <span className="font-serif-italic mt-1 block text-[40px] font-normal leading-[1.15] md:text-[54px] xl:text-[62px]">
+              {heroTitle2}
+            </span>
+          )}
+        </h1>
 
-            {heroDescription && (
-              <p className="mt-5 max-w-[680px] text-[16px] leading-[28px] text-[#555555] md:text-[18px] md:leading-[30px]">
-                {heroDescription}
-              </p>
-            )}
+        {heroDescription && (
+          <p className="mt-5 max-w-[780px] text-[15.5px] leading-[27px] text-[#6f6f6f] md:text-[17px] md:leading-[29px]">
+            {heroDescription}
+          </p>
+        )}
 
-            <div className="mt-8">
-              <ActionPill href="/#contact" className="px-[28px]">
-                Let&apos;s Drive Growth
-              </ActionPill>
-            </div>
-          </div>
-
-          {/* Right visual */}
-          <div className="relative flex items-center justify-center">
-            <div className="relative aspect-[4/3.4] w-full overflow-hidden rounded-[24px] border border-[#e2dcd0] bg-[#111111] shadow-[0_24px_60px_rgba(0,0,0,0.08)]">
-              {coverImg ? (
-                <img
-                  src={coverImg}
-                  alt={service.servicesName || "Service showcase"}
-                  className="size-full object-cover"
-                />
-              ) : (
-                <div className="flex size-full items-center justify-center bg-gradient-to-br from-[#f4f7f9] to-[#ebe6f6] p-8 text-center">
-                  <span className="text-[28px] font-bold text-[#111218]">
-                    {service.servicesName}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
+        <div className="mt-7">
+          <ActionPill href="/#contact" className="px-[28px]">
+            Let&apos;s Drive Growth
+          </ActionPill>
         </div>
       </section>
 
-      {/* Sub-Services Grid matching Figma ("Everything Your Brand Needs, To Win Attention.") */}
+      {/* Uniform 3-Column Sub-Services Bento Grid directly below hero */}
       {childSubServices.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1520px] px-6 py-16">
-          <div className="mx-auto mb-12 flex max-w-[780px] flex-col items-center gap-3 text-center">
-            <h2 className="text-[#111111]">
-              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                Everything Your Brand Needs,
-              </span>
-              <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
-                To Win Attention.
-              </span>
-            </h2>
-            <p className="max-w-[660px] text-[16px] leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
-              From building a strong digital foundation to driving measurable
-              growth, explore how our integrated {service.servicesName} services
-              help brands strengthen their online presence and reach the right
-              audience.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-[16px]">
-            <div className="grid grid-cols-1 gap-[16px] md:grid-cols-2 lg:grid-cols-3">
-              {topRowSubServices.map((sub, idx) =>
-                renderSubServiceCard(sub, idx)
-              )}
-            </div>
-            {bottomRowSubServices.length > 0 && (
-              <div className="grid grid-cols-1 gap-[16px] md:grid-cols-2">
-                {bottomRowSubServices.map((sub, idx) =>
-                  renderSubServiceCard(sub, idx + topRowSubServices.length)
-                )}
-              </div>
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-2 md:px-10">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {childSubServices.map((sub, idx) =>
+              renderSubServiceCard(sub, idx)
             )}
           </div>
         </section>

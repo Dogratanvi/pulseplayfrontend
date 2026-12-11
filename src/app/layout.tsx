@@ -65,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${instrumentSerif.variable} ${inter.variable} ${ibmPlexMono.variable} h-full antialiased`}
+      className={`${manrope.variable} ${instrumentSerif.variable} ${inter.variable} ${ibmPlexMono.variable} min-h-full antialiased`}
     >
       <body
         suppressHydrationWarning

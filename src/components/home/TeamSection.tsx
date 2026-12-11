@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAllActiveTeamMember } from "@/apollo/actions";
+import type { BackendTeamMember } from "@/apollo/queries";
 import { Reveal } from "./Reveal";
 import { ThreeAvatar } from "./ThreeAvatar";
 
@@ -13,7 +14,39 @@ interface TeamMember {
   avatar: string;
   featuredImage: string;
   glbPath?: string;
+  slug?: string;
 }
+
+const CANONICAL_MEMBER_ORDER = [
+  "deepak-rai",
+  "shruti-thapa-rai",
+  "anup-rai",
+  "ranjeet-sharma",
+  "jayant-mendjogi",
+  "sushil-katoch",
+  "rahul-guleria",
+  "akshay-rana",
+  "bhupinder-pal-singh",
+  "tanvi-dogra",
+  "vishal-suman",
+  "sachin-thakur",
+  "karan-deep",
+  "arti-devi",
+  "pankaj-verma",
+  "eshant-rana",
+  "neeraj-mishra",
+  "sujata-rai",
+  "ajay-singh-pathania",
+  "aanchal-dhiman",
+  "manav-bisht",
+] as const;
+
+const CANONICAL_PRIORITY_BY_KEY: Record<string, number> = Object.fromEntries(
+  CANONICAL_MEMBER_ORDER.flatMap((slug, index) => [
+    [slug, index],
+    [slug.replace(/-/g, " "), index],
+  ])
+);
 
 const STATIC_AVATAR_GLB_BY_KEY: Record<string, string> = {
   "deepak-rai": "/avatar/deepakRaiAvatar.glb",
@@ -79,7 +112,7 @@ function stripHtml(html?: string | null): string {
     .trim();
 }
 
-function resolveGlbPath(slug?: string | null, name?: string | null): string | undefined {
+export function resolveGlbPath(slug?: string | null, name?: string | null): string | undefined {
   const slugKey = slug?.trim().toLowerCase();
   if (slugKey && STATIC_AVATAR_GLB_BY_KEY[slugKey]) {
     return STATIC_AVATAR_GLB_BY_KEY[slugKey];
@@ -91,6 +124,39 @@ function resolveGlbPath(slug?: string | null, name?: string | null): string | un
   return undefined;
 }
 
+function getMemberPriority(member: BackendTeamMember): number {
+  const slugKey = member.slug?.trim().toLowerCase().replace(/[\s_]+/g, "-");
+  if (slugKey && slugKey in CANONICAL_PRIORITY_BY_KEY) {
+    return CANONICAL_PRIORITY_BY_KEY[slugKey];
+  }
+  const nameKey = member.memberName?.trim().toLowerCase().replace(/\s+/g, " ");
+  if (nameKey && nameKey in CANONICAL_PRIORITY_BY_KEY) {
+    return CANONICAL_PRIORITY_BY_KEY[nameKey];
+  }
+  return Number.POSITIVE_INFINITY;
+}
+
+function parseJoiningTimestamp(dateValue?: string | null): number {
+  const trimmed = dateValue?.trim();
+  if (!trimmed) return Number.POSITIVE_INFINITY;
+  const parsed = /^\d+$/.test(trimmed) ? Number(trimmed) : Date.parse(trimmed);
+  return Number.isFinite(parsed) ? parsed : Number.POSITIVE_INFINITY;
+}
+
+export function compareTeamMembers(a: BackendTeamMember, b: BackendTeamMember): number {
+  const priorityDiff = getMemberPriority(a) - getMemberPriority(b);
+  if (priorityDiff !== 0) return priorityDiff;
+
+  const joiningDiff =
+    parseJoiningTimestamp(a.memberDateOfJoinnng) -
+    parseJoiningTimestamp(b.memberDateOfJoinnng);
+  if (joiningDiff !== 0) return joiningDiff;
+
+  const sortA = a.sort ?? Number.POSITIVE_INFINITY;
+  const sortB = b.sort ?? Number.POSITIVE_INFINITY;
+  return sortA - sortB;
+}
+
 export function TeamSection() {
   const { data, loading } = useAllActiveTeamMember();
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -98,7 +164,9 @@ export function TeamSection() {
   const sliderRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
+    const mq = window.matchMedia(
+      "(min-width: 768px) and (hover: hover) and (pointer: fine)"
+    );
     const update = () => setIsDesktop(mq.matches);
     update();
     mq.addEventListener("change", update);
@@ -106,7 +174,10 @@ export function TeamSection() {
   }, []);
 
   const members: TeamMember[] = useMemo(() => {
-    return (data?.getAllActiveTeamMember ?? []).map((member) => {
+    const sorted = [...(data?.getAllActiveTeamMember ?? [])].sort(
+      compareTeamMembers
+    );
+    return sorted.map((member) => {
       const name = member.memberName?.trim() || "Team Member";
       const avatarImg = buildCdnUrl(member.memberCover || member.memberAvatar);
       const featuredImg = buildCdnUrl(member.memberAvatar || member.memberCover);
@@ -118,6 +189,7 @@ export function TeamSection() {
         avatar: avatarImg,
         featuredImage: featuredImg,
         glbPath: resolveGlbPath(member.slug, name),
+        slug: member.slug?.trim() || undefined,
       };
     });
   }, [data]);
@@ -174,7 +246,7 @@ export function TeamSection() {
                     </p>
                   )}
                   <a
-                    href="#contact"
+                    href={current.slug ? `/team/${current.slug}` : "/team"}
                     className="mt-2 inline-flex items-center gap-2 text-[14px] font-semibold text-[#111111] underline-offset-4 hover:underline"
                   >
                     View {current.name}&rsquo;s profile
@@ -182,18 +254,30 @@ export function TeamSection() {
                 </div>
 
                 <div className="flex justify-center">
-                  <ThreeAvatar
-                    glbPath={isDesktop ? current.glbPath : undefined}
-                    fallbackImage={current.featuredImage}
-                    name={current.name}
-                  />
+                  {isDesktop ? (
+                    <ThreeAvatar
+                      glbPath={current.glbPath}
+                      fallbackImage={current.featuredImage}
+                      name={current.name}
+                    />
+                  ) : (
+                    <div className="flex h-[340px] w-full max-w-[320px] items-center justify-center">
+                      {current.featuredImage && (
+                        <img
+                          src={current.featuredImage}
+                          alt={current.name}
+                          className="h-full w-auto object-contain"
+                        />
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </Reveal>
 
-            {/* Single-row horizontal avatar slider */}
+            {/* Desktop single-row horizontal avatar slider + Mobile all-members grid */}
             <Reveal variant="up" delay={160} className="w-full max-w-[1160px]">
-              <div className="relative flex items-center gap-2 rounded-full bg-white/85 px-3 py-3 shadow-sm backdrop-blur-sm">
+              <div className="relative hidden items-center gap-2 rounded-full bg-white/85 px-3 py-3 shadow-sm backdrop-blur-sm md:flex">
                 <button
                   type="button"
                   aria-label="Scroll team avatars left"
@@ -217,8 +301,8 @@ export function TeamSection() {
                         aria-label={`Select ${member.name}`}
                         onClick={() => setSelectedIndex(idx)}
                         className={`size-[46px] shrink-0 cursor-pointer overflow-hidden rounded-full border-2 transition-transform hover:scale-110 ${active
-                            ? "scale-110 border-[#111111]"
-                            : "border-transparent opacity-80 hover:opacity-100"
+                          ? "scale-110 border-[#111111]"
+                          : "border-transparent opacity-80 hover:opacity-100"
                           }`}
                       >
                         {member.avatar && (
@@ -242,6 +326,47 @@ export function TeamSection() {
                   ›
                 </button>
               </div>
+
+              <div className="grid grid-cols-4 gap-3 rounded-[24px] bg-white/85 p-4 shadow-sm backdrop-blur-sm sm:grid-cols-5 md:hidden">
+                {members.map((member, idx) => {
+                  const active = idx === safeIndex;
+                  const firstName = member.name.split(/\s+/)[0] || member.name;
+                  return (
+                    <button
+                      key={member.id}
+                      type="button"
+                      title={member.name}
+                      aria-label={`Select ${member.name}`}
+                      aria-pressed={active}
+                      onClick={() => setSelectedIndex(idx)}
+                      className="flex cursor-pointer flex-col items-center gap-1.5 text-center"
+                    >
+                      <span
+                        className={`size-[52px] overflow-hidden rounded-full border-2 bg-[#f7efe7] transition-transform sm:size-[56px] ${active
+                            ? "scale-105 border-[#111111] shadow-sm"
+                            : "border-transparent opacity-85 hover:opacity-100"
+                          }`}
+                      >
+                        {(member.avatar || member.featuredImage) && (
+                          <img
+                            src={member.avatar || member.featuredImage}
+                            alt={member.name}
+                            className="size-full object-cover object-top"
+                          />
+                        )}
+                      </span>
+                      <span
+                        className={`max-w-full truncate text-[11px] leading-tight ${active
+                            ? "font-semibold text-[#111111]"
+                            : "font-medium text-[#6f6f6f]"
+                          }`}
+                      >
+                        {firstName}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </Reveal>
           </>
         ) : (
@@ -255,3 +380,4 @@ export function TeamSection() {
     </section>
   );
 }
+

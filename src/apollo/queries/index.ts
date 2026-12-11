@@ -128,6 +128,7 @@ export interface BackendTeamMember {
   memberDescription?: string | null;
   memberAvatar?: string | null;
   memberCover?: string | null;
+  memberDateOfJoinnng?: string | null;
   slug?: string | null;
   status?: boolean | null;
 }
@@ -147,6 +148,7 @@ export const ALL_ACTIVE_TEAM_MEMBERS = gql`
       memberDescription
       memberAvatar
       memberCover
+      memberDateOfJoinnng
       slug
       status
     }
