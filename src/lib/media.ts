@@ -308,13 +308,39 @@ export function stripHtml(html?: string | null): string {
   return stripHtmlInternal(html, 0);
 }
 
-export function formatBlogDate(dateStr?: string | null): string {
-  if (!dateStr) return "";
-  const num = Number(dateStr);
-  const date = Number.isFinite(num) && dateStr.trim() !== ""
-    ? new Date(num)
-    : new Date(dateStr);
-  if (Number.isNaN(date.getTime())) return dateStr;
+export function parseDateTimestamp(
+  dateStr?: string | null,
+  objectIdFallback?: string | null
+): number {
+  if (dateStr && dateStr.trim() !== "") {
+    const trimmed = dateStr.trim();
+    if (/^\d+$/.test(trimmed)) {
+      const num = Number(trimmed);
+      if (Number.isFinite(num)) {
+        return trimmed.length <= 10 ? num * 1000 : num;
+      }
+    }
+    const parsed = Date.parse(trimmed);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+
+  // Fallback to MongoDB ObjectId embedded creation timestamp
+  const idTrimmed = objectIdFallback?.trim();
+  if (idTrimmed && /^[0-9a-fA-F]{24}$/.test(idTrimmed)) {
+    return parseInt(idTrimmed.slice(0, 8), 16) * 1000;
+  }
+
+  return 0;
+}
+
+export function formatBlogDate(
+  dateStr?: string | null,
+  objectIdFallback?: string | null
+): string {
+  const ts = parseDateTimestamp(dateStr, objectIdFallback);
+  if (!ts) return dateStr?.trim() || "";
+  const date = new Date(ts);
+  if (Number.isNaN(date.getTime())) return dateStr || "";
   return date.toLocaleDateString("en-US", {
     month: "short",
     day: "2-digit",

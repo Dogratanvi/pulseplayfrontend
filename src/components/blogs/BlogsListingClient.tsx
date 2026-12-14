@@ -2,9 +2,16 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useAllPublishedBlogs } from "@/apollo/actions";
+import {
+  useAllBlogCategory,
+  useAllPublishedBlogs,
+} from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import {
+  orderBlogCategoriesOldestFirst,
+  sortBlogsByDateDesc,
+} from "@/lib/blogs";
 import {
   buildCdnUrl,
   estimateReadTime,
@@ -47,25 +54,26 @@ const FAQS = [
 
 export function BlogsListingClient() {
   const { data, loading } = useAllPublishedBlogs();
+  const { data: categoryData } = useAllBlogCategory();
   const [visibleCount, setVisibleCount] = useState(8);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [openFaq, setOpenFaq] = useState(0);
 
   const blogs = useMemo(
-    () => (data?.getAllPublishedBlog ?? []).filter((b) => b.slug),
+    () =>
+      sortBlogsByDateDesc(
+        (data?.getAllPublishedBlog ?? []).filter((b) => b.slug)
+      ),
     [data]
   );
 
-  const categories = useMemo(() => {
-    const set = new Set<string>();
-    blogs.forEach((b) => {
-      b.category?.forEach((c) => {
-        const label = c.label?.trim();
-        if (label) set.add(label);
-      });
-    });
-    return ["All", ...Array.from(set)];
-  }, [blogs]);
+  const categories = useMemo(
+    () => [
+      "All",
+      ...orderBlogCategoriesOldestFirst(categoryData?.getAllBlogCategory, blogs),
+    ],
+    [categoryData, blogs]
+  );
 
   const filteredBlogs = useMemo(() => {
     if (selectedCategory === "All") return blogs;
@@ -155,7 +163,7 @@ export function BlogsListingClient() {
                 const imgSrc = buildCdnUrl(post.blogAvatar);
                 const categoryLabel =
                   post.category?.[0]?.label?.trim() || "Insights";
-                const dateLabel = formatBlogDate(post.createdAt);
+                const dateLabel = formatBlogDate(post.createdAt, post.id);
                 const readTime = estimateReadTime(
                   post.blogDescriptionHtml || post.blogDescription
                 );

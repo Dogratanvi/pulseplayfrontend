@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import {
   ADD_CONTACTUS_FORM,
   ALL_ACTIVE_TEAM_MEMBERS,
+  ALL_BLOG_CATEGORIES,
   ALL_CAREERS,
   ALL_CLIENTS_WEB,
   ALL_LOGOS_HOMEPAGE,
@@ -22,6 +23,7 @@ import {
   type AddContactusFormVars,
   type GetAllActiveProductsData,
   type GetAllActiveTeamMemberData,
+  type GetAllBlogCategoryData,
   type GetAllCareersData,
   type GetAllClientsWebData,
   type GetAllLogoHomePageData,
@@ -92,6 +94,11 @@ export const useSingleClientBySlug = (slug: string) =>
 
 export const useAllPublishedBlogs = () =>
   useQuery<GetAllPublishedBlogsData>(ALL_PUBLISHED_BLOGS, {
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useAllBlogCategory = () =>
+  useQuery<GetAllBlogCategoryData>(ALL_BLOG_CATEGORIES, {
     fetchPolicy: "cache-and-network",
   });
 

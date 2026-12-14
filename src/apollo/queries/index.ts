@@ -561,6 +561,24 @@ export const SINGLE_BLOG_BY_SLUG = gql`
   }
 `;
 
+export interface BlogCategoryItem {
+  id: string;
+  title?: string | null;
+}
+
+export interface GetAllBlogCategoryData {
+  getAllBlogCategory: BlogCategoryItem[];
+}
+
+export const ALL_BLOG_CATEGORIES = gql`
+  query GetAllBlogCategory {
+    getAllBlogCategory {
+      id
+      title
+    }
+  }
+`;
+
 export interface CareerJob {
   id: string;
   carrer?: string | null;

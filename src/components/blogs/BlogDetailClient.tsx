@@ -264,7 +264,8 @@ export function BlogDetailClient({ slug }: { slug: string }) {
   }
 
   const coverImg = buildCdnUrl(post.blogAvatar);
-  const dateLabel = formatBlogDate(post.createdAt);
+  const primaryCategory = post.category?.[0]?.label?.trim() || "";
+  const dateLabel = formatBlogDate(post.createdAt, post.id);
   const readTime = estimateReadTime(rawBody);
   const shareUrl =
     typeof window !== "undefined" ? encodeURIComponent(window.location.href) : "";
@@ -284,6 +285,18 @@ export function BlogDetailClient({ slug }: { slug: string }) {
       <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-4 pt-10 md:pt-[72px]">
         <div className="flex flex-col gap-[30px]">
           <div className="flex flex-col gap-[15px]">
+            {(primaryCategory || dateLabel) && (
+              <div className="flex flex-wrap items-center gap-2.5 text-[13px] font-medium text-[#626366]">
+                {primaryCategory && (
+                  <span className="rounded-full border border-black/10 bg-white/85 px-3 py-1 text-[11.5px] font-semibold text-[#1c1d1f]">
+                    {primaryCategory}
+                  </span>
+                )}
+                {dateLabel && <span>Published {dateLabel}</span>}
+                {dateLabel && <span>·</span>}
+                <span>{readTime}</span>
+              </div>
+            )}
             <h1 className="max-w-[1040px] text-[34px] font-bold leading-[1.18] tracking-[-0.01em] text-[#1c1d1f] md:text-[48px] md:leading-[1.15]">
               {post.blogTitle}
             </h1>
@@ -634,7 +647,7 @@ export function BlogDetailClient({ slug }: { slug: string }) {
               const relImg = buildCdnUrl(rel.blogAvatar);
               const relCategory =
                 rel.category?.[0]?.label?.trim() || "Insights";
-              const relDate = formatBlogDate(rel.createdAt);
+              const relDate = formatBlogDate(rel.createdAt, rel.id);
               const relRead = estimateReadTime(
                 rel.blogDescriptionHtml || rel.blogDescription
               );

@@ -6,8 +6,16 @@ import { motion } from "framer-motion";
 import { ActionPill } from "./ActionPill";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
-import { useAllPublishedBlogs, usePublicTestimonials } from "@/apollo/actions";
+import {
+  useAllBlogCategory,
+  useAllPublishedBlogs,
+  usePublicTestimonials,
+} from "@/apollo/actions";
 import type { PublicTestimonial } from "@/apollo/queries";
+import {
+  orderBlogCategoriesOldestFirst,
+  sortBlogsByDateDesc,
+} from "@/lib/blogs";
 import {
   buildCdnUrl,
   estimateReadTime,
@@ -407,15 +415,16 @@ export function TestimonialsAndInsights() {
 
   const { data } = usePublicTestimonials();
   const { data: blogsData } = useAllPublishedBlogs();
+  const { data: categoryData } = useAllBlogCategory();
 
-  const rawBlogs = blogsData?.getAllPublishedBlog ?? [];
+  const rawBlogs = sortBlogsByDateDesc(blogsData?.getAllPublishedBlog ?? []);
   const apiBlogs = rawBlogs
     .filter((post) => Boolean(post.slug?.trim()))
     .slice(0, 3)
     .map((post, idx) => ({
       href: `/blogs/${post.slug}`,
       tag: post.category?.[0]?.label?.trim() || "Insights",
-      date: formatBlogDate(post.createdAt),
+      date: formatBlogDate(post.createdAt, post.id),
       readTime: estimateReadTime(
         post.blogDescriptionHtml || post.blogDescription
       ),
@@ -435,16 +444,10 @@ export function TestimonialsAndInsights() {
     }));
 
   const insights = apiBlogs.length > 0 ? apiBlogs : INSIGHTS;
-  const dynamicTopics = Array.from(
-    new Set(
-      rawBlogs.flatMap(
-        (post) =>
-          post.category
-            ?.map((cat) => cat?.label?.trim())
-            .filter((label): label is string => Boolean(label)) ?? []
-      )
-    )
-  ).slice(0, 6);
+  const dynamicTopics = orderBlogCategoriesOldestFirst(
+    categoryData?.getAllBlogCategory,
+    rawBlogs
+  ).slice(0, 8);
   const topics = dynamicTopics.length > 0 ? dynamicTopics : TOPICS;
   const apiTestimonials: PublicTestimonial[] =
     data?.getTestimonialClientWeb ?? [];

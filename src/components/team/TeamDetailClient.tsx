@@ -821,7 +821,7 @@ export function TeamDetailClient({ slug }: { slug: string }) {
                             </h3>
                           </div>
                           <div className="flex items-center justify-between text-[12.5px] text-[#777777]">
-                            <span>{formatBlogDate(blog.createdAt)}</span>
+                            <span>{formatBlogDate(blog.createdAt, blog.id)}</span>
                             <span className="font-medium text-[#111111] group-hover:underline">
                               Read more →
                             </span>
