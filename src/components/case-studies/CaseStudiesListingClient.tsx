@@ -1,57 +1,113 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useAllClientsWeb } from "@/apollo/actions";
+import { TiltCard } from "@/components/home/PremiumMotion";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { FaqSection } from "@/components/shared/FaqSection";
+import { getClientIndustries } from "@/lib/caseStudies";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
-
-function splitMetricValue(val?: string | null): { main: string; suffix: string } {
-  const raw = val?.trim() || "";
-  const match = raw.match(/^([0-9.,+-]+)\s*([a-zA-Z%+]+)?$/);
-  if (!match) return { main: raw, suffix: "" };
-  return { main: match[1] ?? raw, suffix: match[2] ?? "" };
-}
 
 export function CaseStudiesListingClient() {
   const { data, loading } = useAllClientsWeb();
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [selectedService, setSelectedService] = useState<string>("All");
   const [selectedIndustry, setSelectedIndustry] = useState<string>("All");
   const [filterOpen, setFilterOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const filterRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (filterRef.current && !filterRef.current.contains(e.target as Node)) {
+        setFilterOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFilterOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [filterOpen]);
 
   const clients = useMemo(
     () => (data?.getAllClientsWeb ?? []).filter((c) => c.slug),
     [data]
   );
 
-  const industries = useMemo(() => {
+  const servicesList = useMemo(() => {
     const set = new Set<string>();
     clients.forEach((c) => {
-      c.projectIndustry?.forEach((ind) => {
-        const label = ind.label?.trim();
+      c.services?.forEach((svc) => {
+        const label = svc.label?.trim();
         if (label) set.add(label);
       });
     });
     return ["All", ...Array.from(set)];
   }, [clients]);
 
-  const filteredClients = useMemo(() => {
-    if (selectedIndustry === "All") return clients;
-    return clients.filter((c) =>
-      c.projectIndustry?.some(
-        (ind) => ind.label?.trim() === selectedIndustry
-      )
-    );
-  }, [clients, selectedIndustry]);
+  const industries = useMemo(() => {
+    const counts = new Map<string, number>();
+    clients.forEach((c) => {
+      getClientIndustries(c).forEach((ind) =>
+        counts.set(ind, (counts.get(ind) ?? 0) + 1)
+      );
+    });
+    return [
+      { label: "All", count: clients.length },
+      ...Array.from(counts, ([label, count]) => ({ label, count })),
+    ];
+  }, [clients]);
+
+  const filteredClients = useMemo(
+    () =>
+      clients.filter((c) => {
+        const matchesService =
+          selectedService === "All" ||
+          Boolean(
+            c.services?.some((s) => s.label?.trim() === selectedService)
+          );
+        const matchesIndustry =
+          selectedIndustry === "All" ||
+          getClientIndustries(c).includes(selectedIndustry);
+        const q = search.trim().toLowerCase();
+        const matchesSearch =
+          !q ||
+          [
+            c.projectName,
+            ...getClientIndustries(c),
+            ...(c.services?.map((s) => s.label) ?? []),
+          ]
+            .filter(Boolean)
+            .some((v) => String(v).toLowerCase().includes(q));
+        return matchesService && matchesIndustry && matchesSearch;
+      }),
+    [clients, selectedService, selectedIndustry, search]
+  );
+
+  const hasActiveFilters =
+    selectedIndustry !== "All" || selectedService !== "All" || search.trim() !== "";
+
+  const clearFilters = () => {
+    setSelectedIndustry("All");
+    setSelectedService("All");
+    setSearch("");
+  };
 
   return (
-    <div className="relative w-full overflow-hidden bg-white">
+    <div className="relative w-full overflow-x-clip bg-white">
       {/* Ambient pastel radial mesh matching Figma Frame 154 */}
       <AmbientPastelBg />
 
-      {/* Hero */}
-      <section className="relative z-10 mx-auto flex max-w-[1520px] flex-col items-center gap-[20px] px-6 pb-8 pt-10 text-center md:pt-14">
+      {/* Hero matching Figma Case Study Index */}
+      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center gap-[18px] px-6 pb-8 pt-10 text-center md:px-10 md:pt-14">
+        <span className="rounded-full border border-black/10 bg-white/90 px-4 py-1 text-[10.5px] font-semibold tracking-[0.08em] text-[#555555] uppercase shadow-2xs backdrop-blur-sm">
+          Case Studies
+        </span>
         <h1 className="text-[#111111]">
           <span className="block text-[40px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[54px] xl:text-[64px] xl:leading-[1.12]">
             Real Brands.
@@ -60,118 +116,221 @@ export function CaseStudiesListingClient() {
             Measurable Impact.
           </span>
         </h1>
-        <p className="max-w-[900px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
+        <p className="max-w-[760px] text-[15.5px] font-normal leading-[27px] text-[#6f6f6f] md:text-[17px] md:leading-[29px]">
           Every partnership starts with a challenge and creates an opportunity.
           Explore the stories, strategies, and outcomes behind the brands
           we&apos;ve helped move forward.
         </p>
       </section>
 
-      {/* Controls + Grid/List */}
-      <section className="relative z-10 mx-auto max-w-[1520px] px-6 pb-20 pt-4">
-        <div className="mb-6 flex items-center justify-between">
-          {/* Icon View Toggle */}
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              aria-label="List view"
-              onClick={() => setViewMode("list")}
-              className={`flex size-9 cursor-pointer items-center justify-center rounded-[10px] border transition ${
-                viewMode === "list"
-                  ? "border-[#111111] bg-[#111111] text-white"
-                  : "border-[#e2dcd0] bg-white text-[#6f6f6f] hover:border-black/30 hover:text-[#111111]"
-              }`}
-            >
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M2.5 4h11M2.5 8h11M2.5 12h11"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
+      {/* Filter Bar + 3-Column Grid / List */}
+      <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 pt-4 md:px-10">
+        <div className="mb-8 rounded-[22px] border border-black/[0.07] bg-white/80 p-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] backdrop-blur-md">
+          {/* Top row: search + services filter + view toggle */}
+          <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
+            {/* Search */}
+            <label className="group relative flex h-11 flex-1 items-center">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                className="pointer-events-none absolute left-4 text-[#9a9a9a] transition-colors group-focus-within:text-[#111111]"
+              >
+                <circle cx="7" cy="7" r="4.75" stroke="currentColor" strokeWidth="1.5" />
+                <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
-            </button>
-            <button
-              type="button"
-              aria-label="Grid view"
-              onClick={() => setViewMode("grid")}
-              className={`flex size-9 cursor-pointer items-center justify-center rounded-[10px] border transition ${
-                viewMode === "grid"
-                  ? "border-[#111111] bg-[#111111] text-white"
-                  : "border-[#e2dcd0] bg-white text-[#6f6f6f] hover:border-black/30 hover:text-[#111111]"
-              }`}
-            >
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
-                <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
-                <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
-                <rect x="9" y="9" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
-              </svg>
-            </button>
-          </div>
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by brand, industry or service…"
+                aria-label="Search case studies"
+                className="h-full w-full rounded-[14px] border border-transparent bg-[#f5f4f1] pl-11 pr-10 text-[14px] text-[#111111] placeholder:text-[#9a9a9a] outline-none transition focus:border-black/15 focus:bg-white"
+              />
+              {search && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setSearch("")}
+                  className="absolute right-3 flex size-6 cursor-pointer items-center justify-center rounded-full text-[#6f6f6f] transition hover:bg-black/[0.06] hover:text-[#111111]"
+                >
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                    <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                  </svg>
+                </button>
+              )}
+            </label>
 
-          {/* Filter Button */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setFilterOpen((prev) => !prev)}
-              className="flex cursor-pointer items-center gap-2 rounded-full border border-[#e2dcd0] bg-white px-4 py-2 text-[13px] font-medium text-[#111218] transition hover:border-black/30 hover:bg-[#f4f1ea]/50"
-            >
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M2 3.5h12l-4.5 5.2v3.8l-3 1.5V8.7L2 3.5z"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span>
-                {selectedIndustry === "All"
-                  ? "Filter"
-                  : selectedIndustry}
-              </span>
-            </button>
+            <div className="flex items-center gap-2">
+              {/* Services dropdown */}
+              <div ref={filterRef} className="relative flex-1 md:flex-none">
+                <button
+                  type="button"
+                  onClick={() => setFilterOpen((prev) => !prev)}
+                  aria-expanded={filterOpen}
+                  aria-haspopup="listbox"
+                  className={`flex h-11 w-full cursor-pointer items-center justify-between gap-2.5 rounded-[14px] border px-4 text-[13.5px] font-medium transition md:w-auto md:min-w-[190px] ${
+                    selectedService !== "All"
+                      ? "border-[#111111] bg-[#111111] text-white"
+                      : "border-black/[0.08] bg-white text-[#111218] hover:border-black/25"
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                      <path d="M2 4h12M4.5 8h7M7 12h2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                    </svg>
+                    <span className="max-w-[180px] truncate">
+                      {selectedService === "All" ? "All Services" : selectedService}
+                    </span>
+                  </span>
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 10 10"
+                    fill="none"
+                    className={`transition-transform ${filterOpen ? "rotate-180" : ""}`}
+                  >
+                    <path d="M2 3.5l3 3 3-3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
 
-            {filterOpen && (
-              <div className="absolute right-0 z-20 mt-2 min-w-[210px] rounded-[14px] border border-[#e2dcd0] bg-white p-1.5 shadow-lg">
-                {industries.map((ind) => (
+                {filterOpen && (
+                  <div
+                    role="listbox"
+                    className="absolute right-0 z-30 mt-2 max-h-[320px] w-full min-w-[240px] overflow-y-auto rounded-[16px] border border-black/[0.08] bg-white p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.12)] md:w-auto"
+                  >
+                    <p className="px-3 pb-1 pt-2 text-[10.5px] font-semibold tracking-[0.08em] text-[#9a9a9a] uppercase">
+                      Filter by Service
+                    </p>
+                    {servicesList.map((svc) => {
+                      const active = selectedService === svc;
+                      return (
+                        <button
+                          key={svc}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => {
+                            setSelectedService(svc);
+                            setFilterOpen(false);
+                          }}
+                          className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left text-[13px] transition-colors ${
+                            active
+                              ? "bg-[#f5f4f1] font-semibold text-[#111111]"
+                              : "text-[#4a4a4a] hover:bg-[#f5f4f1]"
+                          }`}
+                        >
+                          {svc === "All" ? "All Services" : svc}
+                          {active && (
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                              <path d="M2.5 6.2l2.3 2.3 4.7-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* View toggle (segmented) */}
+              <div className="flex h-11 shrink-0 items-center rounded-[14px] bg-[#f5f4f1] p-1">
+                {(["grid", "list"] as const).map((mode) => (
                   <button
-                    key={ind}
+                    key={mode}
                     type="button"
-                    onClick={() => {
-                      setSelectedIndustry(ind);
-                      setFilterOpen(false);
-                    }}
-                    className={`block w-full cursor-pointer rounded-[10px] px-3 py-2 text-left text-[13px] transition-colors ${
-                      selectedIndustry === ind
-                        ? "bg-[#111111] font-medium text-white"
-                        : "text-[#4a4a4a] hover:bg-[#f4f1ea]"
+                    aria-label={`${mode === "grid" ? "Grid" : "List"} view`}
+                    aria-pressed={viewMode === mode}
+                    onClick={() => setViewMode(mode)}
+                    className={`flex h-full w-10 cursor-pointer items-center justify-center rounded-[10px] transition ${
+                      viewMode === mode
+                        ? "bg-white text-[#111111] shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
+                        : "text-[#8a8a8a] hover:text-[#111111]"
                     }`}
                   >
-                    {ind}
+                    {mode === "grid" ? (
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                        <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
+                        <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
+                        <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
+                        <rect x="9" y="9" width="4.5" height="4.5" rx="1" stroke="currentColor" strokeWidth="1.4" />
+                      </svg>
+                    ) : (
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                        <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    )}
                   </button>
                 ))}
               </div>
-            )}
+            </div>
+          </div>
+
+          {/* Industry pills */}
+          <div className="mt-2.5 flex items-center gap-3 border-t border-black/[0.06] px-1.5 pt-3">
+            <span className="hidden shrink-0 text-[11px] font-semibold tracking-[0.08em] text-[#9a9a9a] uppercase sm:block">
+              Industry
+            </span>
+            <div className="-mx-1 flex flex-1 items-center gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {industries.map(({ label, count }) => {
+                const active = selectedIndustry === label;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setSelectedIndustry(label)}
+                    className={`flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-3.5 pr-2 text-[12.5px] font-medium transition ${
+                      active
+                        ? "bg-[#111111] text-white shadow-[0_4px_12px_rgba(0,0,0,0.15)]"
+                        : "border border-black/[0.08] bg-white text-[#555555] hover:border-black/25 hover:text-[#111111]"
+                    }`}
+                  >
+                    {label === "All" ? "All Industries" : label}
+                    <span
+                      className={`min-w-[20px] rounded-full px-1.5 text-center text-[10.5px] font-semibold leading-[18px] ${
+                        active ? "bg-white/20 text-white" : "bg-[#f5f4f1] text-[#777777]"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
+        {/* Results meta */}
+        {!loading && clients.length > 0 && (
+          <div className="mb-5 flex items-center justify-between px-1 text-[13px] text-[#6f6f6f]">
+            <p>
+              Showing <span className="font-semibold text-[#111111]">{filteredClients.length}</span>{" "}
+              of {clients.length} case {clients.length === 1 ? "study" : "studies"}
+            </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="cursor-pointer font-medium text-[#111111] underline-offset-4 hover:underline"
+              >
+                Clear all filters
+              </button>
+            )}
+          </div>
+        )}
         {loading && clients.length === 0 ? (
-          <div className="grid grid-cols-1 gap-[20px] sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, idx) => (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={idx}
-                className="animate-pulse rounded-[20px] border border-[#e2dcd0] bg-white px-[10px] pb-[20px] pt-[10px]"
+                className="animate-pulse rounded-[18px] border border-[#e2dcd0] bg-white p-3.5"
               >
-                <div className="h-[200px] w-full rounded-[15px] bg-[#eae4d8]" />
-                <div className="mt-[18px] px-[8px]">
-                  <div className="h-4 w-24 rounded-full bg-black/[0.05]" />
-                  <div className="mt-2.5 h-5 w-40 rounded bg-black/[0.07]" />
-                  <div className="mt-4 grid grid-cols-3 gap-2">
-                    <div className="h-8 rounded bg-black/[0.04]" />
-                    <div className="h-8 rounded bg-black/[0.04]" />
-                    <div className="h-8 rounded bg-black/[0.04]" />
-                  </div>
+                <div className="aspect-[16/9.5] w-full rounded-[12px] bg-[#eae4d8]" />
+                <div className="mt-4 px-1">
+                  <div className="h-5 w-44 rounded bg-black/[0.07]" />
+                  <div className="mt-2.5 h-3.5 w-full rounded bg-black/[0.05]" />
+                  <div className="mt-1.5 h-3.5 w-4/5 rounded bg-black/[0.05]" />
                 </div>
               </div>
             ))}
@@ -182,107 +341,79 @@ export function CaseStudiesListingClient() {
               No case studies found
             </p>
             <p className="mt-1 text-[14px] text-[#6f6f6f]">
-              Try selecting a different industry filter.
+              Try a different search, industry or service.
             </p>
           </div>
         ) : viewMode === "grid" ? (
-          <div className="grid grid-cols-1 gap-[20px] sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredClients.map((client) => {
+              const hasBanner = Boolean(client.sliderImage?.trim());
               const cardImg = buildCdnUrl(
                 client.sliderImage ||
                   client.projectLogo ||
                   client.projectLogoTransparent
               );
-              const industry =
-                client.projectIndustry?.[0]?.label?.trim() || "Case Study";
-              const cardKpis =
-                client.kpi?.kpi !== false
-                  ? (client.kpi?.list ?? []).slice(0, 3)
-                  : [];
-              const rawTags = (
-                client.tools && client.tools.length > 0
-                  ? client.tools
-                  : client.services ?? []
-              )
-                .map((t) => t.label?.trim())
-                .filter((lbl): lbl is string => Boolean(lbl));
-              const visibleTags = rawTags.slice(0, 3);
-              const extraTags = rawTags.length - visibleTags.length;
+              const industry = getClientIndustries(client)[0] || "Case Study";
+              const desc =
+                stripHtml(client.landingDescription) ||
+                stripHtml(client.projectDescription);
 
               return (
-                <Link
+                <TiltCard
                   key={client.id}
-                  href={`/case-studies/${client.slug}`}
-                  className="group flex flex-col justify-between gap-[16px] rounded-[18px] border border-[#e2dcd0] bg-white p-3.5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(0,0,0,0.07)]"
+                  className="rounded-[18px] border border-black/[0.07] bg-white p-3.5 shadow-[0_4px_18px_rgba(0,0,0,0.03)] transition-shadow duration-300 hover:shadow-[0_18px_40px_rgba(0,0,0,0.08)]"
                 >
-                  <div className="flex flex-col gap-[14px]">
-                    <div
-                      className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[12px] bg-[#eae4d8]"
-                      style={{
-                        backgroundColor: client.clientColorTheme || "#eae4d8",
-                      }}
-                    >
-                      {cardImg ? (
-                        <img
-                          src={cardImg}
-                          alt={client.projectName || "Case study"}
-                          className="size-full object-contain p-4 transition-transform duration-300 group-hover:scale-105"
-                        />
-                      ) : (
-                        <span className="text-[18px] font-bold text-[#111218]">
-                          {client.projectName}
+                  <Link
+                    href={`/case-studies/${client.slug}`}
+                    className="group flex h-full flex-col justify-between gap-4"
+                  >
+                    <div>
+                      <div
+                        className="relative flex aspect-[16/9.5] w-full items-center justify-center overflow-hidden rounded-[12px] bg-[#eae4d8]"
+                        style={{
+                          backgroundColor: client.clientColorTheme || "#eae4d8",
+                        }}
+                      >
+                        {cardImg ? (
+                          <img
+                            src={cardImg}
+                            alt={client.projectName || "Case study"}
+                            className={`size-full transition-transform duration-500 group-hover:scale-105 ${
+                              hasBanner
+                                ? "object-cover"
+                                : "object-contain p-7"
+                            }`}
+                          />
+                        ) : (
+                          <span className="text-[18px] font-bold text-[#111218]">
+                            {client.projectName}
+                          </span>
+                        )}
+                        <span className="absolute left-3 top-3 rounded-full bg-black/55 px-3 py-1 text-[10.5px] font-medium leading-[14px] text-white backdrop-blur-sm">
+                          {industry}
                         </span>
-                      )}
-                      <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium leading-[14px] text-[#111218] shadow-2xs backdrop-blur-sm">
-                        {industry}
+                      </div>
+
+                      <div className="mt-4 px-1">
+                        <h2 className="line-clamp-1 text-[17px] font-bold leading-[1.35] text-[#111218] transition-colors group-hover:text-black/75">
+                          {client.projectName}
+                        </h2>
+
+                        {desc && (
+                          <p className="mt-1.5 line-clamp-3 text-[13px] leading-[20px] text-[#6f6f6f]">
+                            {desc}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="px-1 pb-0.5">
+                      <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#111218] underline-offset-4 group-hover:underline">
+                        View Case Study
                       </span>
                     </div>
-
-                    <div className="flex flex-col gap-[10px] px-1">
-                      <h2 className="line-clamp-2 text-[17px] font-bold leading-[1.35] text-[#111218] transition-colors group-hover:text-black/75">
-                        {client.projectName}
-                      </h2>
-
-                      {visibleTags.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-medium text-[#6f6f6f]">
-                          {visibleTags.map((tag, tIdx) => (
-                            <span key={`${tag}-${tIdx}`}>{tag}</span>
-                          ))}
-                          {extraTags > 0 && <span>+{extraTags}</span>}
-                        </div>
-                      )}
-
-                      {cardKpis.length > 0 && (
-                        <div className="mt-1 grid grid-cols-3 gap-2 rounded-[12px] border border-black/[0.06] bg-[#fafafa] px-3 py-2.5">
-                          {cardKpis.map((k, kIdx) => {
-                            const { main, suffix } = splitMetricValue(k.number);
-                            return (
-                              <div key={`${k.heading}-${kIdx}`}>
-                                <div className="text-[20px] font-bold leading-none text-[#111218]">
-                                  {main}
-                                  {suffix && (
-                                    <span className="font-serif-italic font-normal">
-                                      {suffix}
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="mt-1 line-clamp-1 text-[11px] text-[#858792]">
-                                  {k.text || k.heading}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="px-1 pt-1">
-                    <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#111218] underline-offset-4 group-hover:underline">
-                      View Case Study
-                    </span>
-                  </div>
-                </Link>
+                  </Link>
+                </TiltCard>
               );
             })}
           </div>
@@ -294,9 +425,10 @@ export function CaseStudiesListingClient() {
                   client.projectLogo ||
                   client.projectLogoTransparent
               );
-              const industry =
-                client.projectIndustry?.[0]?.label?.trim() || "Case Study";
-              const desc = stripHtml(client.landingDescription);
+              const industry = getClientIndustries(client)[0] || "Case Study";
+              const desc =
+                stripHtml(client.landingDescription) ||
+                stripHtml(client.projectDescription);
 
               return (
                 <Link

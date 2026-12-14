@@ -105,3 +105,62 @@ body {
     --foreground: #ededed;
   }
 }
+
+/* ---------- Blog article tables ---------- */
+.blog-content .blog-table-wrap {
+  margin: 28px 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  -webkit-overflow-scrolling: touch;
+}
+.blog-content table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: left;
+}
+.blog-content thead th,
+.blog-content table tr:first-child th {
+  background: #f7f5f1;
+  font-weight: 700;
+  color: #1c1d1f;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+.blog-content th,
+.blog-content td {
+  padding: 13px 16px;
+  vertical-align: top;
+  text-align: left;
+  font-weight: 400;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  border-right: 1px solid rgba(0, 0, 0, 0.05);
+  color: #494c52;
+}
+.blog-content th:last-child,
+.blog-content td:last-child {
+  border-right: 0;
+}
+.blog-content tr > *:first-child {
+  font-weight: 600;
+  color: #1c1d1f;
+  white-space: nowrap;
+}
+.blog-content tbody tr:last-child > *,
+.blog-content table > tr:last-child > * {
+  border-bottom: 0;
+}
+.blog-content tbody tr:hover > td,
+.blog-content table tr:not(:first-child):hover > td {
+  background: #faf9f6;
+}
+.blog-content table p {
+  margin: 0 !important;
+}

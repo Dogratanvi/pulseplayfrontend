@@ -9,6 +9,7 @@ import {
 } from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { getClientIndustries } from "@/lib/caseStudies";
 import { buildCdnUrl, extractYouTubeId, stripHtml } from "@/lib/media";
 
 function splitMetricValue(val?: string | null): { main: string; suffix: string } {
@@ -171,15 +172,12 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
     );
   }
 
+  const industries = getClientIndustries(client);
   const categoryBadge =
     client.services?.[0]?.label?.trim() ||
-    client.projectIndustry?.[0]?.label?.trim() ||
+    industries[0] ||
     "Case Study";
-  const industryLabel =
-    client.projectIndustry
-      ?.map((i) => i.label?.trim())
-      .filter(Boolean)
-      .join(", ") || "—";
+  const industryLabel = industries.join(", ") || "—";
   const servicesLabel =
     client.services
       ?.map((s) => s.label?.trim())
@@ -850,7 +848,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
               );
               const relTag =
                 rel.services?.[0]?.label?.trim() ||
-                rel.projectIndustry?.[0]?.label?.trim() ||
+                getClientIndustries(rel)[0] ||
                 "Case Study";
               const relDesc = stripHtml(rel.landingDescription);
               const relKpis =

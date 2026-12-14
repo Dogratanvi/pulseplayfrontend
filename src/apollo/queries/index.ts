@@ -226,6 +226,7 @@ export interface CaseStudyClient {
   clientColorTheme?: string | null;
   projectDescription?: string | null;
   landingDescription?: string | null;
+  areas?: string | null;
   projectIndustry?: CategoryOption[] | null;
   services?: CategoryOption[] | null;
   tools?: { id?: string | null; label?: string | null }[] | null;
@@ -273,6 +274,7 @@ export const ALL_CLIENTS_WEB = gql`
       year
       clientColorTheme
       landingDescription
+      areas
       projectIndustry {
         value
         label
@@ -319,6 +321,7 @@ export const SINGLE_CLIENT_BY_SLUG = gql`
       sliderImage
       projectDescription
       landingDescription
+      areas
       location
       year
       clientColorTheme
@@ -776,6 +779,7 @@ export const SERVICES_WORK = gql`
       sliderImage
       clientColorTheme
       landingDescription
+      areas
       projectIndustry {
         label
       }

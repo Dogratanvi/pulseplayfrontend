@@ -67,6 +67,22 @@ function normalizeArticleHtml(rawHtml: string, depth = 0): string {
   return trimmed;
 }
 
+function normalizeTableHtml(tableHtml: string): string {
+  // If a pasted/legacy table uses <th> for every cell (no <td> at all),
+  // keep the first row as <th> headers and turn subsequent rows into <td>.
+  if (/<td[\s>]/i.test(tableHtml)) {
+    return tableHtml;
+  }
+  let rowIndex = 0;
+  return tableHtml.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, (row) => {
+    rowIndex += 1;
+    if (rowIndex === 1) return row;
+    return row
+      .replace(/<th(\b[^>]*)>/gi, "<td$1>")
+      .replace(/<\/th>/gi, "</td>");
+  });
+}
+
 function processArticleHtml(rawHtml: string): {
   html: string;
   toc: TocItem[];
@@ -76,7 +92,14 @@ function processArticleHtml(rawHtml: string): {
   const toc: TocItem[] = [];
   let counter = 0;
 
-  const html = normalized.replace(
+  const cleaned = normalized.replace(/<section"\s*>/gi, "<section>");
+
+  const withTables = cleaned.replace(
+    /<table\b[\s\S]*?<\/table>/gi,
+    (table) => `<div class="blog-table-wrap">${normalizeTableHtml(table)}</div>`
+  );
+
+  const html = withTables.replace(
     /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi,
     (full, tag: string, attrs: string, inner: string) => {
       const text = stripHtml(inner);
@@ -467,7 +490,7 @@ export function BlogDetailClient({ slug }: { slug: string }) {
 
             {processedHtml ? (
               <div
-                className="blog-content text-[18px] font-normal leading-[30px] text-[#1c1d1f] [&_a]:font-medium [&_a]:text-[#1c1d1f] [&_a]:underline [&_blockquote]:my-6 [&_blockquote]:border-l-2 [&_blockquote]:border-[#f92810] [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mb-[16px] [&_h2]:mt-[40px] [&_h2]:scroll-mt-28 [&_h2]:text-[28px] [&_h2]:font-bold [&_h2]:leading-[1.25] [&_h2]:text-[#1c1d1f] [&_h3]:mb-[12px] [&_h3]:mt-[32px] [&_h3]:scroll-mt-28 [&_h3]:text-[22px] [&_h3]:font-bold [&_h3]:leading-[1.3] [&_h3]:text-[#1c1d1f] [&_img]:my-6 [&_img]:rounded-[16px] [&_li]:mb-[8px] [&_ol]:mb-[20px] [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-[14px] [&_strong]:font-bold [&_strong]:text-[#1c1d1f] [&_ul]:mb-[20px] [&_ul]:list-disc [&_ul]:pl-6"
+                className="blog-content text-[18px] font-normal leading-[30px] text-[#1c1d1f] [&_a]:font-medium [&_a]:text-[#1c1d1f] [&_a]:underline [&_blockquote]:my-6 [&_blockquote]:border-l-2 [&_blockquote]:border-[#f92810] [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mb-[16px] [&_h2]:mt-[40px] [&_h2]:scroll-mt-28 [&_h2]:text-[28px] [&_h2]:font-bold [&_h2]:leading-[1.25] [&_h2]:text-[#1c1d1f] [&_h3]:mb-[12px] [&_h3]:mt-[32px] [&_h3]:scroll-mt-28 [&_h3]:text-[22px] [&_h3]:font-bold [&_h3]:leading-[1.3] [&_h3]:text-[#1c1d1f] [&_img]:my-6 [&_img]:rounded-[16px] [&_li]:mb-[8px] [&_ol]:mb-[20px] [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-[14px] [&_strong]:font-bold [&_strong]:text-[#1c1d1f] [&_ul]:mb-[20px] [&_ul]:list-disc [&_ul]:pl-6 [&_.blog-table-wrap]:my-7 [&_.blog-table-wrap]:w-full [&_.blog-table-wrap]:max-w-full [&_.blog-table-wrap]:overflow-x-auto [&_.blog-table-wrap]:rounded-[14px] [&_.blog-table-wrap]:border [&_.blog-table-wrap]:border-black/10 [&_.blog-table-wrap]:bg-white [&_.blog-table-wrap]:shadow-[0_2px_10px_rgba(0,0,0,0.03)] [&_table]:w-full [&_table]:min-w-[760px] [&_table]:border-collapse [&_table]:text-left [&_table]:text-[14px] [&_table]:leading-[1.55] [&_th]:border-b [&_th]:border-r [&_th]:border-black/10 [&_th]:bg-[#f7f5f1] [&_th]:px-4 [&_th]:py-3 [&_th]:text-left [&_th]:align-top [&_th]:font-semibold [&_th]:whitespace-nowrap [&_th]:text-[#1c1d1f] [&_th:last-child]:border-r-0 [&_td]:border-b [&_td]:border-r [&_td]:border-black/[0.07] [&_td]:px-4 [&_td]:py-3 [&_td]:text-left [&_td]:align-top [&_td]:font-normal [&_td]:text-[#494c52] [&_td:last-child]:border-r-0 [&_tr>td:first-child]:whitespace-nowrap [&_tr>td:first-child]:font-semibold [&_tr>td:first-child]:text-[#1c1d1f] [&_tr:last-child>td]:border-b-0 [&_tr:hover>td]:bg-[#faf9f6] [&_table_p]:mb-0"
                 dangerouslySetInnerHTML={{ __html: processedHtml }}
               />
             ) : (
