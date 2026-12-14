@@ -162,7 +162,7 @@ export function ContactClient() {
       </section>
 
       {/* Existing Home Page FAQ Section (stacked layout) */}
-      <HomeFaqSection layout="stacked" />
+      <HomeFaqSection borderTop />
     </div>
   );
 }

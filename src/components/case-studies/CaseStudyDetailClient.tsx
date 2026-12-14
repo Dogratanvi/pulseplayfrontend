@@ -9,14 +9,7 @@ import {
 } from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
-import { buildCdnUrl, stripHtml } from "@/lib/media";
-
-function extractYouTubeId(url: string): string | null {
-  const match = url.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
-  );
-  return match ? match[1] : null;
-}
+import { buildCdnUrl, extractYouTubeId, stripHtml } from "@/lib/media";
 
 function splitMetricValue(val?: string | null): { main: string; suffix: string } {
   const raw = val?.trim() || "";
@@ -103,6 +96,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
         name: matched?.memberName?.trim() || fallbackName || "Team Member",
         role: matched?.memberDesignation?.trim() || fallbackRole,
         photo: buildCdnUrl(matched?.memberAvatar || matched?.memberCover),
+        slug: matched?.slug?.trim() || "",
       };
     });
   }, [client, teamData]);
@@ -330,16 +324,16 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
   );
 
   return (
-    <div className="relative w-full overflow-hidden bg-white">
+    <div className="relative w-full overflow-x-clip bg-white">
       {/* Ambient pastel radial mesh matching Figma Frame 154 */}
       <AmbientPastelBg />
 
       {/* Hero Section */}
-      <section className="relative z-10 overflow-hidden pb-16 pt-12 md:pt-16">
-        <div className="mx-auto grid max-w-[1520px] grid-cols-1 items-center gap-12 px-6 lg:grid-cols-[1.05fr_0.95fr]">
+      <section className="relative z-10 overflow-hidden pb-14 pt-10 md:pt-14">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-12 px-6 md:px-10 lg:grid-cols-[1.05fr_0.95fr]">
           {/* Left */}
           <div className="flex flex-col items-start">
-            <span className="rounded-full bg-[#f4f1ea] px-[15px] py-[6px] text-[11px] font-semibold tracking-[0.9px] text-[#111218] uppercase">
+            <span className="rounded-full border border-black/[0.08] bg-white/90 px-[15px] py-[6px] text-[10.5px] font-semibold tracking-[0.9px] text-[#4a4a4a] uppercase shadow-2xs">
               {categoryBadge}
             </span>
 
@@ -347,13 +341,15 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
               {client.projectLogoTransparent || client.projectLogo ? (
                 <>
                   <h1 className="sr-only">{client.projectName}</h1>
-                  <img
-                    src={buildCdnUrl(
-                      client.projectLogoTransparent || client.projectLogo
-                    )}
-                    alt={client.projectName || "Client logo"}
-                    className="h-[46px] w-auto max-w-[240px] object-contain md:h-[54px]"
-                  />
+                  <div className="inline-flex rounded-[14px] border border-black/[0.06] bg-white px-5 py-3 shadow-[0_4px_16px_rgba(0,0,0,0.03)]">
+                    <img
+                      src={buildCdnUrl(
+                        client.projectLogoTransparent || client.projectLogo
+                      )}
+                      alt={client.projectName || "Client logo"}
+                      className="h-[42px] w-auto max-w-[220px] object-contain md:h-[48px]"
+                    />
+                  </div>
                 </>
               ) : (
                 <h1 className="text-[36px] font-bold leading-[1.15] text-[#1c1d1f] md:text-[48px] xl:text-[54px]">
@@ -363,7 +359,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
             </div>
 
             {description && (
-              <p className="mt-5 text-[16px] leading-[28px] text-[#494c52] md:text-[18px] md:leading-[30px]">
+              <p className="mt-5 max-w-[680px] text-[15px] leading-[26px] text-[#555555] md:text-[16px] md:leading-[28px]">
                 {description}
               </p>
             )}
@@ -482,66 +478,74 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
         </section>
       )}
 
-      {/* Services & Measurable Impact — show tabs ONLY when there are multiple service sections */}
+      {/* Services & Measurable Impact — sticky left index when > 1 service + clean stacked blocks */}
       {servicesImpactList.length > 0 ? (
-        <section className="relative z-10 w-full pb-12">
-          {servicesImpactList.length > 1 && (
-            <div className="sticky top-[78px] z-20 mx-auto max-w-[1280px] px-6 pb-8">
-              <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-black/[0.06] bg-[#eef2f8]/95 p-1.5 backdrop-blur-md">
-                {servicesImpactList.map((item, idx) => {
-                  const isActive = activeServiceIdx === idx;
-                  return (
-                    <button
-                      key={`${item.title}-${idx}`}
-                      type="button"
-                      onClick={() => handleSelectServiceTab(idx)}
-                      className={`cursor-pointer rounded-full px-5 py-2.5 text-[13px] transition-all ${
-                        isActive
-                          ? "bg-[#111218] font-semibold text-white shadow-xs"
-                          : "font-medium text-[#494c52] hover:bg-white/75 hover:text-[#111218]"
-                      }`}
-                    >
-                      {item.title || `Service ${idx + 1}`}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <div className="flex flex-col">
-            {servicesImpactList.map((item, idx) => {
-              const serviceSections = item.sections ?? [];
-              const serviceMedia = (item.sliderMedia ?? [])
-                .filter((m) => m?.url?.trim())
-                .map((m) => ({
-                  mediaType:
-                    m.mediaType === "video"
-                      ? ("video" as const)
-                      : ("image" as const),
-                  url: m.url!.trim(),
-                  thumbnail: m.thumbnail?.trim() || "",
-                  views: m.views?.trim() || "",
-                  caption: m.caption?.trim() || "",
-                }));
-              const isAltBand = idx % 2 === 1;
-
-              return (
-                <div
-                  key={`${item.title}-${idx}`}
-                  id={`service-impact-${idx}`}
-                  className={`w-full scroll-mt-28 py-14 ${
-                    isAltBand ? "bg-[#f2f2fa]" : "bg-white"
-                  }`}
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-4 md:px-10">
+          <div
+            className={
+              servicesImpactList.length > 1
+                ? "grid grid-cols-1 items-start gap-10 lg:grid-cols-[210px_1fr] xl:gap-14"
+                : "flex flex-col"
+            }
+          >
+            {servicesImpactList.length > 1 && (
+              <aside className="hidden lg:sticky lg:top-[104px] lg:block lg:self-start">
+                <nav
+                  aria-label="Case study services"
+                  className="flex flex-col border-l border-black/[0.08]"
                 >
-                  <div className="mx-auto max-w-[1280px] px-6">
+                  {servicesImpactList.map((item, idx) => {
+                    const isActive = activeServiceIdx === idx;
+                    return (
+                      <button
+                        key={`${item.title}-${idx}`}
+                        type="button"
+                        onClick={() => handleSelectServiceTab(idx)}
+                        className={`relative -ml-px cursor-pointer border-l-2 py-2 pl-4 text-left text-[12.5px] leading-[1.4] transition-colors ${
+                          isActive
+                            ? "border-[#111218] font-semibold text-[#111218]"
+                            : "border-transparent font-normal text-[#9ca3af] hover:text-[#111218]"
+                        }`}
+                      >
+                        {item.title || `Service ${idx + 1}`}
+                      </button>
+                    );
+                  })}
+                </nav>
+              </aside>
+            )}
+
+            <div className="flex min-w-0 flex-col divide-y divide-black/[0.06]">
+              {servicesImpactList.map((item, idx) => {
+                const serviceSections = item.sections ?? [];
+                const serviceMedia = (item.sliderMedia ?? [])
+                  .filter((m) => m?.url?.trim())
+                  .map((m) => ({
+                    mediaType:
+                      m.mediaType === "video"
+                        ? ("video" as const)
+                        : ("image" as const),
+                    url: m.url!.trim(),
+                    thumbnail: m.thumbnail?.trim() || "",
+                    views: m.views?.trim() || "",
+                    caption: m.caption?.trim() || "",
+                  }));
+
+                return (
+                  <div
+                    key={`${item.title}-${idx}`}
+                    id={`service-impact-${idx}`}
+                    className={`scroll-mt-28 ${
+                      idx === 0 ? "pb-12" : "py-12"
+                    }`}
+                  >
                     {/* Service Section Header */}
-                    <div className="flex flex-col justify-between gap-4 border-b border-black/[0.08] pb-6 md:flex-row md:items-baseline">
-                      <h2 className="text-[28px] font-bold leading-[1.2] text-[#111218] md:text-[34px]">
+                    <div className="flex flex-col justify-between gap-3 border-b border-black/[0.08] pb-5 md:flex-row md:items-baseline">
+                      <h2 className="text-[26px] font-bold leading-[1.2] text-[#111218] md:text-[32px]">
                         {item.title}
                       </h2>
                       {item.description && (
-                        <p className="max-w-[460px] text-[14px] leading-[22px] text-[#6f6f6f] md:text-right">
+                        <p className="max-w-[460px] text-[13px] leading-[20px] text-[#6f6f6f] md:text-right">
                           {stripHtml(item.description)}
                         </p>
                       )}
@@ -549,24 +553,24 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
 
                     {/* 3-Column Narrative Sections (The Challenge / What we did / The Results) */}
                     {serviceSections.length > 0 && (
-                      <div className="grid grid-cols-1 gap-8 py-8 md:grid-cols-3">
+                      <div className="grid grid-cols-1 gap-7 py-7 md:grid-cols-3">
                         {serviceSections.map((sec, sIdx) => (
                           <div
                             key={`${sec.heading}-${sIdx}`}
                             className="flex flex-col"
                           >
                             {sec.heading && (
-                              <h3 className="text-[15px] font-bold text-[#111218]">
+                              <h3 className="text-[14px] font-bold text-[#111218]">
                                 {sec.heading}
                               </h3>
                             )}
                             {sec.subHeading && (
-                              <p className="font-serif-italic mt-0.5 text-[13px] text-[#6f6f6f]">
+                              <p className="font-serif-italic mt-0.5 text-[12.5px] text-[#6f6f6f]">
                                 {sec.subHeading}
                               </p>
                             )}
                             {sec.paragraph && (
-                              <p className="mt-2.5 text-[14px] leading-[22px] text-[#6f6f6f]">
+                              <p className="mt-2 text-[13px] leading-[21px] text-[#6f6f6f]">
                                 {stripHtml(sec.paragraph)}
                               </p>
                             )}
@@ -575,16 +579,16 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                       </div>
                     )}
 
-                    {/* Single Horizontal Metrics Bar */}
+                    {/* Single Horizontal Rounded Metrics Bar */}
                     {item.metrics && item.metrics.length > 0 && (
-                      <div className="grid grid-cols-1 gap-6 rounded-[16px] border border-black/[0.08] bg-white px-7 py-6 sm:grid-cols-3">
+                      <div className="grid grid-cols-1 gap-6 rounded-[14px] border border-black/[0.06] bg-white px-7 py-6 shadow-[0_4px_16px_rgba(0,0,0,0.02)] sm:grid-cols-3">
                         {item.metrics.map((metric, mIdx) => {
                           const { main, suffix } = splitMetricValue(
                             metric.value
                           );
                           return (
                             <div key={`${metric.label}-${mIdx}`}>
-                              <div className="text-[36px] font-bold leading-none text-[#111218] md:text-[42px]">
+                              <div className="text-[34px] font-bold leading-none text-[#111218] md:text-[40px]">
                                 {main}
                                 {suffix && (
                                   <span className="font-serif-italic font-normal">
@@ -593,7 +597,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                                 )}
                               </div>
                               {metric.label && (
-                                <div className="mt-2 text-[13px] text-[#6f6f6f]">
+                                <div className="mt-2 text-[12px] text-[#777777]">
                                   {metric.label}
                                 </div>
                               )}
@@ -605,8 +609,8 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
 
                     {/* Per-service Media / Proof Showcase */}
                     {serviceMedia.length > 0 && (
-                      <div className="mt-10">
-                        <h3 className="mb-5 text-[20px] font-bold text-[#111218] md:text-[22px]">
+                      <div className="mt-8">
+                        <h3 className="mb-4 text-[18px] font-bold text-[#111218] md:text-[20px]">
                           {item.sliderHeading?.trim() || (
                             <>
                               Ideas Into Action,{" "}
@@ -635,9 +639,9 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                       </div>
                     )}
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </section>
       ) : (
@@ -767,7 +771,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
 
       {/* Team Members Who Worked On This Case Study */}
       {workedTeam.length > 0 && (
-        <section className="mx-auto max-w-[1520px] px-6 pb-20">
+        <section className="mx-auto max-w-[1440px] px-6 pb-20 md:px-10">
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
@@ -780,38 +784,54 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
           </div>
 
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-            {workedTeam.map((member) => (
-              <div key={member.id} className="flex flex-col">
-                <div className="aspect-[4/4.6] w-full overflow-hidden rounded-[16px] bg-[#f2f2f2]">
-                  {member.photo ? (
-                    <img
-                      src={member.photo}
-                      alt={member.name}
-                      className="size-full object-cover object-top"
-                    />
-                  ) : (
-                    <div className="flex size-full items-center justify-center text-[22px] font-semibold text-[#6f6f6f]">
-                      {member.name.charAt(0)}
-                    </div>
+            {workedTeam.slice(0, 5).map((member) => {
+              const cardContent = (
+                <>
+                  <div className="aspect-[4/4.6] w-full overflow-hidden rounded-[16px] bg-[#f2f2f2]">
+                    {member.photo ? (
+                      <img
+                        src={member.photo}
+                        alt={member.name}
+                        className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex size-full items-center justify-center text-[22px] font-semibold text-[#6f6f6f]">
+                        {member.name.charAt(0)}
+                      </div>
+                    )}
+                  </div>
+                  <h3 className="mt-2.5 text-[13.5px] font-semibold text-[#111111]">
+                    {member.name}
+                  </h3>
+                  {member.role && (
+                    <p className="mt-0.5 text-[11.5px] text-[#777777]">
+                      {member.role}
+                    </p>
                   )}
+                </>
+              );
+
+              return member.slug ? (
+                <Link
+                  key={member.id}
+                  href={`/team/${member.slug}`}
+                  className="group flex flex-col"
+                >
+                  {cardContent}
+                </Link>
+              ) : (
+                <div key={member.id} className="group flex flex-col">
+                  {cardContent}
                 </div>
-                <h3 className="mt-2.5 text-[13px] font-semibold text-[#111111]">
-                  {member.name}
-                </h3>
-                {member.role && (
-                  <p className="mt-0.5 text-[11px] text-[#777777]">
-                    {member.role}
-                  </p>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
 
       {/* Related Case Studies */}
       {relatedClients.length > 0 && (
-        <section className="mx-auto max-w-[1520px] px-6 pb-20">
+        <section className="mx-auto max-w-[1440px] px-6 pb-20 md:px-10">
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">

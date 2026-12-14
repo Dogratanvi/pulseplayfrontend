@@ -22,6 +22,7 @@ import { ThreeAvatar } from "@/components/home/ThreeAvatar";
 import {
   buildCdnUrl,
   editorJsToHtml,
+  extractYouTubeId,
   formatBlogDate,
   stripHtml,
 } from "@/lib/media";
@@ -34,33 +35,6 @@ function buildMemoryImageUrl(path?: string | null): string {
     /^\/+/,
     ""
   )}`;
-}
-
-function renderDesignationAccent(designation?: string | null) {
-  const clean = designation?.trim();
-  if (!clean) return null;
-
-  const ampIndex = clean.indexOf("&");
-  if (ampIndex > 0) {
-    const first = clean.slice(0, ampIndex).trim();
-    const second = clean.slice(ampIndex).trim();
-    return (
-      <>
-        <span className="inline-block whitespace-nowrap rounded-full border-[1.5px] border-[#00A651] bg-white px-4 py-0.5 text-[#00A651]">
-          {first}
-        </span>{" "}
-        <span className="inline-block whitespace-nowrap rounded-full bg-[#00A651] px-4 py-0.5 text-white shadow-[0_6px_18px_rgba(0,166,81,0.24)]">
-          {second}
-        </span>{" "}
-      </>
-    );
-  }
-
-  return (
-    <span className="inline-block rounded-full bg-[#00A651] px-4 py-0.5 text-white shadow-[0_6px_18px_rgba(0,166,81,0.24)]">
-      {clean}
-    </span>
-  );
 }
 
 function SocialPillButton({
@@ -286,6 +260,9 @@ export function TeamDetailClient({ slug }: { slug: string }) {
     null
   );
   const [showMemoryTags, setShowMemoryTags] = useState(true);
+  const [playingVideoKeys, setPlayingVideoKeys] = useState<Set<string>>(
+    () => new Set()
+  );
   const memoriesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -311,6 +288,11 @@ export function TeamDetailClient({ slug }: { slug: string }) {
   const blogs = useMemo(
     () => (blogsData?.getAllBlogByMember ?? []).filter((b) => b?.slug),
     [blogsData]
+  );
+
+  const memberVideos = useMemo(
+    () => (member?.videos ?? []).filter((v) => v?.url?.trim()),
+    [member]
   );
 
   const ratings = useMemo(() => {
@@ -457,7 +439,7 @@ export function TeamDetailClient({ slug }: { slug: string }) {
 
         {/* Right Scrolling Content Column */}
         <div className="flex min-w-0 flex-col gap-14">
-          {/* Hero Intro + Colored Info Stack + 3D Avatar */}
+          {/* Hero Intro + Colored Info Stack + 3D Avatar matching Screenshot */}
           <motion.section
             style={{ transformPerspective: 1100 }}
             initial={
@@ -467,15 +449,20 @@ export function TeamDetailClient({ slug }: { slug: string }) {
               reduceMotion ? undefined : { opacity: 1, y: 0, rotateX: 0 }
             }
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col gap-8"
+            className="grid grid-cols-1 items-start gap-8 md:grid-cols-[1.05fr_0.95fr]"
           >
-            <h1 className="text-[32px] font-semibold leading-[1.32] tracking-[-0.02em] text-[#111111] md:text-[42px] xl:text-[46px]">
-              I&apos;m {name},{" "}
-              {renderDesignationAccent(member.memberDesignation)}
-              based in Dharamshala
-            </h1>
+            <div className="flex flex-col gap-6 pt-2">
+              <div>
+                <h1 className="text-[32px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#111111] md:text-[40px] xl:text-[44px]">
+                  {name}
+                </h1>
+                {member.memberDesignation && (
+                  <p className="mt-1.5 text-[14.5px] font-medium text-[#777777] md:text-[15.5px]">
+                    {member.memberDesignation}
+                  </p>
+                )}
+              </div>
 
-            <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-[1.05fr_0.95fr]">
               {metaBlocks.length > 0 && (
                 <div className="flex flex-col gap-5">
                   {metaBlocks.map((block, idx) => (
@@ -506,32 +493,32 @@ export function TeamDetailClient({ slug }: { slug: string }) {
                   ))}
                 </div>
               )}
+            </div>
 
-              <div className="relative flex items-center justify-center">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-8 bottom-4 h-12 rounded-full bg-[#00A2CE]/10 blur-2xl"
-                />
-                {isDesktop ? (
-                  <div className="flex min-h-[420px] w-full items-center justify-center">
-                    <ThreeAvatar
-                      glbPath={glbPath}
-                      fallbackImage={avatarFallback}
-                      name={name}
+            <div className="relative flex items-center justify-center">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-8 bottom-4 h-12 rounded-full bg-[#00A2CE]/10 blur-2xl"
+              />
+              {isDesktop ? (
+                <div className="flex min-h-[420px] w-full items-center justify-center">
+                  <ThreeAvatar
+                    glbPath={glbPath}
+                    fallbackImage={avatarFallback}
+                    name={name}
+                  />
+                </div>
+              ) : (
+                avatarFallback && (
+                  <div className="flex h-[280px] w-full max-w-[260px] items-center justify-center overflow-hidden rounded-[20px] bg-[#f7efe7] shadow-md">
+                    <img
+                      src={avatarFallback}
+                      alt={name}
+                      className="size-full object-cover object-top"
                     />
                   </div>
-                ) : (
-                  avatarFallback && (
-                    <div className="flex h-[280px] w-full max-w-[260px] items-center justify-center overflow-hidden rounded-[20px] bg-[#f7efe7] shadow-md">
-                      <img
-                        src={avatarFallback}
-                        alt={name}
-                        className="size-full object-cover object-top"
-                      />
-                    </div>
-                  )
-                )}
-              </div>
+                )
+              )}
             </div>
           </motion.section>
 
@@ -659,7 +646,7 @@ export function TeamDetailClient({ slug }: { slug: string }) {
               <span className="rounded-full border border-black/10 bg-[#fafafa] px-3.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#555555]">
                 Work Highlights
               </span>
-              <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-3">
+              <div className="grid w-full grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
                 {projects.map((client) => {
                   const logoSrc = buildCdnUrl(
                     client.projectLogoTransparent || client.projectLogo
@@ -672,7 +659,7 @@ export function TeamDetailClient({ slug }: { slug: string }) {
                       <Link
                         href={`/case-studies/${client.slug}`}
                         title={client.projectName || "View case study"}
-                        className="group flex h-[112px] w-full items-center justify-center p-5"
+                        className="group flex h-[104px] w-full items-center justify-center p-4"
                         style={{
                           backgroundColor: client.clientColorTheme || "#ffffff",
                         }}
@@ -681,10 +668,10 @@ export function TeamDetailClient({ slug }: { slug: string }) {
                           <img
                             src={logoSrc}
                             alt={client.projectName || "Client logo"}
-                            className="max-h-[60px] max-w-[148px] object-contain transition-transform duration-300 group-hover:scale-110"
+                            className="max-h-[54px] max-w-[132px] object-contain transition-transform duration-300 group-hover:scale-110"
                           />
                         ) : (
-                          <span className="text-center text-[15px] font-bold text-[#111111]">
+                          <span className="text-center text-[14px] font-bold text-[#111111]">
                             {client.projectName}
                           </span>
                         )}
@@ -741,7 +728,7 @@ export function TeamDetailClient({ slug }: { slug: string }) {
                 {memories.map((mem, idx) => (
                   <TiltCard
                     key={mem.id || `${mem.image}-${idx}`}
-                    className="aspect-[3/4] w-[240px] shrink-0 rounded-[16px] bg-[#f3f3f3] shadow-[0_10px_28px_rgba(0,0,0,0.08)] sm:w-[270px]"
+                    className="aspect-square w-[190px] shrink-0 rounded-[14px] bg-[#f3f3f3] shadow-[0_8px_24px_rgba(0,0,0,0.07)] sm:w-[215px]"
                   >
                     <button
                       type="button"
@@ -767,6 +754,102 @@ export function TeamDetailClient({ slug }: { slug: string }) {
                     </button>
                   </TiltCard>
                 ))}
+              </div>
+            </motion.section>
+          )}
+
+          {/* Video Section (YouTube & Uploaded Videos from teamMember.videos) */}
+          {memberVideos.length > 0 && (
+            <motion.section
+              style={{ transformPerspective: 1100 }}
+              initial={
+                reduceMotion ? undefined : { opacity: 0, y: 28, rotateX: 6 }
+              }
+              whileInView={
+                reduceMotion ? undefined : { opacity: 1, y: 0, rotateX: 0 }
+              }
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col items-start gap-4"
+            >
+              <span className="rounded-full border border-black/10 bg-[#fafafa] px-3.5 py-1 text-[11.5px] font-medium text-[#555555]">
+                {memberVideos.length === 1 ? "Video" : "Videos"}
+              </span>
+
+              <div className="flex w-full flex-col gap-5">
+                {memberVideos.map((vid, vIdx) => {
+                  const rawUrl = vid.url!.trim();
+                  const ytId = extractYouTubeId(rawUrl);
+                  const videoKey = `${rawUrl}-${vIdx}`;
+                  const isPlaying = playingVideoKeys.has(videoKey);
+                  const customThumb = vid.thumbnail?.trim()
+                    ? buildCdnUrl(vid.thumbnail)
+                    : "";
+                  const posterSrc =
+                    customThumb ||
+                    (ytId
+                      ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
+                      : "");
+
+                  return (
+                    <div
+                      key={videoKey}
+                      className="group relative aspect-video w-full overflow-hidden rounded-[20px] border border-black/[0.07] bg-[#111111] shadow-[0_14px_40px_rgba(0,0,0,0.08)]"
+                    >
+                      {ytId ? (
+                        isPlaying ? (
+                          <iframe
+                            src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`}
+                            title={vid.title || `${name} YouTube video`}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                            className="size-full border-0"
+                          />
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPlayingVideoKeys((prev) => {
+                                const next = new Set(prev);
+                                next.add(videoKey);
+                                return next;
+                              })
+                            }
+                            aria-label={`Play ${vid.title || "video"}`}
+                            className="relative size-full cursor-pointer text-left"
+                          >
+                            {posterSrc && (
+                              <img
+                                src={posterSrc}
+                                alt={vid.title || `${name} video thumbnail`}
+                                className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                              />
+                            )}
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                            <span className="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[20px] text-[#111111] shadow-2xl transition-transform duration-300 group-hover:scale-110">
+                              ▶
+                            </span>
+                            {vid.title && (
+                              <div className="absolute inset-x-0 bottom-0 p-5">
+                                <p className="text-[16px] font-semibold text-white">
+                                  {vid.title}
+                                </p>
+                              </div>
+                            )}
+                          </button>
+                        )
+                      ) : (
+                        <video
+                          src={buildCdnUrl(rawUrl)}
+                          poster={posterSrc || undefined}
+                          controls
+                          playsInline
+                          className="size-full object-cover"
+                        />
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </motion.section>
           )}

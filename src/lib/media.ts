@@ -1,3 +1,10 @@
+export function extractYouTubeId(url: string): string | null {
+  const match = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
+  );
+  return match ? match[1] : null;
+}
+
 export function buildCdnUrl(path?: string | null): string {
   const trimmed = path?.trim();
   if (!trimmed) return "";

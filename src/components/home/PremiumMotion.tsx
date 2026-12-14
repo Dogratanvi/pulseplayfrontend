@@ -1,8 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import {
   motion,
+  useInView,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
@@ -99,6 +100,8 @@ export function AnimatedSplitText({
   delay?: number;
   immediate?: boolean;
 }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.05 });
   const reduceMotion = useReducedMotion();
   const words = text.split(" ");
 
@@ -106,8 +109,10 @@ export function AnimatedSplitText({
     return <span className={className}>{text}</span>;
   }
 
+  const visible = immediate || inView;
+
   return (
-    <span className={className}>
+    <span ref={ref} className={className}>
       {words.map((word, idx) => (
         <span
           key={`${word}-${idx}`}
@@ -116,9 +121,7 @@ export function AnimatedSplitText({
           <motion.span
             className="inline-block"
             initial={{ y: "105%", opacity: 0 }}
-            animate={immediate ? { y: "0%", opacity: 1 } : undefined}
-            whileInView={!immediate ? { y: "0%", opacity: 1 } : undefined}
-            viewport={!immediate ? { once: true, amount: 0.3 } : undefined}
+            animate={visible ? { y: "0%", opacity: 1 } : { y: "105%", opacity: 0 }}
             transition={{
               duration: 0.68,
               delay: delay + idx * 0.045,
@@ -148,21 +151,26 @@ export function InteractiveItalicText({
   delay?: number;
   immediate?: boolean;
 }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.05 });
   const reduceMotion = useReducedMotion();
 
   if (reduceMotion) {
     return <span className={className}>{children}</span>;
   }
 
+  const visible = immediate || inView;
+
   return (
     <motion.span
+      ref={ref}
       className={`inline-block transition-colors duration-300 hover:text-[#3f3568] ${className}`}
       initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
-      animate={immediate ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined}
-      whileInView={
-        !immediate ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined
+      animate={
+        visible
+          ? { opacity: 1, y: 0, filter: "blur(0px)" }
+          : { opacity: 0, y: 18, filter: "blur(6px)" }
       }
-      viewport={!immediate ? { once: true, amount: 0.3 } : undefined}
       whileHover={{ scale: 1.018, y: -1 }}
       transition={{
         duration: 0.78,

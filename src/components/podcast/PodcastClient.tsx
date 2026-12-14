@@ -178,7 +178,7 @@ export function PodcastClient() {
 
       {/* Stacked FAQ Section */}
       <div className="relative z-10 border-t border-black/[0.06] bg-white pt-10">
-        <HomeFaqSection layout="stacked" />
+        <HomeFaqSection />
       </div>
     </div>
   );

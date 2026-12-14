@@ -18,6 +18,13 @@ export interface TeamMemberRating {
   perform?: number | null;
 }
 
+export interface TeamMemberVideo {
+  videoType?: string | null;
+  url?: string | null;
+  title?: string | null;
+  thumbnail?: string | null;
+}
+
 export interface TeamMemberDetail {
   id: string;
   memberName?: string | null;
@@ -34,6 +41,7 @@ export interface TeamMemberDetail {
   slug?: string | null;
   social?: TeamMemberSocial | null;
   rating?: TeamMemberRating | null;
+  videos?: TeamMemberVideo[] | null;
 }
 
 export interface GetTeamMemberBySlugData {
@@ -71,6 +79,12 @@ export const TEAM_MEMBER_BY_SLUG = gql`
         design
         build
         perform
+      }
+      videos {
+        videoType
+        url
+        title
+        thumbnail
       }
     }
   }

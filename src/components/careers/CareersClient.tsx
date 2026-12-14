@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useAllCareers } from "@/apollo/actions";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { FaqSection } from "@/components/shared/FaqSection";
 
 const INDIAN_STATES = [
   "Andaman and Nicobar Islands",
@@ -41,39 +42,6 @@ const INDIAN_STATES = [
   "Uttar Pradesh",
   "Uttarakhand",
   "West Bengal",
-];
-
-const FAQS = [
-  {
-    num: "01",
-    question: "What services does PulsePlay Digital offer?",
-    answer:
-      "PulsePlay Digital offers a range of digital services, including AI solutions, SEO, creative and branding, UI/UX design, website and software development, digital marketing, content production and technology consulting.",
-  },
-  {
-    num: "02",
-    question: "How can AI help transform my business?",
-    answer:
-      "Agentic AI and workflow automation streamline repetitive operations, personalize customer journeys, and connect internal tools so your teams can focus on high-value strategy and creative growth.",
-  },
-  {
-    num: "03",
-    question: "Do you develop custom websites and software?",
-    answer:
-      "Yes. We build AI search-optimized websites, headless CMS platforms, e-commerce storefronts, mobile apps, and bespoke enterprise software tailored to your stack and growth goals.",
-  },
-  {
-    num: "04",
-    question: "What digital products does PulsePlay Digital offer?",
-    answer:
-      "Our product suite includes Thrico (gamified community infrastructure), AI Agents, Event Pulse (event management tech), University Software's, and our Knowledge Management Portal.",
-  },
-  {
-    num: "05",
-    question: "How do I get started with a project?",
-    answer:
-      "Use the contact form on our home page or book a 30-minute strategy call. We'll review your goals, audit your current digital and AI readiness, and propose a clear roadmap.",
-  },
 ];
 
 const ADD_CAREER_FORM_MUTATION = `
@@ -131,7 +99,6 @@ export function CareersClient() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
-  const [openFaq, setOpenFaq] = useState(0);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     setErrorMsg(null);
@@ -515,71 +482,7 @@ export function CareersClient() {
       </section>
 
       {/* FAQ Section */}
-      <section className="relative w-full border-t border-black/[0.06] bg-white py-[80px]">
-        <div className="mx-auto flex max-w-[820px] flex-col items-center gap-[40px] px-6">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <h2 className="text-[#111111]">
-              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                Everything You Need to Know,
-              </span>
-              <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
-                All in One Place.
-              </span>
-            </h2>
-            <p className="max-w-[620px] text-[16px] leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
-              Everything you need to know about our services, products, AI
-              capabilities, and how we turn ambitious ideas into meaningful
-              outcomes.
-            </p>
-          </div>
-
-          <div className="flex w-full flex-col">
-            {FAQS.map((faq, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div
-                  key={faq.num}
-                  className={`rounded-[14px] transition-colors ${
-                    isOpen
-                      ? "bg-[#f6f6f6] px-6 py-5"
-                      : "border-b border-black/[0.08] px-4 py-5"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
-                  >
-                    <div className="flex items-center gap-6">
-                      <span className="font-serif-italic text-[14px] text-[#b0b0b0]">
-                        {faq.num}
-                      </span>
-                      <span className="text-[16px] font-medium text-[#111111] md:text-[18px]">
-                        {faq.question}
-                      </span>
-                    </div>
-                    <span
-                      className={`flex size-[28px] shrink-0 items-center justify-center rounded-full text-[16px] ${
-                        isOpen
-                          ? "bg-[#111111] text-white"
-                          : "bg-[#f0f0f0] text-[#111111]"
-                      }`}
-                    >
-                      {isOpen ? "−" : "+"}
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <p className="mt-3 pl-10 text-[15px] leading-[24px] text-[#6f6f6f]">
-                      {faq.answer}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <FaqSection borderTop />
     </div>
   );
 }
