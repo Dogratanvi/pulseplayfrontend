@@ -136,8 +136,8 @@ export function ServicesLandingClient() {
                 "";
               const coverImg = buildCdnUrl(
                 service.servicesCover ||
-                  service.servicesImg1 ||
-                  service.servicesAvatar
+                service.servicesImg1 ||
+                service.servicesAvatar
               );
               const capabilityTags = (service.capabilities ?? [])
                 .map((c) => c.label?.trim())
@@ -155,7 +155,7 @@ export function ServicesLandingClient() {
                       (cs.label &&
                         t.servicesName &&
                         cs.label.trim().toLowerCase() ===
-                          t.servicesName.trim().toLowerCase())
+                        t.servicesName.trim().toLowerCase())
                   )
                 )
               );

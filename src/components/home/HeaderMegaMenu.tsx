@@ -185,10 +185,12 @@ function SimpleDropdownList({
 
 export function AnchoredDropdown({
   menuKey,
+  services,
   products,
   onClose,
 }: {
-  menuKey: Exclude<NavMenuKey, "services">;
+  menuKey: NavMenuKey;
+  services: SimpleMenuItem[];
   products: ProductMenuItem[];
   onClose: () => void;
 }) {
@@ -197,9 +199,11 @@ export function AnchoredDropdown({
   const widthClass =
     menuKey === "products"
       ? "w-[335px]"
-      : menuKey === "ai"
-        ? "w-[300px]"
-        : "w-[225px]";
+      : menuKey === "services"
+        ? "w-[290px]"
+        : menuKey === "ai"
+          ? "w-[300px]"
+          : "w-[225px]";
 
   const alignClass = menuKey === "resources" ? "right-0" : "left-0";
 
@@ -226,6 +230,9 @@ export function AnchoredDropdown({
     >
       {menuKey === "ai" && (
         <SimpleDropdownList items={AI_MENU_ITEMS} onClose={onClose} />
+      )}
+      {menuKey === "services" && (
+        <SimpleDropdownList items={services} onClose={onClose} />
       )}
       {menuKey === "products" && (
         <VerticalProductsList products={products} onClose={onClose} />
@@ -412,19 +419,18 @@ function SmoothAccordionBody({
 
 interface MobileNavDrawerProps {
   open: boolean;
-  serviceCategories: ServiceCategoryGroup[];
+  services: SimpleMenuItem[];
   products: ProductMenuItem[];
   onClose: () => void;
 }
 
 export function MobileNavDrawer({
   open,
-  serviceCategories,
+  services,
   products,
   onClose,
 }: MobileNavDrawerProps) {
   const [openSection, setOpenSection] = useState<NavMenuKey | null>(null);
-  const [openServiceCat, setOpenServiceCat] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
 
   const toggleSection = (key: NavMenuKey) => {
@@ -534,75 +540,33 @@ export function MobileNavDrawer({
                       )}
 
                       {nav.key === "services" && (
-                        <div className="flex flex-col divide-y divide-black/[0.05]">
-                          {serviceCategories.map((cat) => {
-                            const catOpen = openServiceCat === cat.id;
-                            return (
-                              <div key={cat.id}>
-                                <button
-                                  type="button"
-                                  aria-expanded={catOpen}
-                                  onClick={() =>
-                                    setOpenServiceCat(catOpen ? null : cat.id)
-                                  }
-                                  className="flex w-full items-center justify-between py-2.5 text-left text-[14px] font-semibold text-[#111111]"
-                                >
-                                  <span>{cat.title}</span>
-                                  <svg
-                                    viewBox="0 0 14 14"
-                                    fill="none"
-                                    aria-hidden="true"
-                                    className={`size-3.5 text-[#666666] transition-transform duration-300 ease-out ${
-                                      catOpen ? "rotate-180" : ""
-                                    }`}
-                                  >
-                                    <path
-                                      d="M3.5 5.25L7 8.75l3.5-3.5"
-                                      stroke="currentColor"
-                                      strokeWidth="1.5"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                    />
-                                  </svg>
-                                </button>
-                                <SmoothAccordionBody isOpen={catOpen}>
-                                  <ul className="flex flex-col gap-1 pb-2.5 pl-3">
-                                    {cat.items.map((sub, subIdx) => (
-                                      <motion.li
-                                        key={sub.label}
-                                        initial={
-                                          reduceMotion
-                                            ? undefined
-                                            : { opacity: 0, x: -5 }
-                                        }
-                                        animate={
-                                          reduceMotion
-                                            ? undefined
-                                            : { opacity: 1, x: 0 }
-                                        }
-                                        transition={{
-                                          duration: 0.18,
-                                          delay: reduceMotion
-                                            ? 0
-                                            : subIdx * 0.02,
-                                          ease: SMOOTH_EASE,
-                                        }}
-                                      >
-                                        <Link
-                                          href={sub.href}
-                                          onClick={onClose}
-                                          className="block py-1.5 text-[13.5px] text-[#555555] transition-colors hover:text-[#111111]"
-                                        >
-                                          {sub.label}
-                                        </Link>
-                                      </motion.li>
-                                    ))}
-                                  </ul>
-                                </SmoothAccordionBody>
-                              </div>
-                            );
-                          })}
-                        </div>
+                        <ul className="divide-y divide-black/[0.05]">
+                          {services.map((item, sIdx) => (
+                            <motion.li
+                              key={item.label}
+                              initial={
+                                reduceMotion ? undefined : { opacity: 0, x: -6 }
+                              }
+                              animate={
+                                reduceMotion ? undefined : { opacity: 1, x: 0 }
+                              }
+                              transition={{
+                                duration: 0.2,
+                                delay: reduceMotion ? 0 : sIdx * 0.025,
+                                ease: SMOOTH_EASE,
+                              }}
+                            >
+                              <Link
+                                href={item.href}
+                                onClick={onClose}
+                                className="group flex items-center justify-between py-2.5 text-[14px] text-[#333333] transition-colors hover:text-[#111111]"
+                              >
+                                <span>{item.label}</span>
+                                <HoverArrow />
+                              </Link>
+                            </motion.li>
+                          ))}
+                        </ul>
                       )}
 
                       {nav.key === "products" && (

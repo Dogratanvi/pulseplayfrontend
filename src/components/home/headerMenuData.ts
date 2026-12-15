@@ -81,8 +81,66 @@ export const ABOUT_MENU_ITEMS: SimpleMenuItem[] = [
 export const RESOURCE_MENU_ITEMS: SimpleMenuItem[] = [
   { label: "Blog", href: "/blogs" },
   { label: "Case Studies", href: "/case-studies" },
-  { label: "Awards", href: "/#testimonials-heading" },
   { label: "Podcast", href: "/podcast" },
+];
+
+export interface ServiceMenuConfig {
+  label: string;
+  href: string;
+  matchKeys: string[];
+}
+
+export const SERVICE_MENU_ITEMS: ServiceMenuConfig[] = [
+  {
+    label: "AI Services",
+    href: "/#ai-capability",
+    matchKeys: ["ai services", "artificial intelligence", "ai"],
+  },
+  {
+    label: "Strategy & Data",
+    href: "/services",
+    matchKeys: ["strategy and data", "strategy data"],
+  },
+  {
+    label: "SEO AEO GEO",
+    href: "/services",
+    matchKeys: ["seo aeo geo", "seo / aeo / geo", "search engine optimization", "seo"],
+  },
+  {
+    label: "Social Media Marketing",
+    href: "/services",
+    matchKeys: ["social media marketing", "social media"],
+  },
+  {
+    label: "Creative & Branding",
+    href: "/services",
+    matchKeys: ["creative and branding", "creative branding"],
+  },
+  {
+    label: "Performance Marketing",
+    href: "/services",
+    matchKeys: ["performance marketing"],
+  },
+  {
+    label: "Content Marketing",
+    href: "/services",
+    matchKeys: ["content marketing"],
+  },
+  {
+    label: "AI / Video Production",
+    href: "/services",
+    matchKeys: ["ai video production", "video production"],
+  },
+  {
+    label: "Website Design & Development",
+    href: "/services",
+    matchKeys: ["website design and development", "website design development"],
+  },
+  {
+    label: "Technology, CRM & MarTech",
+    href: "/services",
+    matchKeys: ["technology crm and martech", "technology crm martech", "martech"],
+  },
 ];
 
 export interface ServiceSubItem {
@@ -314,6 +372,37 @@ export function resolveServiceCategories(
       href: parentHref,
       items: resolvedItems,
     };
+  });
+}
+
+export function resolveServiceMenuItems(
+  apiServices: ServiceItemData[] = []
+): SimpleMenuItem[] {
+  const activeServices = apiServices.filter(
+    (s) => s.status !== false && s.slug
+  );
+  const mains = activeServices.filter((s) => !s.parentCategory?.id);
+
+  return SERVICE_MENU_ITEMS.map((item) => {
+    const matched =
+      item.matchKeys
+        .map((key) => findMatchingService(mains, key))
+        .find(Boolean) ??
+      item.matchKeys
+        .map((key) => findMatchingService(activeServices, key))
+        .find(Boolean);
+
+    if (!matched?.slug) {
+      return { label: item.label, href: item.href };
+    }
+
+    const parentSlug = matched.parentCategory?.slug;
+    const href =
+      parentSlug && parentSlug !== matched.slug
+        ? `/services/${parentSlug}/${matched.slug}`
+        : `/services/${matched.slug}`;
+
+    return { label: item.label, href };
   });
 }
 

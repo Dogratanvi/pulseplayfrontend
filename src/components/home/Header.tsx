@@ -9,12 +9,11 @@ import { ActionPill } from "./ActionPill";
 import {
   AnchoredDropdown,
   MobileNavDrawer,
-  ServicesMegaMenu,
 } from "./HeaderMegaMenu";
 import {
   TOP_NAV_ITEMS,
   resolveProductMenuItems,
-  resolveServiceCategories,
+  resolveServiceMenuItems,
   type NavMenuKey,
 } from "./headerMenuData";
 
@@ -60,8 +59,8 @@ export function Header() {
   const { data: servicesData } = useAllServices();
   const { data: productsData } = useAllActiveProducts();
 
-  const serviceCategories = useMemo(
-    () => resolveServiceCategories(servicesData?.getAllServices),
+  const serviceMenuItems = useMemo(
+    () => resolveServiceMenuItems(servicesData?.getAllServices),
     [servicesData]
   );
 
@@ -224,17 +223,16 @@ export function Header() {
                     </svg>
                   </button>
 
-                  {item.key !== "services" && (
-                    <AnimatePresence>
-                      {isActive && (
-                        <AnchoredDropdown
-                          menuKey={item.key}
-                          products={products}
-                          onClose={() => setActiveMenu(null)}
-                        />
-                      )}
-                    </AnimatePresence>
-                  )}
+                  <AnimatePresence>
+                    {isActive && (
+                      <AnchoredDropdown
+                        menuKey={item.key}
+                        services={serviceMenuItems}
+                        products={products}
+                        onClose={() => setActiveMenu(null)}
+                      />
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}
@@ -264,17 +262,9 @@ export function Header() {
         </div>
       </header>
 
-      <ServicesMegaMenu
-        open={activeMenu === "services"}
-        categories={serviceCategories}
-        onMouseEnter={clearCloseTimer}
-        onMouseLeave={scheduleClose}
-        onClose={() => setActiveMenu(null)}
-      />
-
       <MobileNavDrawer
         open={mobileOpen}
-        serviceCategories={serviceCategories}
+        services={serviceMenuItems}
         products={products}
         onClose={() => setMobileOpen(false)}
       />

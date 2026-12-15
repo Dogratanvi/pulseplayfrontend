@@ -197,27 +197,44 @@ export function TeamSection() {
   const safeIndex = selectedIndex < members.length ? selectedIndex : 0;
   const current = members[safeIndex];
 
-  const scrollStrip = (dir: -1 | 1) => {
-    sliderRef.current?.scrollBy({ left: dir * 280, behavior: "smooth" });
+  const selectMember = (idx: number) => {
+    if (members.length === 0) return;
+    const wrapped = (idx + members.length) % members.length;
+    setSelectedIndex(wrapped);
+    const btn = sliderRef.current?.querySelector<HTMLButtonElement>(
+      `[data-member-idx="${wrapped}"]`
+    );
+    btn?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  };
+
+  const scrollDock = (dir: -1 | 1) => {
+    sliderRef.current?.scrollBy({ left: dir * 360, behavior: "smooth" });
   };
 
   return (
     <section
       id="team"
       aria-labelledby="team-heading"
-      className="w-full bg-[#f7efe7] py-[80px] xl:py-[110px]"
+      className="relative w-full overflow-hidden bg-[#fdf6f0] py-[80px] xl:py-[104px]"
     >
-      <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-[48px] px-6">
-        <Reveal variant="up" className="flex max-w-[900px] flex-col items-center gap-[15px] text-center">
+      <div className="relative mx-auto flex w-full max-w-[1840px] flex-col items-center gap-[40px] px-5 md:px-10 xl:px-14">
+        <Reveal
+          variant="up"
+          className="flex max-w-[860px] flex-col items-center gap-[14px] text-center"
+        >
           <h2 id="team-heading" className="text-[#111111]">
-            <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
+            <span className="block text-[34px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[44px] xl:text-[50px]">
               The People Behind the Vision,
             </span>
-            <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+            <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[46px] xl:text-[52px]">
               The Minds Behind the Magic.
             </span>
           </h2>
-          <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
+          <p className="max-w-[740px] text-[15.5px] font-normal leading-[26px] text-[#6f6f6f] md:text-[17px] md:leading-[28px]">
             Meet the strategists, creators, designers, and technologists
             bringing ideas to life. A diverse team united by creativity,
             innovation, and a shared ambition to build what&apos;s next.
@@ -226,34 +243,44 @@ export function TeamSection() {
 
         {current ? (
           <>
-            {/* Featured team member */}
-            <Reveal variant="card" delay={100} className="w-full max-w-[1040px]">
-              <div className="grid w-full grid-cols-1 items-center gap-10 md:grid-cols-[1.2fr_0.8fr]">
-                <div className="flex flex-col gap-4">
+            {/* Featured team member — full spacious width, no side arrows */}
+            <Reveal
+              variant="card"
+              delay={100}
+              className="w-full max-w-[1440px]"
+            >
+              <div className="grid w-full grid-cols-1 items-center gap-10 md:grid-cols-[1.35fr_0.65fr] lg:gap-16">
+                <div className="flex flex-col gap-5">
                   <div>
-                    <h3 className="text-[28px] font-semibold leading-[1.2] text-[#111111]">
+                    <h3 className="text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-[#111111] md:text-[42px]">
                       {current.name}
                     </h3>
                     {current.role && (
-                      <p className="mt-1 text-[16px] font-medium text-[#6f6f6f]">
+                      <p className="mt-1.5 text-[16px] font-medium text-[#555555]">
                         {current.role}
                       </p>
                     )}
                   </div>
                   {current.bio && (
-                    <p className="text-[16px] font-normal leading-[26px] text-[#4a4a4a]">
+                    <p className="max-w-[760px] text-[15.5px] font-normal leading-[27px] text-[#555555] md:text-[16.5px] md:leading-[29px]">
                       {current.bio}
                     </p>
                   )}
                   <a
                     href={current.slug ? `/team/${current.slug}` : "/team"}
-                    className="mt-2 inline-flex items-center gap-2 text-[14px] font-semibold text-[#111111] underline-offset-4 hover:underline"
+                    className="group mt-1 inline-flex w-fit items-center gap-1.5 text-[14.5px] font-semibold text-[#111111] underline-offset-4 hover:underline"
                   >
-                    View {current.name}&rsquo;s profile
+                    <span>View {current.name}&rsquo;s profile</span>
+                    <span
+                      aria-hidden="true"
+                      className="inline-block transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    >
+                      ↗
+                    </span>
                   </a>
                 </div>
 
-                <div className="flex justify-center">
+                <div className="relative z-10 flex justify-center md:-mb-6">
                   {isDesktop ? (
                     <ThreeAvatar
                       glbPath={current.glbPath}
@@ -275,21 +302,29 @@ export function TeamSection() {
               </div>
             </Reveal>
 
-            {/* Desktop single-row horizontal avatar slider + Mobile all-members grid */}
-            <Reveal variant="up" delay={160} className="w-full max-w-[1160px]">
-              <div className="relative hidden items-center gap-2 rounded-full bg-white/85 px-3 py-3 shadow-sm backdrop-blur-sm md:flex">
+            {/* Full-width bottom team row with left/right arrows */}
+            <Reveal variant="up" delay={160} className="w-full">
+              <div className="relative hidden w-full items-center gap-4 rounded-full border border-black/[0.05] bg-white/95 px-4 py-4 shadow-[0_12px_36px_rgba(0,0,0,0.06)] backdrop-blur-md md:flex lg:px-5">
                 <button
                   type="button"
-                  aria-label="Scroll team avatars left"
-                  onClick={() => scrollStrip(-1)}
-                  className="flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#111111] transition hover:bg-[#111111] hover:text-white"
+                  aria-label="Scroll team members left"
+                  onClick={() => scrollDock(-1)}
+                  className="flex size-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#111111] shadow-xs transition hover:border-black/25 hover:bg-[#111111] hover:text-white"
                 >
-                  ‹
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path
+                      d="M10 3.5L5.5 8l4.5 4.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </button>
 
                 <div
                   ref={sliderRef}
-                  className="flex flex-1 items-center gap-3 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  className="flex flex-1 items-start gap-8 overflow-x-auto px-3 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-10"
                 >
                   {members.map((member, idx) => {
                     const active = idx === safeIndex;
@@ -297,21 +332,37 @@ export function TeamSection() {
                       <button
                         key={member.id}
                         type="button"
+                        data-member-idx={idx}
                         title={member.name}
                         aria-label={`Select ${member.name}`}
-                        onClick={() => setSelectedIndex(idx)}
-                        className={`size-[46px] shrink-0 cursor-pointer overflow-hidden rounded-full border-2 transition-transform hover:scale-110 ${active
-                          ? "scale-110 border-[#111111]"
-                          : "border-transparent opacity-80 hover:opacity-100"
-                          }`}
+                        aria-pressed={active}
+                        onClick={() => selectMember(idx)}
+                        className="group flex shrink-0 cursor-pointer flex-col items-center gap-2 text-center transition-transform"
                       >
-                        {member.avatar && (
-                          <img
-                            src={member.avatar}
-                            alt={member.name}
-                            className="size-full object-cover"
-                          />
-                        )}
+                        <span
+                          className={`size-[58px] overflow-hidden rounded-full bg-[#f3eee8] transition-all duration-200 ${
+                            active
+                              ? "scale-105 ring-2 ring-[#111111] ring-offset-2 ring-offset-white"
+                              : "ring-1 ring-black/[0.08] opacity-85 group-hover:scale-105 group-hover:opacity-100"
+                          }`}
+                        >
+                          {member.avatar && (
+                            <img
+                              src={member.avatar}
+                              alt={member.name}
+                              className="size-full object-cover object-top"
+                            />
+                          )}
+                        </span>
+                        <span
+                          className={`whitespace-nowrap text-[10.5px] tracking-[0.04em] uppercase transition-colors ${
+                            active
+                              ? "font-bold text-[#111111]"
+                              : "font-medium text-[#6f6f6f] group-hover:text-[#111111]"
+                          }`}
+                        >
+                          {member.name}
+                        </span>
                       </button>
                     );
                   })}
@@ -319,15 +370,23 @@ export function TeamSection() {
 
                 <button
                   type="button"
-                  aria-label="Scroll team avatars right"
-                  onClick={() => scrollStrip(1)}
-                  className="flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#111111] transition hover:bg-[#111111] hover:text-white"
+                  aria-label="Scroll team members right"
+                  onClick={() => scrollDock(1)}
+                  className="flex size-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#111111] shadow-xs transition hover:border-black/25 hover:bg-[#111111] hover:text-white"
                 >
-                  ›
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path
+                      d="M6 3.5L10.5 8 6 12.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </button>
               </div>
 
-              <div className="grid grid-cols-4 gap-3 rounded-[24px] bg-white/85 p-4 shadow-sm backdrop-blur-sm sm:grid-cols-5 md:hidden">
+              <div className="grid grid-cols-4 gap-3 rounded-[24px] bg-white/95 p-4 shadow-sm backdrop-blur-sm sm:grid-cols-5 md:hidden">
                 {members.map((member, idx) => {
                   const active = idx === safeIndex;
                   const firstName = member.name.split(/\s+/)[0] || member.name;
@@ -338,14 +397,15 @@ export function TeamSection() {
                       title={member.name}
                       aria-label={`Select ${member.name}`}
                       aria-pressed={active}
-                      onClick={() => setSelectedIndex(idx)}
+                      onClick={() => selectMember(idx)}
                       className="flex cursor-pointer flex-col items-center gap-1.5 text-center"
                     >
                       <span
-                        className={`size-[52px] overflow-hidden rounded-full border-2 bg-[#f7efe7] transition-transform sm:size-[56px] ${active
+                        className={`size-[52px] overflow-hidden rounded-full border-2 bg-[#f7efe7] transition-transform sm:size-[56px] ${
+                          active
                             ? "scale-105 border-[#111111] shadow-sm"
                             : "border-transparent opacity-85 hover:opacity-100"
-                          }`}
+                        }`}
                       >
                         {(member.avatar || member.featuredImage) && (
                           <img
@@ -356,10 +416,11 @@ export function TeamSection() {
                         )}
                       </span>
                       <span
-                        className={`max-w-full truncate text-[11px] leading-tight ${active
+                        className={`max-w-full truncate text-[10.5px] uppercase leading-tight ${
+                          active
                             ? "font-semibold text-[#111111]"
                             : "font-medium text-[#6f6f6f]"
-                          }`}
+                        }`}
                       >
                         {firstName}
                       </span>
