@@ -617,6 +617,25 @@ export interface ServiceParentRef {
   slug?: string | null;
 }
 
+export interface ServiceTabItem {
+  tabName?: string | null;
+  heading?: string | null;
+  description?: string | null;
+  tags?: (string | null)[] | null;
+  image?: string | null;
+}
+
+export interface ServiceTrustedBrand {
+  value?: string | null;
+  label?: string | null;
+  logo?: string | null;
+}
+
+export interface ServiceFaqItem {
+  question?: string | null;
+  answer?: string | null;
+}
+
 export interface ServiceItemData {
   id: string;
   servicesName?: string | null;
@@ -640,6 +659,21 @@ export interface ServiceItemData {
   capabilitiesDescription?: string | null;
   capabilities?: ServiceCapability[] | null;
   expert?: ServiceExpertRef[] | null;
+  heroHeading?: string | null;
+  heroSubHeading?: string | null;
+  heroDescription?: string | null;
+  heroCtaText?: string | null;
+  heroCtaLink?: string | null;
+  serviceTabs?: ServiceTabItem[] | null;
+  brandsHeading?: string | null;
+  brandsSubHeading?: string | null;
+  trustedBrands?: ServiceTrustedBrand[] | null;
+  teamHeading?: string | null;
+  teamSubHeading?: string | null;
+  faqHeading?: string | null;
+  faqSubHeading?: string | null;
+  faqDescription?: string | null;
+  faqs?: ServiceFaqItem[] | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -704,31 +738,39 @@ export const SERVICE_BY_SLUG = gql`
     getServicesBySlug(slug: $slug) {
       id
       servicesName
-      servicesCover
-      servicesVideo
-      servicesHeading
-      servicesHeading1
-      servicesHeading2
-      servicesPara1
-      servicesPara2
-      servicesImg1
-      servicesImg2
-      servicesAvatar
-      svg
       slug
-      sort
       status
-      capabilitiesHeading
-      capabilitiesSubHeading
-      capabilitiesDescription
-      capabilities {
-        id
-        label
+      heroHeading
+      heroSubHeading
+      heroDescription
+      heroCtaText
+      heroCtaLink
+      serviceTabs {
+        tabName
+        heading
         description
+        tags
+        image
       }
+      brandsHeading
+      brandsSubHeading
+      trustedBrands {
+        value
+        label
+        logo
+      }
+      teamHeading
+      teamSubHeading
       expert {
         value
         label
+      }
+      faqHeading
+      faqSubHeading
+      faqDescription
+      faqs {
+        question
+        answer
       }
       seo {
         metaTitle

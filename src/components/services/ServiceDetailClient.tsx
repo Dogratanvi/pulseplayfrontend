@@ -1,589 +1,486 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   useAllActiveTeamMember,
   useAllClientsWeb,
-  useAllServices,
   useServiceBySlug,
   useServicesExpert,
-  useServicesWork,
 } from "@/apollo/actions";
-import type { CaseStudyClient } from "@/apollo/queries";
+import type { BackendTeamMember } from "@/apollo/queries";
 import { ActionPill } from "@/components/home/ActionPill";
-import { TiltCard } from "@/components/home/PremiumMotion";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
-import { SubServiceDetailClient } from "@/components/services/SubServiceDetailClient";
-import { buildCdnUrl, stripHtml } from "@/lib/media";
-import {
-  clientMatchesService,
-  resolveMatchedClients,
-  resolveMatchedExperts,
-  splitTwoLineServiceTitle,
-} from "@/lib/services";
-
-const SUB_CARD_BG = [
-  "bg-[#f3f4fa]",
-  "bg-[#eff4fa]",
-  "bg-[#eff5ee]",
-  "bg-[#fbf3ec]",
-  "bg-[#fbedf0]",
-];
-
-const PROCESS_STEPS = [
-  {
-    key: "discover",
-    title: "Discover",
-    description: "Understand your business, audience, and growth objectives.",
-    iconBg: "bg-[#eef0fb] text-[#4f5bd5]",
-  },
-  {
-    key: "strategise",
-    title: "Strategise",
-    description: "Build a channel-specific advertising strategy.",
-    iconBg: "bg-[#f4eefb] text-[#8b4fd5]",
-  },
-  {
-    key: "execute",
-    title: "Execute",
-    description:
-      "Launch campaigns with compelling creatives and precise targeting.",
-    iconBg: "bg-[#fdf3e7] text-[#e07a2f]",
-  },
-  {
-    key: "optimise",
-    title: "Optimise",
-    description: "Analyse performance and continuously improve results.",
-    iconBg: "bg-[#eaf7ee] text-[#28a05a]",
-  },
-];
-
-function ProcessIcon({ type }: { type: string }) {
-  if (type === "discover") {
-    return (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-        <path
-          d="M4 7l3 3m0-3L4 10m11 7a2 2 0 104 0 2 2 0 00-4 0zM5 17a2 2 0 104 0 2 2 0 00-4 0zm10-10h4m-2-2v4M9 17h6m-4-7l4 4"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-  if (type === "strategise") {
-    return (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.7" />
-        <path
-          d="M12 4v16M4 12h16M12 4a12 12 0 013.5 8A12 12 0 0112 20"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-  if (type === "execute") {
-    return (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-        <rect
-          x="3.5"
-          y="4.5"
-          width="17"
-          height="15"
-          rx="2.5"
-          stroke="currentColor"
-          strokeWidth="1.7"
-        />
-        <path
-          d="M3.5 9.5h17M9.5 9.5v10"
-          stroke="currentColor"
-          strokeWidth="1.7"
-        />
-      </svg>
-    );
-  }
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-      <path
-        d="M14.5 4.5c2.8 0 5 2.2 5 5 0 3.7-4.5 7.5-7.5 10-3-2.5-7.5-6.3-7.5-10 0-2.8 2.2-5 5-5 1.1 0 2.1.4 2.5 1 .4-.6 1.4-1 2.5-1z"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9.5 11.5l1.7 1.7 3.3-3.7"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+import { buildCdnUrl } from "@/lib/media";
+import { resolveMatchedExperts } from "@/lib/services";
 
 export function ServiceDetailClient({ slug }: { slug: string }) {
   const { data: serviceData, loading } = useServiceBySlug(slug);
-  const { data: allServicesData } = useAllServices();
+  const service = serviceData?.getServicesBySlug ?? null;
+
+  const { data: expertsData } = useServicesExpert(service?.id);
   const { data: allTeamData } = useAllActiveTeamMember();
   const { data: allClientsData } = useAllClientsWeb();
 
-  const allServices = useMemo(
-    () => (allServicesData?.getAllServices ?? []).filter((s) => s.status !== false),
-    [allServicesData]
-  );
+  const [activeTabIndex, setActiveTabIndex] = useState(0);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const service = useMemo(() => {
-    const fromSingle = serviceData?.getServicesBySlug;
-    const fromAll = allServices.find((s) => s.slug === slug);
-    if (!fromSingle && !fromAll) return null;
-    return {
-      ...fromAll,
-      ...fromSingle,
-      parentCategory: fromAll?.parentCategory ?? fromSingle?.parentCategory ?? null,
-    };
-  }, [serviceData, allServices, slug]);
-
-  const childSubServices = useMemo(() => {
-    if (!service?.id) return [];
-    return allServices.filter(
-      (s) => s.parentCategory?.id === service.id && s.slug
-    );
-  }, [allServices, service]);
-
-  const { data: expertsData } = useServicesExpert(service?.id);
-  const { data: workData } = useServicesWork(service?.id);
-
-  const experts = useMemo(() => {
-    const matched = resolveMatchedExperts(
-      expertsData?.getServicesExpert,
-      allTeamData?.getAllActiveTeamMember ?? [],
-      service?.expert
-    );
-    return matched;
-  }, [expertsData, allTeamData, service]);
-
-  const allClients = useMemo(
-    () => (allClientsData?.getAllClientsWeb ?? []).filter((c) => c.slug),
-    [allClientsData]
-  );
-
-  // Strictly only clients who used this main service or any of its child sub-services
-  const serviceClients = useMemo(
+  const serviceTabs = useMemo(
     () =>
-      resolveMatchedClients(
-        workData?.getServicesWork,
-        allClients,
-        service ?? null,
-        childSubServices
+      (service?.serviceTabs ?? []).filter(
+        (t) =>
+          t?.tabName?.trim() || t?.heading?.trim() || t?.description?.trim()
       ),
-    [workData, allClients, service, childSubServices]
+    [service]
   );
 
-  // Map each child sub-service id -> matching case study clients
-  const subServiceClientsMap = useMemo(() => {
-    const map = new Map<string, CaseStudyClient[]>();
-    childSubServices.forEach((sub) => {
-      const matched = allClients.filter((c) =>
-        clientMatchesService(c, sub.id, sub.servicesName)
-      );
-      map.set(sub.id, matched);
-    });
-    return map;
-  }, [childSubServices, allClients]);
+  // Sync active left tab as user scrolls through stacked cards
+  useEffect(() => {
+    if (serviceTabs.length <= 1) return;
+    const observers: IntersectionObserver[] = [];
 
-  // If this slug actually points to a sub-service, render the Sub-Service layout automatically!
-  if (service?.parentCategory?.id) {
-    return (
-      <SubServiceDetailClient
-        parentSlug={service.parentCategory.slug || undefined}
-        subSlug={slug}
-      />
+    cardRefs.current.forEach((el, idx) => {
+      if (!el) return;
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              setActiveTabIndex(idx);
+            }
+          });
+        },
+        { rootMargin: "-28% 0px -55% 0px", threshold: 0.05 }
+      );
+      obs.observe(el);
+      observers.push(obs);
+    });
+
+    return () => {
+      observers.forEach((o) => o.disconnect());
+    };
+  }, [serviceTabs]);
+
+  const scrollToTab = (idx: number) => {
+    setActiveTabIndex(idx);
+    cardRefs.current[idx]?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+  };
+
+  // Resolve Trusted Brands with optional client color theme & case-study slug
+  const trustedBrands = useMemo(() => {
+    const raw = (service?.trustedBrands ?? []).filter(
+      (b) => b?.label?.trim() || b?.logo?.trim()
     );
-  }
+    const clients = allClientsData?.getAllClientsWeb ?? [];
+
+    return raw.map((brand, idx) => {
+      const matchedClient = clients.find(
+        (c) =>
+          (brand.value && c.id === brand.value) ||
+          (brand.label &&
+            c.projectName?.trim().toLowerCase() ===
+            brand.label.trim().toLowerCase())
+      );
+      const logoUrl = buildCdnUrl(
+        brand.logo ||
+        matchedClient?.projectLogo ||
+        matchedClient?.projectLogoTransparent ||
+        matchedClient?.sliderImage
+      );
+      return {
+        key: brand.value || brand.label || String(idx),
+        label: brand.label?.trim() || matchedClient?.projectName || "Brand",
+        logoUrl,
+        bgColor: matchedClient?.clientColorTheme?.trim() || "#ffffff",
+        slug: matchedClient?.slug?.trim() || null,
+      };
+    });
+  }, [service, allClientsData]);
+
+  // Resolve team experts linked to this service
+  const experts: BackendTeamMember[] = useMemo(
+    () =>
+      resolveMatchedExperts(
+        expertsData?.getServicesExpert,
+        allTeamData?.getAllActiveTeamMember ?? [],
+        service?.expert
+      ),
+    [expertsData, service, allTeamData]
+  );
+
+  const faqs = useMemo(
+    () =>
+      (service?.faqs ?? []).filter(
+        (f) => f?.question?.trim() && f?.answer?.trim()
+      ),
+    [service]
+  );
 
   if (loading && !service) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-[1520px] items-center justify-center px-6">
-        <span className="size-10 animate-spin rounded-full border-[3px] border-[#111111]/15 border-t-[#111111]" />
+      <div className="relative flex min-h-[65vh] w-full items-center justify-center overflow-hidden bg-white">
+        <AmbientPastelBg />
+        <span className="relative z-10 size-10 animate-spin rounded-full border-[3px] border-[#111111]/15 border-t-[#111111]" />
       </div>
     );
   }
 
   if (!service) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-[760px] flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-[32px] font-bold text-[#111111]">
-          Service Not Found
-        </h1>
-        <p className="mt-3 text-[15px] text-[#6f6f6f]">
-          We couldn&apos;t find the service you&apos;re looking for.
-        </p>
-        <div className="mt-6">
-          <ActionPill href="/services">Back to Services</ActionPill>
+      <div className="relative flex min-h-[60vh] w-full flex-col items-center justify-center gap-4 overflow-hidden bg-white px-6 text-center">
+        <AmbientPastelBg />
+        <div className="relative z-10 flex flex-col items-center gap-4">
+          <h1 className="text-[32px] font-bold text-[#111111]">
+            Service not found
+          </h1>
+          <p className="max-w-[440px] text-[15px] text-[#6f6f6f]">
+            The service you&apos;re looking for isn&apos;t available right now.
+          </p>
+          <ActionPill href="/services">Explore All Services</ActionPill>
         </div>
       </div>
     );
   }
 
-  const { line1: heroTitle1, line2: heroTitle2 } = splitTwoLineServiceTitle(
-    service,
-    "Built for Measurable Growth."
-  );
-  const heroDescription =
-    stripHtml(service.servicesPara1) || service.servicesHeading?.trim() || "";
-  const capabilities = (service.capabilities ?? []).filter(
-    (c) => c.label?.trim() || c.description?.trim()
-  );
-
-  const renderSubServiceCard = (
-    sub: (typeof childSubServices)[number],
-    idx: number
-  ) => {
-    const bgClass = SUB_CARD_BG[idx % SUB_CARD_BG.length];
-    const subCover = buildCdnUrl(
-      sub.servicesCover || sub.servicesImg1 || sub.servicesAvatar
-    );
-    const subDesc =
-      stripHtml(sub.servicesPara1) ||
-      sub.servicesHeading?.trim() ||
-      sub.capabilitiesDescription?.trim() ||
-      "";
-    const tags = (sub.capabilities ?? [])
-      .map((c) => c.label?.trim())
-      .filter((label): label is string => Boolean(label))
-      .slice(0, 4);
-    const matchedClients = subServiceClientsMap.get(sub.id) ?? [];
-    const previewClients = matchedClients.slice(0, 2);
-
-    return (
-      <TiltCard
-        key={sub.id}
-        className={`rounded-[20px] border border-black/[0.04] ${bgClass} p-5 shadow-[0_6px_22px_rgba(0,0,0,0.03)] transition-shadow duration-300 hover:shadow-[0_18px_42px_rgba(0,0,0,0.08)]`}
-      >
-        <Link
-          href={`/services/${service.slug}/${sub.slug}`}
-          className="group flex h-full flex-col justify-between gap-4"
-        >
-          <div>
-            {/* Top white preview showcase */}
-            <div className="mb-4 aspect-[16/9.5] w-full overflow-hidden rounded-[12px] border border-black/[0.05] bg-white p-2 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-              {subCover ? (
-                <img
-                  src={subCover}
-                  alt={sub.servicesName || "Service preview"}
-                  className="size-full rounded-[8px] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-              ) : (
-                <div className="flex size-full flex-col items-center justify-center rounded-[8px] bg-gradient-to-br from-[#f8faff] via-[#eef3fc] to-[#e9eef8] p-4 text-center">
-                  <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#1a4ca8] shadow-sm">
-                    {service.servicesName}
-                  </span>
-                  <span className="mt-2 text-[17px] font-bold text-[#111218]">
-                    {sub.servicesName}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <h3 className="text-[19px] font-bold leading-[1.3] text-[#111218] transition-colors group-hover:text-black/75">
-              {sub.servicesName}
-            </h3>
-            {subDesc && (
-              <p className="mt-2 line-clamp-3 text-[13.5px] leading-[21px] text-[#5c6066]">
-                {subDesc}
-              </p>
-            )}
-
-            {tags.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {tags.map((tag, tIdx) => (
-                  <span
-                    key={`${tag}-${tIdx}`}
-                    className="rounded-full border border-black/[0.05] bg-white px-2.5 py-1 text-[11px] font-medium text-[#111218] shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="mt-1 flex flex-wrap items-center gap-3 pt-1">
-            <span className="text-[13px] font-semibold text-[#111218] transition group-hover:underline">
-              View Service
-            </span>
-
-            {matchedClients.length > 0 && (
-              <span className="inline-flex items-center gap-2 rounded-full border border-black/[0.05] bg-white px-3 py-1 text-[11.5px] font-medium text-[#494c52] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-                <span className="flex -space-x-1.5">
-                  {previewClients.map((cl) => {
-                    const logo = buildCdnUrl(
-                      cl.projectLogoTransparent || cl.projectLogo
-                    );
-                    return (
-                      <span
-                        key={cl.id}
-                        className="flex size-[18px] items-center justify-center overflow-hidden rounded-full border border-white bg-[#f4f4f4]"
-                        style={{
-                          backgroundColor: cl.clientColorTheme || "#f4f4f4",
-                        }}
-                      >
-                        {logo ? (
-                          <img
-                            src={logo}
-                            alt={cl.projectName || ""}
-                            className="size-full object-contain p-0.5"
-                          />
-                        ) : (
-                          <span className="text-[8px] font-bold text-[#111111]">
-                            {cl.projectName?.charAt(0)}
-                          </span>
-                        )}
-                      </span>
-                    );
-                  })}
-                </span>
-                <span>
-                  {matchedClients.length}{" "}
-                  {matchedClients.length === 1 ? "Case Study" : "Case Studies"}
-                </span>
-              </span>
-            )}
-          </div>
-        </Link>
-      </TiltCard>
-    );
-  };
+  const badgeText = service.servicesName?.trim();
+  const heroHeading = service.heroHeading?.trim() || badgeText || "Our Service";
+  const heroSubHeading = service.heroSubHeading?.trim();
+  const heroDescription = service.heroDescription?.trim();
+  const heroCtaText = service.heroCtaText?.trim() || "Let's Drive Growth";
+  const heroCtaLink = service.heroCtaLink?.trim() || "/contact";
 
   return (
-    <div className="relative w-full overflow-hidden bg-white">
-      {/* Ambient pastel radial mesh matching Figma */}
+    <div className="relative w-full overflow-x-clip bg-white">
       <AmbientPastelBg />
 
-      {/* Centered Hero Section matching Figma Service Sub-Page */}
-      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pb-12 pt-10 text-center md:px-10 md:pt-14">
-        <Link
-          href="/services"
-          className="rounded-full border border-black/10 bg-white/90 px-4 py-1 text-[11.5px] font-medium text-[#4a4a4a] shadow-xs backdrop-blur-sm transition hover:border-black/25 hover:text-[#111111]"
-        >
-          {service.servicesName}
-        </Link>
-
-        <h1 className="mt-5 max-w-[920px] text-[#111111]">
-          <span className="block text-[38px] font-bold leading-[1.14] tracking-[-0.02em] md:text-[52px] xl:text-[60px]">
-            {heroTitle1}
+      {/* 1. Hero Section */}
+      <section className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pb-14 pt-12 text-center md:pb-16 md:pt-16">
+        {badgeText && (
+          <span className="mb-5 inline-flex items-center rounded-full border border-black/[0.06] bg-white/95 px-4 py-1.5 text-[11.5px] font-medium tracking-[0.02em] text-[#333333] shadow-[0_3px_14px_rgba(0,0,0,0.06)] backdrop-blur-sm">
+            {badgeText}
           </span>
-          {heroTitle2 && (
-            <span className="font-serif-italic mt-1 block text-[40px] font-normal leading-[1.15] md:text-[54px] xl:text-[62px]">
-              {heroTitle2}
+        )}
+
+        <h1 className="text-[#111111]">
+          <span className="block text-[38px] font-bold leading-[1.14] tracking-[-0.02em] md:text-[52px] xl:text-[62px] xl:leading-[1.12]">
+            {heroHeading}
+          </span>
+          {heroSubHeading && (
+            <span className="font-serif-italic mt-1 block text-[40px] font-normal leading-[1.15] md:text-[54px] xl:text-[62px] xl:leading-[1.15]">
+              {heroSubHeading}
             </span>
           )}
         </h1>
 
         {heroDescription && (
-          <p className="mt-5 max-w-[780px] text-[15.5px] leading-[27px] text-[#6f6f6f] md:text-[17px] md:leading-[29px]">
+          <p className="mt-5 max-w-[740px] text-[15px] font-normal leading-[26px] text-[#6f6f6f] md:text-[16.5px] md:leading-[28px]">
             {heroDescription}
           </p>
         )}
 
         <div className="mt-7">
-          <ActionPill href="/#contact" className="px-[28px]">
-            Let&apos;s Drive Growth
+          <ActionPill
+            href={heroCtaLink}
+            className="h-[48px] px-7 text-[14.5px] shadow-[0_12px_28px_rgba(0,0,0,0.16)]"
+          >
+            {heroCtaText}
           </ActionPill>
         </div>
       </section>
 
-      {/* Uniform 3-Column Sub-Services Bento Grid directly below hero */}
-      {childSubServices.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-2 md:px-10">
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {childSubServices.map((sub, idx) =>
-              renderSubServiceCard(sub, idx)
-            )}
+      {/* 2. Sticky Left Tabs + Stacked Service Cards */}
+      {serviceTabs.length > 0 && (
+        <section className="relative z-10 mx-auto max-w-[1160px] px-6 pb-20 pt-2 md:pb-24">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[200px_1fr] lg:gap-12">
+            {/* Left Sticky Tab Navigation */}
+            <aside className="lg:sticky lg:top-[110px]">
+              <nav
+                aria-label="Service offerings"
+                className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0"
+              >
+                {serviceTabs.map((tab, idx) => {
+                  const label =
+                    tab.tabName?.trim() || tab.heading?.trim() || `Item ${idx + 1}`;
+                  const active = idx === activeTabIndex;
+                  return (
+                    <button
+                      key={`${label}-${idx}`}
+                      type="button"
+                      onClick={() => scrollToTab(idx)}
+                      className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-left text-[13.5px] transition-all lg:rounded-none lg:border-l-2 lg:px-4 lg:py-2.5 lg:whitespace-normal ${active
+                        ? "bg-[#111111] font-semibold text-white lg:border-[#111111] lg:bg-transparent lg:text-[#111111]"
+                        : "border border-black/10 bg-white/80 font-medium text-[#6f6f6f] hover:text-[#111111] lg:border-0 lg:border-l lg:border-black/[0.08] lg:bg-transparent"
+                        }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </nav>
+            </aside>
+
+            {/* Right Stacked Service Cards */}
+            <div className="flex flex-col gap-5">
+              {serviceTabs.map((tab, idx) => {
+                const heading = tab.heading?.trim() || tab.tabName?.trim() || "";
+                const description = tab.description?.trim() || "";
+                const tags = (tab.tags ?? [])
+                  .map((t) => t?.trim())
+                  .filter((t): t is string => Boolean(t));
+
+                return (
+                  <div
+                    key={`${heading}-${idx}`}
+                    ref={(el) => {
+                      cardRefs.current[idx] = el;
+                    }}
+                    className={`rounded-[18px] border bg-white/85 px-7 py-6 backdrop-blur-sm transition-all duration-300 md:px-8 md:py-7 ${idx === activeTabIndex
+                      ? "border-black/[0.12] shadow-[0_10px_30px_rgba(0,0,0,0.045)]"
+                      : "border-black/[0.06] shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-black/[0.11]"
+                      }`}
+                  >
+                    {heading && (
+                      <h2 className="text-[20px] font-bold leading-[1.3] tracking-[-0.015em] text-[#111111] md:text-[22px]">
+                        {heading}
+                      </h2>
+                    )}
+
+                    {description && (
+                      <p className="mt-2.5 text-[14px] font-normal leading-[23px] text-[#6f6f6f] md:text-[14.5px]">
+                        {description}
+                      </p>
+                    )}
+
+                    {tags.length > 0 && (
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {tags.map((tag, tIdx) => (
+                          <span
+                            key={`${tag}-${tIdx}`}
+                            className="rounded-full border border-black/[0.06] bg-[#f7f7f8] px-3.5 py-1 text-[11.5px] font-medium text-[#4a4a4a]"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
 
-      {/* Main Service Capabilities (if populated) */}
-      {capabilities.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1280px] px-6 py-16">
-          <div className="mx-auto mb-10 flex max-w-[780px] flex-col items-center gap-3 text-center">
+      {/* 3. Trusted By Brands */}
+      {trustedBrands.length > 0 && (
+        <section className="relative z-10 mx-auto max-w-[1200px] px-6 py-16 md:py-20">
+          <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
-              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                {service.capabilitiesHeading?.trim() || "Core Capabilities"}
+              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[40px]">
+                {service.brandsHeading?.trim() || "Trusted By Brands,"}
               </span>
-              {service.capabilitiesSubHeading?.trim() && (
-                <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
-                  {service.capabilitiesSubHeading}
-                </span>
-              )}
-            </h2>
-            {service.capabilitiesDescription && (
-              <p className="max-w-[660px] text-[16px] leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
-                {service.capabilitiesDescription}
-              </p>
-            )}
-          </div>
-
-          <div className="border-t border-black/[0.08]">
-            {capabilities.map((cap, idx) => (
-              <div
-                key={cap.id || `${cap.label}-${idx}`}
-                className="grid grid-cols-1 items-baseline gap-2 border-b border-black/[0.08] py-5 transition-colors hover:bg-[#fafafa] md:grid-cols-[340px_1fr] md:gap-8 md:px-4"
-              >
-                <h3 className="text-[17px] font-bold text-[#111218] md:text-[18px]">
-                  {cap.label}
-                </h3>
-                <p className="text-[15px] leading-[26px] text-[#6f6f6f]">
-                  {stripHtml(cap.description)}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Process Section matching Figma ("From Strategy to Scale, Every Move Matters.") */}
-      <section className="relative z-10 w-full bg-white py-16 md:py-20">
-        <div className="mx-auto max-w-[1520px] px-6">
-          <div className="mx-auto mb-12 flex max-w-[780px] flex-col items-center gap-3 text-center">
-            <h2 className="text-[#111111]">
-              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                From Strategy to Scale,
-              </span>
-              <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
-                Every Move Matters.
+              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+                {service.brandsSubHeading?.trim() || "Chosen for Performance."}
               </span>
             </h2>
-            <p className="max-w-[660px] text-[16px] leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
-              A performance-first approach that connects audience insights,
-              compelling creatives, and intelligent optimisation to deliver
-              better outcomes.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-[20px] sm:grid-cols-2 lg:grid-cols-4">
-            {PROCESS_STEPS.map((step) => (
-              <div
-                key={step.key}
-                className="flex flex-col rounded-[16px] border border-black/[0.06] bg-white p-6 transition hover:shadow-[0_10px_28px_rgba(0,0,0,0.05)]"
-              >
-                <span
-                  className={`flex size-[40px] items-center justify-center rounded-[10px] ${step.iconBg}`}
-                >
-                  <ProcessIcon type={step.key} />
-                </span>
-                <h3 className="mt-5 text-[18px] font-bold text-[#111218]">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-[14px] leading-[22px] text-[#6f6f6f]">
-                  {step.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Performance in Action matching Figma: Client Logo Grid (strictly clients who used this service) */}
-      {serviceClients.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1280px] px-6 py-16">
-          <div className="mx-auto mb-12 flex max-w-[780px] flex-col items-center gap-3 text-center">
-            <h2 className="text-[#111111]">
-              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                Performance in Action,
-              </span>
-              <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
-                Results That Speak.
-              </span>
-            </h2>
-            <p className="max-w-[660px] text-[16px] leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
-              Explore how we&apos;ve helped brands turn {service.servicesName}{" "}
-              strategies into measurable growth through smarter targeting,
-              creative campaigns, and continuous optimisation.
-            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {serviceClients.map((client) => {
-              const logoSrc = buildCdnUrl(
-                client.projectLogoTransparent ||
-                  client.projectLogo ||
-                  client.sliderImage
-              );
-              return (
-                <Link
-                  key={client.id}
-                  href={`/case-studies/${client.slug}`}
-                  title={client.projectName || "View case study"}
-                  className="group flex h-[104px] items-center justify-center overflow-hidden rounded-[16px] border border-black/[0.06] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.06)]"
-                  style={{
-                    backgroundColor: client.clientColorTheme || "#ffffff",
-                  }}
+            {trustedBrands.map((brand) => {
+              const cardInner = (
+                <div
+                  style={{ backgroundColor: brand.bgColor }}
+                  className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[12px] border border-black/[0.06] p-4 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(0,0,0,0.08)]"
                 >
-                  {logoSrc ? (
+                  {brand.logoUrl ? (
                     <img
-                      src={logoSrc}
-                      alt={client.projectName || "Client logo"}
-                      className="max-h-[58px] max-w-[132px] object-contain transition-transform duration-300 group-hover:scale-105"
+                      src={brand.logoUrl}
+                      alt={brand.label}
+                      loading="lazy"
+                      className="max-h-[75%] max-w-[82%] object-contain"
                     />
                   ) : (
-                    <span className="text-center text-[14px] font-bold text-[#111218]">
-                      {client.projectName}
+                    <span className="text-center text-[13px] font-semibold text-[#111111]">
+                      {brand.label}
                     </span>
                   )}
+                </div>
+              );
+
+              return brand.slug ? (
+                <Link
+                  key={brand.key}
+                  href={`/case-studies/${brand.slug}`}
+                  title={brand.label}
+                >
+                  {cardInner}
                 </Link>
+              ) : (
+                <div key={brand.key} title={brand.label}>
+                  {cardInner}
+                </div>
               );
             })}
           </div>
         </section>
       )}
 
-      {/* Team Section matching Figma ("The People Behind, Every Winning Campaign.") */}
+      {/* 4. The People Behind / Team Experts */}
       {experts.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-20 pt-10">
+        <section className="relative z-10 mx-auto max-w-[1160px] px-6 py-16 md:py-20">
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
-              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                The People Behind,
+              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[40px]">
+                {service.teamHeading?.trim() || "The People Behind,"}
               </span>
-              <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
-                Every Winning Campaign.
+              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+                {service.teamSubHeading?.trim() || "Every Winning Campaign."}
               </span>
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-            {experts.slice(0, 5).map((member) => {
+          <div className="flex flex-wrap justify-center gap-5">
+            {experts.map((member) => {
               const photo = buildCdnUrl(
-                member.memberAvatar || member.memberCover
+                member.memberCover || member.memberAvatar
               );
-              return (
-                <div key={member.id} className="flex flex-col">
-                  <div className="aspect-[4/4.6] w-full overflow-hidden rounded-[16px] bg-[#f2f2f2]">
-                    {photo ? (
-                      <img
-                        src={photo}
-                        alt={member.memberName || "Team member"}
-                        className="size-full object-cover object-top"
-                      />
-                    ) : (
-                      <div className="flex size-full items-center justify-center text-[24px] font-bold text-[#6f6f6f]">
-                        {member.memberName?.charAt(0) || "P"}
-                      </div>
+              const name = member.memberName?.trim() || "Team Member";
+              const cardContent = (
+                <div className="group relative aspect-[4/4.85] w-[220px] overflow-hidden rounded-[16px] bg-[#ebe6df] shadow-[0_10px_28px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.06] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_22px_46px_rgba(0,0,0,0.16)] sm:w-[235px]">
+                  {photo ? (
+                    <img
+                      src={photo}
+                      alt={name}
+                      loading="lazy"
+                      className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex size-full items-center justify-center text-[32px] font-bold text-[#111111]/30">
+                      {name.slice(0, 1).toUpperCase()}
+                    </div>
+                  )}
+
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[50%] bg-gradient-to-t from-black/85 via-black/40 to-transparent"
+                  />
+
+                  <div className="absolute inset-x-0 bottom-0 px-4 pb-3.5 pt-6 text-left">
+                    <p className="text-[14.5px] font-semibold leading-[1.3] text-white">
+                      {name}
+                    </p>
+                    {member.memberDesignation && (
+                      <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.35] text-white/80">
+                        {member.memberDesignation}
+                      </p>
                     )}
                   </div>
-                  <h3 className="mt-3 text-[15px] font-bold text-[#111218]">
-                    {member.memberName}
-                  </h3>
-                  {member.memberDesignation && (
-                    <p className="mt-0.5 text-[12px] text-[#858792]">
-                      {member.memberDesignation}
+                </div>
+              );
+
+              return member.slug ? (
+                <Link key={member.id} href={`/team/${member.slug}`}>
+                  {cardContent}
+                </Link>
+              ) : (
+                <div key={member.id}>{cardContent}</div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 5. FAQ Accordion Section */}
+      {faqs.length > 0 && (
+        <section className="relative z-10 mx-auto max-w-[960px] px-6 pb-16 pt-14 md:pb-24 md:pt-20">
+          <div className="mb-10 text-center">
+            <h2 className="text-[#111111]">
+              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[42px]">
+                {service.faqHeading?.trim() || "Everything You Need to Know,"}
+              </span>
+              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px]">
+                {service.faqSubHeading?.trim() || "All in One Place."}
+              </span>
+            </h2>
+            {service.faqDescription?.trim() && (
+              <p className="mx-auto mt-3.5 max-w-[660px] text-[14.5px] leading-[24px] text-[#6f6f6f] md:text-[15.5px]">
+                {service.faqDescription.trim()}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col divide-y divide-black/[0.06]">
+            {faqs.map((faq, idx) => {
+              const isOpen = openFaqIndex === idx;
+              const num = String(idx + 1).padStart(2, "0");
+              return (
+                <div
+                  key={`${faq.question}-${idx}`}
+                  className={`transition-colors ${isOpen
+                    ? "my-1.5 rounded-[16px] border border-black/[0.05] bg-[#f7f7f8] px-5 py-4 md:px-6 md:py-5"
+                    : "px-3 py-4 md:px-4 md:py-5"
+                    }`}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
+                  >
+                    <div className="flex items-start gap-4">
+                      <span className="mt-0.5 text-[12px] font-semibold text-[#a0a0a0]">
+                        {num}
+                      </span>
+                      <span className="text-[15px] font-semibold leading-[1.4] text-[#111111] md:text-[16px]">
+                        {faq.question}
+                      </span>
+                    </div>
+
+                    <span
+                      aria-hidden="true"
+                      className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-colors ${isOpen
+                        ? "bg-[#111111] text-white"
+                        : "border border-black/10 bg-white text-[#555555]"
+                        }`}
+                    >
+                      {isOpen ? (
+                        <svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                        >
+                          <path
+                            d="M2.5 6h7"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      ) : (
+                        <svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                        >
+                          <path
+                            d="M6 2.5v7M2.5 6h7"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      )}
+                    </span>
+                  </button>
+
+                  {isOpen && (
+                    <p className="mt-3 pl-8 pr-10 text-[14px] leading-[23px] text-[#6f6f6f] md:text-[14.5px]">
+                      {faq.answer}
                     </p>
                   )}
                 </div>
