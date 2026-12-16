@@ -9,6 +9,8 @@ import {
   ALL_CLIENTS_WEB,
   ALL_LOGOS_HOMEPAGE,
   ALL_ACTIVE_PRODUCTS,
+  ALL_AI_SERVICES_WEB,
+  ALL_EVENTS_WEB,
   ALL_PUBLISHED_BLOGS,
   ALL_SERVICES,
   PRODUCT_BY_SLUG,
@@ -16,16 +18,21 @@ import {
   SERVICE_BY_SLUG,
   SERVICES_EXPERT,
   SERVICES_WORK,
+  SINGLE_AI_SERVICE_BY_SLUG,
   SINGLE_BLOG_BY_SLUG,
   SINGLE_CLIENT_BY_SLUG,
+  SINGLE_EVENT_BY_SLUG,
   SUBSCRIBE_NEWSLETTER,
   type AddContactusFormData,
   type AddContactusFormVars,
   type GetAllActiveProductsData,
   type GetAllActiveTeamMemberData,
+  type GetAllAiServicesWebData,
   type GetAllBlogCategoryData,
   type GetAllCareersData,
   type GetAllClientsWebData,
+  type GetAllEventsWebData,
+  type GetAllEventsWebVars,
   type GetAllLogoHomePageData,
   type GetAllPublishedBlogsData,
   type GetAllServicesData,
@@ -38,10 +45,14 @@ import {
   type GetServicesExpertVars,
   type GetServicesWorkData,
   type GetServicesWorkVars,
+  type GetSingleAiServiceData,
+  type GetSingleAiServiceVars,
   type GetSingleBlogBySlugData,
   type GetSingleBlogBySlugVars,
   type GetSingleClientBySlugData,
   type GetSingleClientBySlugVars,
+  type GetSingleEventData,
+  type GetSingleEventVars,
   type NewsLetterData,
   type NewsLetterVars,
 } from "../queries";
@@ -183,3 +194,31 @@ export const useBlogsByMember = (id?: string | null) =>
     skip: !id,
     fetchPolicy: "cache-and-network",
   });
+
+export const useAllEventsWeb = (variables?: GetAllEventsWebVars) =>
+  useQuery<GetAllEventsWebData, GetAllEventsWebVars>(ALL_EVENTS_WEB, {
+    variables,
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useSingleEventBySlug = (slug: string) =>
+  useQuery<GetSingleEventData, GetSingleEventVars>(SINGLE_EVENT_BY_SLUG, {
+    variables: { slug },
+    skip: !slug,
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useAllAiServicesWeb = () =>
+  useQuery<GetAllAiServicesWebData>(ALL_AI_SERVICES_WEB, {
+    fetchPolicy: "cache-and-network",
+  });
+
+export const useSingleAiServiceBySlug = (slug: string) =>
+  useQuery<GetSingleAiServiceData, GetSingleAiServiceVars>(
+    SINGLE_AI_SERVICE_BY_SLUG,
+    {
+      variables: { slug },
+      skip: !slug,
+      fetchPolicy: "cache-and-network",
+    }
+  );

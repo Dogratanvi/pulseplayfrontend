@@ -193,7 +193,7 @@ const FOOTER_ROWS: FooterSection[][] = [
         { label: "About Us", href: "/#kpi" },
         { label: "Lines of Businesses", href: "/about/line-of-business" },
         { label: "Team", href: "/team" },
-        { label: "Events", href: "/contact" },
+        { label: "Events", href: "/events" },
         { label: "Careers", href: "/careers" },
       ],
     },
@@ -206,6 +206,7 @@ const FOOTER_ROWS: FooterSection[][] = [
         { label: "Blog", href: "/blogs" },
         { label: "Case Studies", href: "/case-studies" },
         { label: "Podcast", href: "/podcast" },
+        { label: "Events", href: "/events" },
       ],
     },
     {

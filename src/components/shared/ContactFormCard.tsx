@@ -1,18 +1,62 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useAddContactusForm } from "@/apollo/actions";
+import { useMemo, useState, type FormEvent } from "react";
+import {
+  useAddContactusForm,
+  useAllAiServicesWeb,
+  useAllServices,
+} from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
 
 export function ContactFormCard() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [subject, setSubject] = useState("");
+  const [enquiryFor, setEnquiryFor] = useState("");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   const [submitContact, { loading, error }] = useAddContactusForm();
+  const { data: servicesData, loading: loadingServices } = useAllServices();
+  const { data: aiServicesData, loading: loadingAiServices } =
+    useAllAiServicesWeb();
+
+  const serviceOptions = useMemo(() => {
+    const seen = new Set<string>();
+    return (servicesData?.getAllServices ?? [])
+      .filter((s) => s.status !== false && s.servicesName?.trim())
+      .map((s) => ({
+        id: s.id,
+        label: s.servicesName!.trim(),
+      }))
+      .filter((item) => {
+        const key = item.label.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  }, [servicesData]);
+
+  const aiServiceOptions = useMemo(() => {
+    const seen = new Set<string>();
+    return (aiServicesData?.getAllAiServicesWeb ?? [])
+      .filter(
+        (item) =>
+          item.status !== false && (item.badge?.trim() || item.title?.trim())
+      )
+      .map((item) => ({
+        id: item.id,
+        label: item.badge?.trim() || item.title.trim(),
+      }))
+      .filter((item) => {
+        const key = item.label.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  }, [aiServicesData]);
+
+  const loadingOptions = loadingServices || loadingAiServices;
 
   const handleContactSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -22,12 +66,17 @@ export function ContactFormCard() {
         typeof window !== "undefined"
           ? window.localStorage.getItem("amxId") || undefined
           : undefined;
+
+      const isAi = enquiryFor.startsWith("ai:");
+      const selectedLabel = enquiryFor.replace(/^(ai|service):/, "").trim();
+
       await submitContact({
         variables: {
           name: name.trim(),
           email: email.trim(),
           phone: phone.trim(),
-          services: subject.trim() || undefined,
+          services: selectedLabel || undefined,
+          solutions: isAi ? selectedLabel : undefined,
           message: message.trim(),
           amxId,
         },
@@ -36,7 +85,7 @@ export function ContactFormCard() {
       setName("");
       setEmail("");
       setPhone("");
-      setSubject("");
+      setEnquiryFor("");
       setMessage("");
     } catch {
       // Handled via Apollo error state
@@ -86,14 +135,41 @@ export function ContactFormCard() {
             />
           </label>
           <label className="flex flex-col gap-1.5 text-[14px] font-medium text-[#111111]">
-            Subject
-            <input
-              type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="Your query"
-              className="h-[46px] rounded-[12px] border border-[rgba(17,17,17,0.12)] bg-white px-4 text-[14px] text-[#111111] outline-none transition focus:border-[#111111]"
-            />
+            Enquiry For
+            <select
+              value={enquiryFor}
+              onChange={(e) => setEnquiryFor(e.target.value)}
+              className="h-[46px] cursor-pointer rounded-[12px] border border-[rgba(17,17,17,0.12)] bg-white px-4 text-[14px] text-[#111111] outline-none transition focus:border-[#111111]"
+            >
+              <option value="">
+                {loadingOptions &&
+                  aiServiceOptions.length === 0 &&
+                  serviceOptions.length === 0
+                  ? "Loading..."
+                  : "Select"}
+              </option>
+              {aiServiceOptions.length > 0 && (
+                <optgroup label="AI Services">
+                  {aiServiceOptions.map((item) => (
+                    <option key={`ai-${item.id}`} value={`ai:${item.label}`}>
+                      {item.label}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {serviceOptions.length > 0 && (
+                <optgroup label="Services">
+                  {serviceOptions.map((item) => (
+                    <option
+                      key={`service-${item.id}`}
+                      value={`service:${item.label}`}
+                    >
+                      {item.label}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
           </label>
         </div>
 
@@ -131,4 +207,3 @@ export function ContactFormCard() {
     </div>
   );
 }
-

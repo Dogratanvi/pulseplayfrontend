@@ -923,6 +923,12 @@ export interface ProductItemData {
     dashBoard?: string | null;
     mobile?: string | null;
   } | null;
+  videos?: {
+    videoType?: "youtube" | "short" | "upload" | string | null;
+    url?: string | null;
+    title?: string | null;
+    thumbnail?: string | null;
+  }[] | null;
   heroSection?: ProductHeroSection | null;
   cardsSection?: ProductCardsSection | null;
   infrastructureSection?: ProductInfraSection | null;
@@ -958,6 +964,12 @@ const PRODUCT_FIELDS = `
     laptop
     dashBoard
     mobile
+  }
+  videos {
+    videoType
+    url
+    title
+    thumbnail
   }
   heroSection {
     title
@@ -1061,6 +1073,232 @@ export const PRODUCT_BY_SLUG = gql`
     }
   }
 `;
+
+export interface EventGalleryImage {
+  url: string;
+  caption?: string | null;
+}
+
+export interface EventVideoItem {
+  videoType?: "youtube" | "short" | "upload" | string | null;
+  url: string;
+  title?: string | null;
+  thumbnail?: string | null;
+}
+
+export interface EventItemData {
+  id: string;
+  title: string;
+  slug: string;
+  category?: string | null;
+  eventDate?: string | null;
+  location?: string | null;
+  shortDescription?: string | null;
+  description?: string | null;
+  featuredImage?: string | null;
+  galleryImages?: EventGalleryImage[] | null;
+  videos?: EventVideoItem[] | null;
+  status?: boolean | null;
+  sort?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+const EVENT_FIELDS = `
+  id
+  title
+  slug
+  category
+  eventDate
+  location
+  shortDescription
+  description
+  featuredImage
+  galleryImages {
+    url
+    caption
+  }
+  videos {
+    videoType
+    url
+    title
+    thumbnail
+  }
+  status
+  sort
+  createdAt
+  updatedAt
+`;
+
+export interface GetAllEventsWebVars {
+  category?: string;
+  search?: string;
+}
+
+export interface GetAllEventsWebData {
+  getAllEventsWeb: EventItemData[];
+}
+
+export const ALL_EVENTS_WEB = gql`
+  query GetAllEventsWeb($category: String, $search: String) {
+    getAllEventsWeb(category: $category, search: $search) {
+      ${EVENT_FIELDS}
+    }
+  }
+`;
+
+export interface GetSingleEventVars {
+  id?: string;
+  slug?: string;
+}
+
+export interface GetSingleEventData {
+  getSingleEvent: EventItemData | null;
+}
+
+export const SINGLE_EVENT_BY_SLUG = gql`
+  query GetSingleEvent($id: ID, $slug: String) {
+    getSingleEvent(id: $id, slug: $slug) {
+      ${EVENT_FIELDS}
+    }
+  }
+`;
+
+export interface AiSolutionItemData {
+  title?: string | null;
+  description?: string | null;
+}
+
+export interface AiTechItemData {
+  name?: string | null;
+  logo?: string | null;
+}
+
+export interface AiTechCategoryData {
+  category?: string | null;
+  items?: AiTechItemData[] | null;
+}
+
+export interface AiProcessStepData {
+  title?: string | null;
+  description?: string | null;
+}
+
+export interface AiIndustryItemData {
+  name?: string | null;
+  description?: string | null;
+  icon?: string | null;
+}
+
+export interface AiFaqItemData {
+  question?: string | null;
+  answer?: string | null;
+}
+
+export interface AiServiceItemData {
+  id: string;
+  title: string;
+  slug: string;
+  badge?: string | null;
+  shortDescription?: string | null;
+  heroHeading?: string | null;
+  heroSubHeading?: string | null;
+  heroDescription?: string | null;
+  heroCtaText?: string | null;
+  heroCtaLink?: string | null;
+  solutionsHeading?: string | null;
+  solutionsSubHeading?: string | null;
+  solutions?: AiSolutionItemData[] | null;
+  techStackHeading?: string | null;
+  techStack?: AiTechCategoryData[] | null;
+  processHeading?: string | null;
+  process?: AiProcessStepData[] | null;
+  industriesHeading?: string | null;
+  industries?: AiIndustryItemData[] | null;
+  faqHeading?: string | null;
+  faqSubHeading?: string | null;
+  faqDescription?: string | null;
+  faqs?: AiFaqItemData[] | null;
+  status?: boolean | null;
+  sort?: number | null;
+}
+
+const AI_SERVICE_FIELDS = `
+  id
+  title
+  slug
+  badge
+  shortDescription
+  heroHeading
+  heroSubHeading
+  heroDescription
+  heroCtaText
+  heroCtaLink
+  solutionsHeading
+  solutionsSubHeading
+  solutions {
+    title
+    description
+  }
+  techStackHeading
+  techStack {
+    category
+    items {
+      name
+      logo
+    }
+  }
+  processHeading
+  process {
+    title
+    description
+  }
+  industriesHeading
+  industries {
+    name
+    description
+    icon
+  }
+  faqHeading
+  faqSubHeading
+  faqDescription
+  faqs {
+    question
+    answer
+  }
+  status
+  sort
+`;
+
+export interface GetAllAiServicesWebData {
+  getAllAiServicesWeb: AiServiceItemData[];
+}
+
+export const ALL_AI_SERVICES_WEB = gql`
+  query GetAllAiServicesWeb {
+    getAllAiServicesWeb {
+      ${AI_SERVICE_FIELDS}
+    }
+  }
+`;
+
+export interface GetSingleAiServiceVars {
+  id?: string;
+  slug?: string;
+}
+
+export interface GetSingleAiServiceData {
+  getSingleAiService: AiServiceItemData | null;
+}
+
+export const SINGLE_AI_SERVICE_BY_SLUG = gql`
+  query GetSingleAiService($id: ID, $slug: String) {
+    getSingleAiService(id: $id, slug: $slug) {
+      ${AI_SERVICE_FIELDS}
+    }
+  }
+`;
+
 
 
 

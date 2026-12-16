@@ -9,7 +9,7 @@ export interface TopNavItem {
 }
 
 export const TOP_NAV_ITEMS: TopNavItem[] = [
-  { key: "ai", label: "AI", href: "/#ai-capability" },
+  { key: "ai", label: "AI", href: "/ai" },
   { key: "services", label: "Services", href: "/services" },
   { key: "products", label: "Products", href: "/products" },
   { key: "about", label: "About Us", href: "/about/line-of-business" },
@@ -23,12 +23,13 @@ export interface SimpleMenuItem {
 }
 
 export const AI_MENU_ITEMS: SimpleMenuItem[] = [
-  { label: "AI Agents & Copilots", href: "/#ai-capability" },
-  { label: "Business Process Automation", href: "/#ai-capability" },
-  { label: "AI Chatbots & Virtual Assistants", href: "/#ai-capability" },
-  { label: "Workflow Automation", href: "/#ai-capability" },
-  { label: "RAG & Knowledge Assistants", href: "/#ai-capability" },
-  { label: "AI Integrations & API Automation", href: "/#ai-capability" },
+  { label: "AI Overview", href: "/ai" },
+  { label: "AI Agents & Copilots", href: "/ai" },
+  { label: "Business Process Automation", href: "/ai" },
+  { label: "AI Chatbots & Virtual Assistants", href: "/ai" },
+  { label: "Workflow Automation", href: "/ai" },
+  { label: "RAG & Knowledge Assistants", href: "/ai" },
+  { label: "AI Integrations & API Automation", href: "/ai" },
 ];
 
 export interface ProductMenuItem {
@@ -82,6 +83,7 @@ export const RESOURCE_MENU_ITEMS: SimpleMenuItem[] = [
   { label: "Blog", href: "/blogs" },
   { label: "Case Studies", href: "/case-studies" },
   { label: "Podcast", href: "/podcast" },
+  { label: "Events", href: "/events" },
 ];
 
 export interface ServiceMenuConfig {

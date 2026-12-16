@@ -11,8 +11,10 @@ interface CaseStudy {
   brand: string;
   logo: string;
   description: string;
-  bgClass: string;
+  bgColor: string;
+  sideBgColor: string;
   accentColor: string;
+  href: string;
   metrics: { value: string; label: string }[];
 }
 
@@ -24,8 +26,10 @@ const CASE_STUDIES: CaseStudy[] = [
     logo: "/images/home/41195.png",
     description:
       "Rezolve AI empowers global retail brands with conversational commerce and real-time AI engagement across web and mobile touchpoints.",
-    bgClass: "bg-[#ebe8f7]",
-    accentColor: "text-[#3f3568]",
+    bgColor: "#ebe6f7",
+    sideBgColor: "#ebe6f7",
+    accentColor: "#3f3568",
+    href: "/case-studies",
     metrics: [
       { value: "4.2x", label: "engagement uplift" },
       { value: "45%", label: "faster checkout flow" },
@@ -39,8 +43,10 @@ const CASE_STUDIES: CaseStudy[] = [
     logo: "/images/home/94509.png",
     description:
       "India Mobile Congress (IMC) is the largest telecom, media and technology forum in South Asia, jointly organised by the Department of Telecommunications (DoT)",
-    bgClass: "bg-[#d3e7f2]",
-    accentColor: "text-[#184898]",
+    bgColor: "#d8eaf7",
+    sideBgColor: "#d8eaf7",
+    accentColor: "#184898",
+    href: "/case-studies",
     metrics: [
       { value: "7+", label: "integrated digital solutions" },
       { value: "5+", label: "digitised workflows" },
@@ -54,8 +60,10 @@ const CASE_STUDIES: CaseStudy[] = [
     logo: "/images/home/c1fa9.png",
     description:
       "Suvetah is a sustainable textile and fabric brand dedicated to eco-friendly fashion and responsible production.",
-    bgClass: "bg-[#e8dccb]",
-    accentColor: "text-[#665440]",
+    bgColor: "#efe5d5",
+    sideBgColor: "#efe5d5",
+    accentColor: "#614e3a",
+    href: "/case-studies",
     metrics: [
       { value: "20K", label: "audience reached" },
       { value: "120%", label: "growth in website visits" },
@@ -69,8 +77,10 @@ const CASE_STUDIES: CaseStudy[] = [
     logo: "/images/home/df590.png",
     description:
       "Vtiger started in 2004 with offices in San Francisco, California and Bangalore, India. At that time Vtiger rallied a community together to democratize CRM software through open source CRM.",
-    bgClass: "bg-[#cfe8da]",
-    accentColor: "text-[#365e48]",
+    bgColor: "#d6efe2",
+    sideBgColor: "#d6efe2",
+    accentColor: "#365e48",
+    href: "/case-studies",
     metrics: [
       { value: "12K+", label: "qualified leads generated" },
       { value: "3.5x", label: "return on ad spend" },
@@ -84,8 +94,10 @@ const CASE_STUDIES: CaseStudy[] = [
     logo: "/images/home/c472f.png",
     description:
       "MMCM builds circular supply-chain infrastructure and digital transparency tools for sustainable industrial materials.",
-    bgClass: "bg-[#f5e3e0]",
-    accentColor: "text-[#7a3b34]",
+    bgColor: "#f5e3e0",
+    sideBgColor: "#f5e3e0",
+    accentColor: "#7a3b34",
+    href: "/case-studies",
     metrics: [
       { value: "3x", label: "enterprise inquiries" },
       { value: "60%", label: "faster content delivery" },
@@ -121,24 +133,24 @@ export function CaseStudiesSection() {
       aria-labelledby="case-studies-heading"
       className="relative w-full overflow-hidden bg-white py-[80px] xl:py-[110px]"
     >
-      <div className="mx-auto flex max-w-[1520px] flex-col items-center gap-[36px] px-6">
+      <div className="mx-auto flex max-w-[1520px] flex-col items-center gap-[20px] px-6">
         <Reveal
           variant="up"
-          className="flex max-w-[900px] flex-col items-center gap-[14px] text-center"
+          className="flex max-w-[600px] flex-col items-center gap-[12px] text-center"
         >
           <h2 id="case-studies-heading" className="text-[#111111]">
             <AnimatedSplitText
               text="Beyond the Brief,"
-              className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
+              className="block text-[34px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[46px]"
             />
             <InteractiveItalicText
               delay={0.2}
-              className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
+              className="font-serif-italic mt-0.5 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[46px]"
             >
               Real Stories. Real Impact.
             </InteractiveItalicText>
           </h2>
-          <p className="text-[16px] font-normal leading-[26px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
+          <p className="max-w-[520px] text-[14px] font-normal leading-[23px] text-[#6f6f6f] md:text-[15px] md:leading-[24px]">
             Every partnership starts with a challenge and creates an
             opportunity. Explore the stories, strategies, and outcomes behind
             the brands we&apos;ve helped move forward.
@@ -146,12 +158,12 @@ export function CaseStudiesSection() {
         </Reveal>
       </div>
 
-      {/* Centered coverflow carousel (full width) */}
+      {/* Centered coverflow carousel matching screenshot */}
       <Reveal variant="card" delay={120} className="relative mt-[36px] w-full">
         <div
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          className="relative flex h-[380px] w-full items-center justify-center overflow-hidden sm:h-[410px]"
+          className="relative flex min-h-[370px] w-full items-center justify-center overflow-hidden sm:min-h-[395px]"
         >
           {CASE_STUDIES.map((cs, idx) => {
             const offset = getWrappedOffset(
@@ -164,59 +176,138 @@ export function CaseStudiesSection() {
             let positionStyle = "";
             if (offset === 0) {
               positionStyle =
-                "z-30 translate-x-0 scale-100 opacity-100 shadow-[0_20px_50px_rgba(17,17,17,0.12)]";
+                "z-30 translate-x-0 scale-100 opacity-100 shadow-[0_24px_60px_rgba(17,17,17,0.12)]";
             } else if (offset === -1) {
               positionStyle =
-                "z-20 -translate-x-[85%] scale-[0.84] opacity-75 hover:opacity-90 cursor-pointer";
+                "z-20 -translate-x-[84%] scale-[0.9] opacity-55 hover:opacity-75 cursor-pointer lg:-translate-x-[88%]";
             } else if (offset === 1) {
               positionStyle =
-                "z-20 translate-x-[85%] scale-[0.84] opacity-75 hover:opacity-90 cursor-pointer";
+                "z-20 translate-x-[84%] scale-[0.9] opacity-55 hover:opacity-75 cursor-pointer lg:translate-x-[88%]";
             } else if (offset < -1) {
               positionStyle =
-                "z-10 -translate-x-[155%] scale-[0.72] opacity-0 pointer-events-none";
+                "z-10 -translate-x-[160%] scale-[0.78] opacity-0 pointer-events-none";
             } else {
               positionStyle =
-                "z-10 translate-x-[155%] scale-[0.72] opacity-0 pointer-events-none";
+                "z-10 translate-x-[160%] scale-[0.78] opacity-0 pointer-events-none";
             }
 
+            if (isCenter) {
+              // Center Featured Card: 2-column split matching screenshot
+              return (
+                <article
+                  key={cs.id}
+                  style={{
+                    backgroundColor: cs.bgColor,
+                    backgroundImage:
+                      "repeating-linear-gradient(0deg, rgba(120,96,68,0.035) 0px, rgba(120,96,68,0.035) 1px, transparent 1px, transparent 4px), repeating-linear-gradient(90deg, rgba(120,96,68,0.035) 0px, rgba(120,96,68,0.035) 1px, transparent 1px, transparent 4px)",
+                  }}
+                  className={`absolute grid min-h-[340px] w-[92vw] grid-cols-1 gap-6 overflow-hidden rounded-[20px] border border-black/[0.06] p-6 transition-all duration-500 ease-out sm:grid-cols-[1.08fr_0.92fr] sm:p-8 md:w-[66vw] lg:w-[46vw] ${positionStyle}`}
+                >
+                  {/* Subtle organic wave lines overlay */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 660 360"
+                    fill="none"
+                    className="pointer-events-none absolute inset-0 size-full opacity-45"
+                  >
+                    <path
+                      d="M-40 280 C 120 220, 260 340, 420 260 C 540 200, 620 240, 700 180"
+                      stroke="rgba(130, 102, 70, 0.16)"
+                      strokeWidth="1.5"
+                    />
+                    <path
+                      d="M-40 120 C 140 60, 290 190, 480 90 C 580 40, 650 80, 720 40"
+                      stroke="rgba(255, 255, 255, 0.45)"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+
+                  {/* Left column: Tag pill, Logo, Description, CTA */}
+                  <div className="relative z-10 flex flex-col justify-between gap-6">
+                    <div>
+                      <span className="inline-flex items-center rounded-full bg-white/95 px-3.5 py-1 text-[11px] font-medium text-[#2b2b2b] shadow-[0_2px_6px_rgba(0,0,0,0.04)]">
+                        {cs.tag}
+                      </span>
+
+                      <div className="mt-4">
+                        <img
+                          src={cs.logo}
+                          alt={cs.brand}
+                          className="h-[28px] w-auto object-contain sm:h-[32px]"
+                        />
+                      </div>
+
+                      <p className="mt-5 text-[14px] font-normal leading-[22px] text-[#3a3630] sm:text-[15px] sm:leading-[24px]">
+                        {cs.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-2">
+                      <Link
+                        href={cs.href}
+                        className="inline-flex items-center justify-center rounded-full bg-[#1d1d1f] px-5 py-2.5 text-[12.5px] font-medium text-white shadow-[0_6px_16px_rgba(0,0,0,0.18)] transition-all duration-200 hover:scale-[1.03] hover:bg-[#333333] active:scale-[0.97]"
+                      >
+                        View Case Study
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Right column: Bordered vertical metrics box */}
+                  <div className="relative z-10 flex flex-col justify-between gap-4 rounded-[12px] border border-black/[0.09] bg-white/15 px-6 py-5 backdrop-blur-[1px]">
+                    {cs.metrics.map((metric) => (
+                      <div key={metric.label} className="flex flex-col">
+                        <span
+                          style={{ color: cs.accentColor }}
+                          className="text-[32px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-[36px]"
+                        >
+                          {metric.value}
+                        </span>
+                        <span className="mt-1 text-[12px] font-semibold leading-[16px] text-[#2b2620] sm:text-[12.5px]">
+                          {metric.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              );
+            }
+
+            // Side preview cards (Left & Right): Wide horizontal layout spanning full width
             return (
               <article
                 key={cs.id}
-                onClick={() => {
-                  if (!isCenter) setActiveIndex(idx);
-                }}
-                className={`absolute flex w-[90vw] lg:w-[44vw] flex-col justify-between rounded-[20px] p-7 transition-all duration-500 ease-out sm:p-9 ${cs.bgClass} ${positionStyle}`}
+                onClick={() => setActiveIndex(idx)}
+                style={{ backgroundColor: cs.sideBgColor }}
+                className={`absolute flex min-h-[300px] w-[88vw] flex-col justify-between rounded-[20px] p-7 transition-all duration-500 ease-out sm:p-9 md:w-[64vw] lg:w-[48vw] ${positionStyle}`}
               >
-                <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-4">
                   <div className="flex items-center justify-between gap-4">
                     <img
                       src={cs.logo}
                       alt={cs.brand}
-                      className="h-[32px] w-auto object-contain sm:h-[36px]"
+                      className="h-[30px] w-auto object-contain opacity-80"
                     />
-                    <span className="rounded-full bg-white/80 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#2b2b2b]">
+                    <span className="rounded-full bg-white/75 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#2b2b2b]">
                       {cs.tag}
                     </span>
                   </div>
 
-                  <p className="line-clamp-3 text-[15px] font-normal leading-[24px] text-[#2b2b2b] sm:text-[16px] sm:leading-[26px]">
+                  <p className="line-clamp-2 text-[13.5px] font-normal leading-[21px] text-[#2b2b2b]/80">
                     {cs.description}
                   </p>
                 </div>
 
-                <div className="mt-7 flex flex-col gap-6">
-                  <div className="grid grid-cols-3 gap-4 sm:gap-6">
+                <div className="mt-6 flex flex-col gap-5">
+                  <div className="grid grid-cols-3 gap-4">
                     {cs.metrics.map((metric) => (
-                      <div
-                        key={metric.label}
-                        className="flex flex-col gap-1 transition-transform duration-200 hover:-translate-y-0.5"
-                      >
+                      <div key={metric.label} className="flex flex-col gap-0.5">
                         <span
-                          className={`text-[30px] font-bold leading-[1.05] sm:text-[38px] ${cs.accentColor}`}
+                          style={{ color: cs.accentColor }}
+                          className="text-[28px] font-bold leading-[1.05] sm:text-[34px]"
                         >
                           {metric.value}
                         </span>
-                        <span className="text-[12px] font-medium leading-[16px] text-[#3a3a3a] sm:text-[13px]">
+                        <span className="text-[11.5px] font-medium leading-[16px] text-[#3a3a3a]/85">
                           {metric.label}
                         </span>
                       </div>
@@ -224,21 +315,9 @@ export function CaseStudiesSection() {
                   </div>
 
                   <div>
-                    <Link
-                      href="#contact"
-                      onClick={(e) => {
-                        if (!isCenter) e.preventDefault();
-                      }}
-                      className="group/btn relative inline-flex items-center justify-center gap-1.5 overflow-hidden rounded-full bg-[#1e1e1e] px-5 py-2.5 text-[13px] font-medium text-white transition-all duration-200 hover:scale-[1.03] hover:bg-[#333333] active:scale-[0.97]"
-                    >
-                      <span className="relative z-10">View Project</span>
-                      <span
-                        aria-hidden="true"
-                        className="relative z-10 inline-block transition-transform duration-200 group-hover/btn:translate-x-0.5"
-                      >
-                        →
-                      </span>
-                    </Link>
+                    <span className="inline-flex items-center justify-center rounded-full bg-[#1e1e1e]/40 px-4 py-2 text-[12px] font-medium text-white">
+                      View Case Study
+                    </span>
                   </div>
                 </div>
               </article>
@@ -248,26 +327,27 @@ export function CaseStudiesSection() {
           {/* Soft edge fade matching screenshot */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 z-30 hidden w-24 bg-gradient-to-r from-white/85 to-transparent lg:block"
+            className="pointer-events-none absolute inset-y-0 left-0 z-30 hidden w-20 bg-gradient-to-r from-white/80 to-transparent lg:block"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 z-30 hidden w-24 bg-gradient-to-l from-white/85 to-transparent lg:block"
+            className="pointer-events-none absolute inset-y-0 right-0 z-30 hidden w-20 bg-gradient-to-l from-white/80 to-transparent lg:block"
           />
         </div>
 
         {/* Carousel indicator dots */}
-        <div className="mt-5 flex items-center justify-center gap-2">
+        <div className="mt-6 flex items-center justify-center gap-1.5">
           {CASE_STUDIES.map((cs, idx) => (
             <button
               key={cs.id}
               type="button"
               aria-label={`Highlight ${cs.brand} case study`}
               onClick={() => setActiveIndex(idx)}
-              className={`h-[6px] cursor-pointer rounded-full transition-all duration-300 ${idx === activeIndex
-                ? "w-[26px] bg-[#111111]"
-                : "w-[6px] bg-black/25 hover:bg-black/45"
-                }`}
+              className={`h-[5px] cursor-pointer rounded-full transition-all duration-300 ${
+                idx === activeIndex
+                  ? "w-[26px] bg-[#1e1e1e]"
+                  : "w-[5px] bg-[#1e1e1e]/40 hover:bg-[#1e1e1e]/70"
+              }`}
             />
           ))}
         </div>
