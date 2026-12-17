@@ -69,7 +69,7 @@ import {
 
 export const useAllLogoHomePage = () =>
   useQuery<GetAllLogoHomePageData>(ALL_LOGOS_HOMEPAGE, {
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useAddContactusForm = () =>
@@ -80,17 +80,17 @@ export const useNewsLetter = () =>
 
 export const usePublicTestimonials = () =>
   useQuery<GetPublicTestimonialsData>(PUBLIC_TESTIMONIALS, {
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useAllActiveTeamMember = () =>
   useQuery<GetAllActiveTeamMemberData>(ALL_ACTIVE_TEAM_MEMBERS, {
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useAllClientsWeb = () =>
   useQuery<GetAllClientsWebData>(ALL_CLIENTS_WEB, {
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useSingleClientBySlug = (slug: string) =>
@@ -99,18 +99,18 @@ export const useSingleClientBySlug = (slug: string) =>
     {
       variables: { slug },
       skip: !slug,
-      fetchPolicy: "cache-and-network",
+      fetchPolicy: "cache-first",
     }
   );
 
 export const useAllPublishedBlogs = () =>
   useQuery<GetAllPublishedBlogsData>(ALL_PUBLISHED_BLOGS, {
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useAllBlogCategory = () =>
   useQuery<GetAllBlogCategoryData>(ALL_BLOG_CATEGORIES, {
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useSingleBlogBySlug = (slug: string) =>
@@ -119,51 +119,51 @@ export const useSingleBlogBySlug = (slug: string) =>
     {
       variables: { slug },
       skip: !slug,
-      fetchPolicy: "cache-and-network",
+      fetchPolicy: "cache-first",
     }
   );
 
 export const useAllCareers = () =>
   useQuery<GetAllCareersData>(ALL_CAREERS, {
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useAllServices = () =>
   useQuery<GetAllServicesData>(ALL_SERVICES, {
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useServiceBySlug = (slug: string) =>
   useQuery<GetServiceBySlugData, GetServiceBySlugVars>(SERVICE_BY_SLUG, {
     variables: { slug },
     skip: !slug,
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useServicesExpert = (id?: string | null) =>
   useQuery<GetServicesExpertData, GetServicesExpertVars>(SERVICES_EXPERT, {
     variables: { id: id || "" },
     skip: !id,
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useServicesWork = (id?: string | null) =>
   useQuery<GetServicesWorkData, GetServicesWorkVars>(SERVICES_WORK, {
     variables: { id: id || "" },
     skip: !id,
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useAllActiveProducts = () =>
   useQuery<GetAllActiveProductsData>(ALL_ACTIVE_PRODUCTS, {
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useProductBySlug = (slug: string) =>
   useQuery<GetProductBySlugData, GetProductBySlugVars>(PRODUCT_BY_SLUG, {
     variables: { slug },
     skip: !slug,
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 
@@ -171,46 +171,46 @@ export const useTeamMemberBySlug = (slug: string) =>
   useQuery<GetTeamMemberBySlugData>(TEAM_MEMBER_BY_SLUG, {
     variables: { slug },
     skip: !slug,
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useProjectsByMember = (id?: string | null) =>
   useQuery<GetProjectsByMemberData>(PROJECTS_BY_MEMBER, {
     variables: { id: id || "" },
     skip: !id,
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useMemoriesByMember = (id?: string | null) =>
   useQuery<GetMemoriesByMemberData>(MEMORIES_BY_MEMBER, {
     variables: { id: id || "" },
     skip: !id,
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useBlogsByMember = (id?: string | null) =>
   useQuery<GetBlogsByMemberData>(BLOGS_BY_MEMBER, {
     variables: { blogAuthor: id || "" },
     skip: !id,
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useAllEventsWeb = (variables?: GetAllEventsWebVars) =>
   useQuery<GetAllEventsWebData, GetAllEventsWebVars>(ALL_EVENTS_WEB, {
     variables,
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useSingleEventBySlug = (slug: string) =>
   useQuery<GetSingleEventData, GetSingleEventVars>(SINGLE_EVENT_BY_SLUG, {
     variables: { slug },
     skip: !slug,
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useAllAiServicesWeb = () =>
   useQuery<GetAllAiServicesWebData>(ALL_AI_SERVICES_WEB, {
-    fetchPolicy: "cache-and-network",
+    fetchPolicy: "cache-first",
   });
 
 export const useSingleAiServiceBySlug = (slug: string) =>
@@ -219,6 +219,6 @@ export const useSingleAiServiceBySlug = (slug: string) =>
     {
       variables: { slug },
       skip: !slug,
-      fetchPolicy: "cache-and-network",
+      fetchPolicy: "cache-first",
     }
   );

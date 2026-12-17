@@ -33,7 +33,7 @@ export function PodcastClient() {
       <AmbientPastelBg />
 
       {/* Hero */}
-      <section className="relative z-10 mx-auto flex max-w-[1520px] flex-col items-center gap-[20px] px-6 pb-10 pt-10 text-center md:pt-14">
+      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center gap-[20px] px-6 pb-10 pt-10 text-center md:px-10 md:pt-14">
         <h1 className="text-[#111111]">
           <span className="block text-[40px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[54px] xl:text-[64px] xl:leading-[1.12]">
             Voices of Innovation,
@@ -77,7 +77,7 @@ export function PodcastClient() {
       </section>
 
       {/* Episode List */}
-      <section className="relative z-10 mx-auto max-w-[1120px] px-6 pb-16 pt-2">
+      <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-2 md:px-10">
         <motion.div
           layout={!reduceMotion}
           className="flex flex-col gap-5"

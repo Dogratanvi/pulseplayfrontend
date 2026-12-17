@@ -33,6 +33,7 @@ interface VideoTestimonial {
 
 interface WrittenTestimonial {
   id: string;
+  slug?: string;
   company: string;
   companyLogo?: string;
   badgeBg?: string;
@@ -198,13 +199,15 @@ function VideoSliderRow({
   onVideoStateChange: (playing: boolean) => void;
   onStop: () => void;
 }) {
-  const trackItems = [...items, ...items];
+  const repeatCount = items.length > 0 ? Math.max(2, Math.ceil(10 / items.length)) : 2;
+  const baseItems = Array.from({ length: repeatCount }, () => items).flat();
+  const trackItems = [...baseItems, ...baseItems];
 
   return (
     <div className="group flex w-full overflow-hidden">
       <div
         style={isVideoPlaying ? { animationPlayState: "paused" } : undefined}
-        className={`flex w-max shrink-0 gap-[14px] pr-[14px] group-hover:[animation-play-state:paused] ${
+        className={`flex w-max shrink-0 gap-[16px] pr-[16px] group-hover:[animation-play-state:paused] ${
           direction === "right" ? "animate-marquee-reverse" : "animate-marquee"
         }`}
       >
@@ -215,7 +218,7 @@ function VideoSliderRow({
           return (
             <article
               key={cardId}
-              className={`group/card relative aspect-[3/4] w-[190px] shrink-0 overflow-hidden rounded-[16px] ${person.bgClass} sm:w-[215px] xl:w-[225px]`}
+              className={`group/card relative aspect-[9/16] w-[220px] shrink-0 overflow-hidden rounded-[18px] ${person.bgClass} sm:w-[245px] xl:w-[265px]`}
             >
               {isThisCard ? (
                 <>
@@ -295,6 +298,14 @@ function VideoSliderRow({
   );
 }
 
+const HOME_STICKY_PALETTE = [
+  { bg: "#EAE4FF", fold: "#D0C4FA", rotate: "-rotate-[1.8deg]" },
+  { bg: "#F7E9D6", fold: "#E5CFAF", rotate: "rotate-[1.5deg]" },
+  { bg: "#DFF1F2", fold: "#BCE0E2", rotate: "-rotate-[1.4deg]" },
+  { bg: "#F5E5EC", fold: "#E4C5D4", rotate: "rotate-[1.7deg]" },
+  { bg: "#E9E7DF", fold: "#D4D0C2", rotate: "-rotate-[1.5deg]" },
+];
+
 function WrittenSlider({
   items,
   isPaused,
@@ -304,78 +315,106 @@ function WrittenSlider({
   isPaused: boolean;
   onReadMore: (item: WrittenTestimonial) => void;
 }) {
-  const trackItems = [...items, ...items, ...items];
+  // Keep total track width under Chrome's GPU texture limit so text never blanks out during animation
+  const visibleItems = items.slice(0, 12);
+  const trackItems = [...visibleItems, ...visibleItems];
+  const durationSeconds = Math.max(32, visibleItems.length * 4);
 
   return (
-    <div className="group flex w-full overflow-hidden py-2">
+    <div className="group flex w-full overflow-hidden py-7">
       <div
-        style={isPaused ? { animationPlayState: "paused" } : undefined}
-        className="animate-marquee flex w-max shrink-0 gap-[18px] pr-[18px] group-hover:[animation-play-state:paused]"
+        style={{
+          animationDuration: `${durationSeconds}s`,
+          ...(isPaused ? { animationPlayState: "paused" } : {}),
+        }}
+        className="animate-marquee flex w-max shrink-0 gap-[26px] pr-[26px] group-hover:[animation-play-state:paused]"
       >
-        {trackItems.map((item, idx) => (
-          <article
-            key={`${item.id}-${idx}`}
-            className="flex h-[340px] w-[280px] shrink-0 flex-col justify-between rounded-[16px] border border-[rgba(17,17,17,0.08)] bg-white p-6 shadow-[0_2px_12px_rgba(17,17,17,0.04)] transition-shadow duration-200 hover:shadow-[0_6px_24px_rgba(17,17,17,0.08)] sm:w-[300px]"
-          >
-            <div>
-              {/* Company badge / logo */}
-              <div className="mb-5 flex h-[34px] items-center">
-                {item.companyLogo ? (
-                  <div
-                    className={`inline-flex h-[32px] items-center rounded-full px-4 ${
-                      item.badgeBg ?? "border border-black/10 bg-[#fafafa]"
-                    }`}
+        {trackItems.map((item, idx) => {
+          const note = HOME_STICKY_PALETTE[idx % HOME_STICKY_PALETTE.length];
+
+          return (
+            <article
+              key={`${item.id}-${idx}`}
+              style={{
+                backgroundColor: note.bg,
+                clipPath:
+                  "polygon(0 0, calc(100% - 32px) 0, 100% 32px, 100% 100%, 0 100%)",
+              }}
+              className={`group/note relative flex h-[360px] w-[300px] shrink-0 flex-col justify-between p-6 pt-7 shadow-[0_12px_28px_rgba(17,17,17,0.08)] transition-all duration-300 ease-out hover:z-20 hover:-translate-y-2.5 hover:rotate-0 hover:scale-[1.03] hover:shadow-[0_22px_44px_rgba(17,17,17,0.16)] sm:w-[330px] ${note.rotate}`}
+            >
+              {/* Top-right folded paper corner (dog-ear) */}
+              <span
+                aria-hidden="true"
+                style={{ borderBottomColor: note.fold }}
+                className="pointer-events-none absolute right-0 top-0 size-0 border-b-[32px] border-r-[32px] border-r-transparent shadow-[-3px_3px_6px_rgba(0,0,0,0.08)] transition-transform duration-300 group-hover/note:scale-110"
+              />
+
+              <div>
+                {/* Company pill */}
+                <div className="mb-4 flex h-[30px] items-center pr-7">
+                  {item.companyLogo ? (
+                    <div className="inline-flex h-[30px] items-center rounded-full bg-white/80 px-3.5 backdrop-blur-xs">
+                      <img
+                        src={item.companyLogo}
+                        alt={item.company}
+                        className="max-h-[16px] w-auto object-contain"
+                      />
+                    </div>
+                  ) : (
+                    <span className="inline-flex max-w-[210px] truncate rounded-full bg-white/75 px-3 py-1 text-[11px] font-semibold text-[#111218] backdrop-blur-xs">
+                      {toPlainText(item.company)}
+                    </span>
+                  )}
+                </div>
+
+                {/* Excerpt */}
+                <p className="line-clamp-6 text-[14px] font-normal leading-[1.65] text-[#141518]">
+                  {item.quote}
+                </p>
+
+                {item.slug ? (
+                  <Link
+                    href={`/testimonials/${item.slug}`}
+                    className="mt-2.5 inline-block text-[12px] font-semibold text-[#111218] underline-offset-4 hover:underline"
                   >
-                    <img
-                      src={item.companyLogo}
-                      alt={item.company}
-                      className="max-h-[18px] w-auto object-contain"
-                    />
-                  </div>
+                    Read More →
+                  </Link>
                 ) : (
-                  <span
-                    className={`inline-flex h-[32px] items-center rounded-full border border-black/8 px-4 text-[13px] font-bold tracking-tight ${
-                      item.badgeBg ?? "bg-[#fafafa]"
-                    } ${item.badgeText ?? "text-[#111111]"}`}
+                  <button
+                    type="button"
+                    onClick={() => onReadMore(item)}
+                    className="mt-2.5 cursor-pointer text-[12px] font-semibold text-[#111218] underline-offset-4 hover:underline"
                   >
-                    {toPlainText(item.company)}
-                  </span>
+                    Read More →
+                  </button>
                 )}
               </div>
 
-              {/* Quote icon */}
-              <div
-                aria-hidden="true"
-                className="mb-2 text-[28px] font-serif leading-none text-[#e2e2e2] select-none"
-              >
-                &ldquo;
+              {/* Author footer with small avatar */}
+              <div className="flex items-center gap-3 border-t border-black/[0.08] pt-3.5">
+                {item.avatar ? (
+                  <img
+                    src={item.avatar}
+                    alt={item.author}
+                    className="size-9 shrink-0 rounded-full border-2 border-white/80 object-cover object-top"
+                  />
+                ) : (
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/80 text-[12px] font-bold text-[#111218]">
+                    {item.author.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="truncate text-[12.5px] font-bold text-[#111218]">
+                    {item.author}
+                  </p>
+                  <p className="mt-0.5 line-clamp-1 text-[11px] leading-[1.35] text-[#141518]/75">
+                    {item.role}
+                  </p>
+                </div>
               </div>
-
-              {/* Excerpt */}
-              <p className="line-clamp-5 text-[14px] font-normal leading-[1.55] text-[#111111]">
-                {item.quote}
-              </p>
-
-              <button
-                type="button"
-                onClick={() => onReadMore(item)}
-                className="mt-2 cursor-pointer text-[12px] font-medium text-[#6f6f6f] transition-colors hover:text-[#111111]"
-              >
-                Read More
-              </button>
-            </div>
-
-            {/* Author */}
-            <div className="pt-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#111111]">
-                {item.author}
-              </p>
-              <p className="mt-0.5 line-clamp-2 text-[11px] leading-[1.35] text-[#6f6f6f]">
-                {item.role}
-              </p>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </div>
   );
@@ -471,10 +510,15 @@ export function TestimonialsAndInsights() {
     .filter((testimonial) => testimonial.testimonialDescription?.trim())
     .map((testimonial, index) => {
       const name = toPlainText(testimonial.testimonialName) || "Client";
+      const company =
+        toPlainText(testimonial.caseStudies?.label) || name;
       const image = resolveTestimonialAsset(testimonial.testimonialImage);
+      const slugVal =
+        testimonial.slug?.trim() || testimonial.id || undefined;
       return {
         id: testimonial.id || `testimonial-${index}`,
-        company: name,
+        slug: slugVal,
+        company,
         quote: toPlainText(testimonial.testimonialDescription),
         author: name,
         role: toPlainText(testimonial.testimoniaDesignation) || "",
@@ -483,9 +527,12 @@ export function TestimonialsAndInsights() {
     });
   const videoTestimonials = apiVideos;
   const writtenTestimonials = apiWritten.length ? apiWritten : WRITTEN_TESTIMONIALS;
-  const videoSplit = Math.ceil(videoTestimonials.length / 2);
+  const splitIntoTwoRows = videoTestimonials.length > 6;
+  const videoSplit = splitIntoTwoRows
+    ? Math.ceil(videoTestimonials.length / 2)
+    : videoTestimonials.length;
   const videoRow1 = videoTestimonials.slice(0, videoSplit);
-  const videoRow2 = videoTestimonials.slice(videoSplit);
+  const videoRow2 = splitIntoTwoRows ? videoTestimonials.slice(videoSplit) : [];
 
   // Close modals on Escape key
   useEffect(() => {
@@ -621,6 +668,10 @@ export function TestimonialsAndInsights() {
               onReadMore={setActiveWritten}
             />
           )}
+        </div>
+
+        <div className="mt-9 flex justify-center px-6">
+          <ActionPill href="/testimonials">View All Testimonials</ActionPill>
         </div>
       </section>
 

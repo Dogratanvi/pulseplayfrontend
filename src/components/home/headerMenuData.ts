@@ -12,7 +12,7 @@ export const TOP_NAV_ITEMS: TopNavItem[] = [
   { key: "ai", label: "AI", href: "/ai" },
   { key: "services", label: "Services", href: "/services" },
   { key: "products", label: "Products", href: "/products" },
-  { key: "about", label: "About Us", href: "/about/line-of-business" },
+  { key: "about", label: "About Us", href: "/about" },
   { key: "resources", label: "Resources", href: "/blogs" },
 ];
 
@@ -73,7 +73,7 @@ export const PRODUCT_MENU_ITEMS: ProductMenuItem[] = [
 ];
 
 export const ABOUT_MENU_ITEMS: SimpleMenuItem[] = [
-  { label: "Overview", href: "/#kpi" },
+  { label: "Overview", href: "/about" },
   { label: "Lines of Business", href: "/about/line-of-business" },
   { label: "Team", href: "/team" },
   { label: "Career", href: "/careers" },
@@ -84,6 +84,7 @@ export const RESOURCE_MENU_ITEMS: SimpleMenuItem[] = [
   { label: "Case Studies", href: "/case-studies" },
   { label: "Podcast", href: "/podcast" },
   { label: "Events", href: "/events" },
+  { label: "Testimonials", href: "/testimonials" },
 ];
 
 export interface ServiceMenuConfig {

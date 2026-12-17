@@ -207,7 +207,7 @@ export function EventDetailClient({ slug }: { slug: string }) {
       <AmbientPastelBg />
 
       {/* Main Event Article */}
-      <article className="relative z-10 mx-auto max-w-[1060px] px-6 pb-16 pt-10 md:pt-14">
+      <article className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-10 md:px-10 md:pt-14">
         {/* Title & Meta */}
         <header>
           <h1 className="text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111] md:text-[38px] xl:text-[42px]">
@@ -357,7 +357,7 @@ export function EventDetailClient({ slug }: { slug: string }) {
 
       {/* More Events Section (matching Screenshot 3) */}
       {moreEvents.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1160px] px-6 pb-20 pt-8">
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 pt-8 md:px-10">
           <h2 className="mb-8 text-center text-[30px] leading-[1.15] text-[#111111] md:text-[38px]">
             <span className="font-bold">More</span>{" "}
             <span className="font-serif-italic font-normal">Events</span>

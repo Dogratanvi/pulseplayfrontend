@@ -261,7 +261,7 @@ export function BlogDetailClient({ slug }: { slug: string }) {
 
   if (loading && !post) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-[1280px] items-center justify-center px-6">
+      <div className="mx-auto flex min-h-[60vh] max-w-[1440px] items-center justify-center px-6 md:px-10">
         <span className="size-10 animate-spin rounded-full border-[3px] border-[#111111]/15 border-t-[#111111]" />
       </div>
     );
@@ -305,7 +305,7 @@ export function BlogDetailClient({ slug }: { slug: string }) {
       </div>
 
       {/* Hero matching Figma Header (53:6703) */}
-      <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-4 pt-10 md:pt-[72px]">
+      <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-4 pt-10 md:px-10 md:pt-[72px]">
         <div className="flex flex-col gap-[30px]">
           <div className="flex flex-col gap-[15px]">
             {(primaryCategory || dateLabel) && (
@@ -344,7 +344,7 @@ export function BlogDetailClient({ slug }: { slug: string }) {
       </section>
 
       {/* 3-Column Editorial Body matching Figma Section (53:6710) */}
-      <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-24 pt-10 md:pt-[56px]">
+      <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-24 pt-10 md:px-10 md:pt-[56px]">
         <div className="grid grid-cols-1 items-start justify-between gap-10 lg:grid-cols-[256px_minmax(0,680px)_256px]">
           {/* Left Sticky Sidebar: Author + Collapsible TOC + Date */}
           <aside className="flex flex-col gap-[32px] lg:sticky lg:top-[108px] lg:max-h-[calc(100vh-132px)] lg:self-start lg:overflow-y-auto lg:pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -659,7 +659,7 @@ export function BlogDetailClient({ slug }: { slug: string }) {
 
       {/* Related Articles matching Figma 53:6932 */}
       {relatedBlogs.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-20">
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 md:px-10">
           <h2 className="mb-[30px] text-center text-[34px] font-bold text-[#111111] md:text-[42px] xl:text-[48px]">
             Related{" "}
             <span className="font-serif-italic font-normal">Articles</span>

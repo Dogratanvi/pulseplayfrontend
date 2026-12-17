@@ -93,12 +93,19 @@ export const SUBSCRIBE_NEWSLETTER = gql`
 
 export interface PublicTestimonial {
   id?: string | null;
+  slug?: string | null;
   testimonialName?: string | null;
   testimonialDescription?: string | null;
   testimoniaDesignation?: string | null;
   testimonialImage?: string | null;
   youtubeUrl?: string | null;
+  status?: boolean | null;
   sort?: number | null;
+  createdAt?: string | null;
+  caseStudies?: {
+    value?: string | null;
+    label?: string | null;
+  } | null;
 }
 
 export interface GetPublicTestimonialsData {
@@ -109,12 +116,19 @@ export const PUBLIC_TESTIMONIALS = gql`
   query GetPublicTestimonials {
     getTestimonialClientWeb {
       id
+      slug
       testimonialName
       testimonialDescription
       testimoniaDesignation
       testimonialImage
       youtubeUrl
+      status
       sort
+      createdAt
+      caseStudies {
+        value
+        label
+      }
     }
   }
 `;
@@ -621,8 +635,26 @@ export interface ServiceTabItem {
   tabName?: string | null;
   heading?: string | null;
   description?: string | null;
+  capabilitiesHeading?: string | null;
   tags?: (string | null)[] | null;
+  secondaryHeading?: string | null;
+  secondaryDescription?: string | null;
   image?: string | null;
+}
+
+export interface ServiceContentBlock {
+  id?: string | null;
+  type?: string | null;
+  title?: string | null;
+  subTitle?: string | null;
+  description?: string | null;
+  listStyle?: string | null;
+  listItems?: (string | null)[] | null;
+  tableHeaders?: (string | null)[] | null;
+  tableRows?: ((string | null)[] | null)[] | null;
+  tableHtml?: string | null;
+  image?: string | null;
+  caption?: string | null;
 }
 
 export interface ServiceTrustedBrand {
@@ -665,6 +697,7 @@ export interface ServiceItemData {
   heroCtaText?: string | null;
   heroCtaLink?: string | null;
   serviceTabs?: ServiceTabItem[] | null;
+  contentBlocks?: ServiceContentBlock[] | null;
   brandsHeading?: string | null;
   brandsSubHeading?: string | null;
   trustedBrands?: ServiceTrustedBrand[] | null;
@@ -704,6 +737,9 @@ export const ALL_SERVICES = gql`
       slug
       sort
       status
+      heroHeading
+      heroSubHeading
+      heroDescription
       parentCategory {
         id
         servicesName
@@ -738,8 +774,29 @@ export const SERVICE_BY_SLUG = gql`
     getServicesBySlug(slug: $slug) {
       id
       servicesName
+      servicesAvatar
+      servicesCover
+      servicesImg1
+      servicesHeading
+      servicesHeading1
+      servicesHeading2
+      servicesPara1
+      servicesPara2
       slug
       status
+      parentCategory {
+        id
+        servicesName
+        slug
+      }
+      capabilitiesHeading
+      capabilitiesSubHeading
+      capabilitiesDescription
+      capabilities {
+        id
+        label
+        description
+      }
       heroHeading
       heroSubHeading
       heroDescription
@@ -749,8 +806,25 @@ export const SERVICE_BY_SLUG = gql`
         tabName
         heading
         description
+        capabilitiesHeading
         tags
+        secondaryHeading
+        secondaryDescription
         image
+      }
+      contentBlocks {
+        id
+        type
+        title
+        subTitle
+        description
+        listStyle
+        listItems
+        tableHeaders
+        tableRows
+        tableHtml
+        image
+        caption
       }
       brandsHeading
       brandsSubHeading

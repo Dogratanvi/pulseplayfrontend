@@ -207,6 +207,7 @@ const FOOTER_ROWS: FooterSection[][] = [
         { label: "Case Studies", href: "/case-studies" },
         { label: "Podcast", href: "/podcast" },
         { label: "Events", href: "/events" },
+        { label: "Testimonials", href: "/testimonials" },
       ],
     },
     {

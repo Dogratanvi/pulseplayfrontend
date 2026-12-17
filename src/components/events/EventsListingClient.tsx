@@ -70,7 +70,7 @@ export function EventsListingClient() {
       <AmbientPastelBg />
 
       {/* Hero Section */}
-      <section className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pb-10 pt-12 text-center md:pb-12 md:pt-16">
+      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pb-10 pt-12 text-center md:px-10 md:pb-12 md:pt-16">
         <span className="mb-5 inline-flex items-center rounded-full border border-black/[0.06] bg-white/95 px-4 py-1.5 text-[10.5px] font-semibold tracking-[0.08em] text-[#333333] uppercase shadow-[0_3px_14px_rgba(0,0,0,0.06)] backdrop-blur-sm">
           LIFE AT PULSEPLAY | EVENTS &amp; EXPERIENCES
         </span>
@@ -92,7 +92,7 @@ export function EventsListingClient() {
       </section>
 
       {/* Filter bar + Events Grid */}
-      <section className="relative z-10 mx-auto max-w-[1160px] px-6 pb-20">
+      <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 md:px-10">
         {/* Category pills + Search */}
         <div className="mb-7 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-2">

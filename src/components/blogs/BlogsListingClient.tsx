@@ -269,7 +269,7 @@ export function BlogsListingClient() {
       <AmbientPastelBg />
 
       {/* Hero */}
-      <section className="relative z-10 mx-auto flex max-w-[1520px] flex-col items-center gap-[18px] px-6 pb-8 pt-10 text-center md:pt-14">
+      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center gap-[18px] px-6 pb-8 pt-10 text-center md:px-10 md:pt-14">
         <span className="rounded-full border border-black/10 bg-white/90 px-4 py-1 text-[10.5px] font-semibold tracking-[0.08em] text-[#555555] uppercase shadow-2xs backdrop-blur-sm">
           Journal &amp; Insights
         </span>
@@ -289,7 +289,7 @@ export function BlogsListingClient() {
       </section>
 
       {/* Search & Filter Bar + Editorial Content */}
-      <section className="relative z-10 mx-auto max-w-[1520px] px-6 pb-20 pt-2">
+      <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 pt-2 md:px-10">
         <div className="mb-9 rounded-[22px] border border-black/[0.07] bg-white/85 p-2.5 shadow-[0_10px_34px_rgba(0,0,0,0.045)] backdrop-blur-md">
           {/* Top row: search + sort + view toggle */}
           <div className="flex flex-col gap-2.5 md:flex-row md:items-center">

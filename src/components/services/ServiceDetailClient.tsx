@@ -1,73 +1,61 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   useAllActiveTeamMember,
   useAllClientsWeb,
+  useAllServices,
   useServiceBySlug,
   useServicesExpert,
 } from "@/apollo/actions";
 import type { BackendTeamMember } from "@/apollo/queries";
 import { ActionPill } from "@/components/home/ActionPill";
+import { ServiceContentBlocks } from "@/components/services/ServiceContentBlocks";
+import { Team3DCard } from "@/components/team/TeamListingClient";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
-import { buildCdnUrl } from "@/lib/media";
+import { buildCdnUrl, stripHtml } from "@/lib/media";
 import { resolveMatchedExperts } from "@/lib/services";
 
 export function ServiceDetailClient({ slug }: { slug: string }) {
   const { data: serviceData, loading } = useServiceBySlug(slug);
-  const service = serviceData?.getServicesBySlug ?? null;
+  const { data: allServicesData } = useAllServices();
+
+  // Merge cached list entry (already loaded by Header) with full detail query for instant render
+  const service = useMemo(() => {
+    const fromSingle = serviceData?.getServicesBySlug;
+    const fromAll = (allServicesData?.getAllServices ?? []).find(
+      (s) => s.slug === slug
+    );
+    if (!fromSingle && !fromAll) return null;
+    return {
+      ...fromAll,
+      ...fromSingle,
+      parentCategory:
+        fromSingle?.parentCategory ?? fromAll?.parentCategory ?? null,
+    };
+  }, [serviceData, allServicesData, slug]);
 
   const { data: expertsData } = useServicesExpert(service?.id);
   const { data: allTeamData } = useAllActiveTeamMember();
   const { data: allClientsData } = useAllClientsWeb();
 
-  const [activeTabIndex, setActiveTabIndex] = useState(0);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const subServices = useMemo(() => {
+    if (!service?.id) return [];
+    return (allServicesData?.getAllServices ?? []).filter(
+      (s) =>
+        s.status !== false &&
+        s.slug &&
+        s.parentCategory?.id === service.id
+    );
+  }, [allServicesData, service?.id]);
 
-  const serviceTabs = useMemo(
-    () =>
-      (service?.serviceTabs ?? []).filter(
-        (t) =>
-          t?.tabName?.trim() || t?.heading?.trim() || t?.description?.trim()
-      ),
-    [service]
+  const hasContentBlocks = useMemo(
+    () => (service?.contentBlocks ?? []).length > 0,
+    [service?.contentBlocks]
   );
 
-  // Sync active left tab as user scrolls through stacked cards
-  useEffect(() => {
-    if (serviceTabs.length <= 1) return;
-    const observers: IntersectionObserver[] = [];
-
-    cardRefs.current.forEach((el, idx) => {
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              setActiveTabIndex(idx);
-            }
-          });
-        },
-        { rootMargin: "-28% 0px -55% 0px", threshold: 0.05 }
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
-
-    return () => {
-      observers.forEach((o) => o.disconnect());
-    };
-  }, [serviceTabs]);
-
-  const scrollToTab = (idx: number) => {
-    setActiveTabIndex(idx);
-    cardRefs.current[idx]?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-  };
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   // Resolve Trusted Brands with optional client color theme & case-study slug
   const trustedBrands = useMemo(() => {
@@ -148,23 +136,66 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
   const badgeText = service.servicesName?.trim();
   const heroHeading = service.heroHeading?.trim() || badgeText || "Our Service";
   const heroSubHeading = service.heroSubHeading?.trim();
-  const heroDescription = service.heroDescription?.trim();
+  const heroDescription =
+    service.heroDescription?.trim() ||
+    stripHtml(service.servicesPara1) ||
+    service.servicesHeading?.trim() ||
+    "";
   const heroCtaText = service.heroCtaText?.trim() || "Let's Drive Growth";
   const heroCtaLink = service.heroCtaLink?.trim() || "/contact";
+  const coverImg = buildCdnUrl(
+    service.servicesAvatar || service.servicesCover || service.servicesImg1
+  );
 
   return (
     <div className="relative w-full overflow-x-clip bg-white">
       <AmbientPastelBg />
 
       {/* 1. Hero Section */}
-      <section className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pb-14 pt-12 text-center md:pb-16 md:pt-16">
+      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pb-14 pt-8 text-center md:px-10 md:pb-16 md:pt-12">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-7 flex flex-wrap items-center justify-center gap-2 text-[12.5px] font-medium text-[#757882]"
+        >
+          <Link href="/" className="transition-colors hover:text-[#111111]">
+            Home
+          </Link>
+          <span aria-hidden="true" className="text-[#c5c7ce]">
+            /
+          </span>
+          <Link
+            href="/services"
+            className="transition-colors hover:text-[#111111]"
+          >
+            Services
+          </Link>
+          {service.parentCategory?.servicesName && service.parentCategory?.slug && (
+            <>
+              <span aria-hidden="true" className="text-[#c5c7ce]">
+                /
+              </span>
+              <Link
+                href={`/services/${service.parentCategory.slug}`}
+                className="transition-colors hover:text-[#111111]"
+              >
+                {service.parentCategory.servicesName}
+              </Link>
+            </>
+          )}
+          <span aria-hidden="true" className="text-[#c5c7ce]">
+            /
+          </span>
+          <span className="font-semibold text-[#111111]">{badgeText}</span>
+        </nav>
+
         {badgeText && (
-          <span className="mb-5 inline-flex items-center rounded-full border border-black/[0.06] bg-white/95 px-4 py-1.5 text-[11.5px] font-medium tracking-[0.02em] text-[#333333] shadow-[0_3px_14px_rgba(0,0,0,0.06)] backdrop-blur-sm">
-            {badgeText}
+          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white/95 px-4 py-1.5 text-[12px] font-medium tracking-[0.02em] text-[#222222] shadow-[0_4px_16px_rgba(15,23,42,0.05)] backdrop-blur-sm">
+            <span className="size-1.5 rounded-full bg-[#111111]" />
+            <span>{badgeText}</span>
           </span>
         )}
 
-        <h1 className="text-[#111111]">
+        <h1 className="max-w-[960px] text-[#111111]">
           <span className="block text-[38px] font-bold leading-[1.14] tracking-[-0.02em] md:text-[52px] xl:text-[62px] xl:leading-[1.12]">
             {heroHeading}
           </span>
@@ -176,7 +207,7 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
         </h1>
 
         {heroDescription && (
-          <p className="mt-5 max-w-[740px] text-[15px] font-normal leading-[26px] text-[#6f6f6f] md:text-[16.5px] md:leading-[28px]">
+          <p className="mt-5 max-w-[740px] text-[15px] font-normal leading-[26px] text-[#5c5f66] md:text-[16.5px] md:leading-[28px]">
             {heroDescription}
           </p>
         )}
@@ -189,94 +220,113 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
             {heroCtaText}
           </ActionPill>
         </div>
+
+        {coverImg && (
+          <div className="mt-10 w-full max-w-[920px]">
+            <div className="overflow-hidden rounded-[26px] border border-black/[0.07] bg-white/90 p-2.5 shadow-[0_24px_64px_rgba(15,23,42,0.08)] backdrop-blur-sm">
+              <div className="overflow-hidden rounded-[18px] bg-[#f5f6f8]">
+                <img
+                  src={coverImg}
+                  alt={badgeText || "Service showcase"}
+                  className="max-h-[420px] w-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
-      {/* 2. Sticky Left Tabs + Stacked Service Cards */}
-      {serviceTabs.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1160px] px-6 pb-20 pt-2 md:pb-24">
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[200px_1fr] lg:gap-12">
-            {/* Left Sticky Tab Navigation */}
-            <aside className="lg:sticky lg:top-[110px]">
-              <nav
-                aria-label="Service offerings"
-                className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0"
-              >
-                {serviceTabs.map((tab, idx) => {
-                  const label =
-                    tab.tabName?.trim() || tab.heading?.trim() || `Item ${idx + 1}`;
-                  const active = idx === activeTabIndex;
-                  return (
-                    <button
-                      key={`${label}-${idx}`}
-                      type="button"
-                      onClick={() => scrollToTab(idx)}
-                      className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-left text-[13.5px] transition-all lg:rounded-none lg:border-l-2 lg:px-4 lg:py-2.5 lg:whitespace-normal ${active
-                        ? "bg-[#111111] font-semibold text-white lg:border-[#111111] lg:bg-transparent lg:text-[#111111]"
-                        : "border border-black/10 bg-white/80 font-medium text-[#6f6f6f] hover:text-[#111111] lg:border-0 lg:border-l lg:border-black/[0.08] lg:bg-transparent"
-                        }`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </nav>
-            </aside>
+      {/* 2. Sub-Services Grid (when this service has child sub-services) */}
+      {subServices.length > 0 && service.slug && (
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-2 md:px-10 md:pb-20">
+          <div className="mb-8 text-center">
+            <h2 className="text-[#111111]">
+              <span className="block text-[28px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[36px]">
+                Explore Our
+              </span>
+              <span className="font-serif-italic mt-1 block text-[30px] font-normal leading-[1.15] md:text-[38px]">
+                {badgeText} Services.
+              </span>
+            </h2>
+          </div>
 
-            {/* Right Stacked Service Cards */}
-            <div className="flex flex-col gap-5">
-              {serviceTabs.map((tab, idx) => {
-                const heading = tab.heading?.trim() || tab.tabName?.trim() || "";
-                const description = tab.description?.trim() || "";
-                const tags = (tab.tags ?? [])
-                  .map((t) => t?.trim())
-                  .filter((t): t is string => Boolean(t));
-
-                return (
-                  <div
-                    key={`${heading}-${idx}`}
-                    ref={(el) => {
-                      cardRefs.current[idx] = el;
-                    }}
-                    className={`rounded-[18px] border bg-white/85 px-7 py-6 backdrop-blur-sm transition-all duration-300 md:px-8 md:py-7 ${idx === activeTabIndex
-                      ? "border-black/[0.12] shadow-[0_10px_30px_rgba(0,0,0,0.045)]"
-                      : "border-black/[0.06] shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-black/[0.11]"
-                      }`}
-                  >
-                    {heading && (
-                      <h2 className="text-[20px] font-bold leading-[1.3] tracking-[-0.015em] text-[#111111] md:text-[22px]">
-                        {heading}
-                      </h2>
-                    )}
-
-                    {description && (
-                      <p className="mt-2.5 text-[14px] font-normal leading-[23px] text-[#6f6f6f] md:text-[14.5px]">
-                        {description}
-                      </p>
-                    )}
-
-                    {tags.length > 0 && (
-                      <div className="mt-5 flex flex-wrap gap-2">
-                        {tags.map((tag, tIdx) => (
-                          <span
-                            key={`${tag}-${tIdx}`}
-                            className="rounded-full border border-black/[0.06] bg-[#f7f7f8] px-3.5 py-1 text-[11.5px] font-medium text-[#4a4a4a]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {subServices.map((sub, idx) => {
+              const subDesc =
+                sub.heroDescription?.trim() ||
+                stripHtml(sub.servicesPara1) ||
+                sub.servicesHeading?.trim() ||
+                "";
+              const subImg = buildCdnUrl(
+                sub.servicesAvatar || sub.servicesCover || sub.servicesImg1
+              );
+              const tints = [
+                "from-[#f5f8ff] to-[#eef3fc]",
+                "from-[#f4f9f6] to-[#eaf4ee]",
+                "from-[#fff8f1] to-[#faf0e4]",
+                "from-[#f9f5fd] to-[#f1eaf9]",
+              ];
+              return (
+                <Link
+                  key={sub.id}
+                  href={`/services/${service.slug}/${sub.slug}`}
+                  className={`group flex flex-col justify-between rounded-[20px] border border-black/[0.06] bg-gradient-to-br p-6 shadow-[0_6px_24px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:border-black/15 hover:shadow-[0_18px_40px_rgba(0,0,0,0.08)] ${tints[idx % tints.length]}`}
+                >
+                  <div>
+                    {subImg && (
+                      <div className="mb-4 aspect-[16/9] w-full overflow-hidden rounded-[14px] bg-white/80">
+                        <img
+                          src={subImg}
+                          alt={sub.servicesName || "Sub-service"}
+                          loading="lazy"
+                          className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
                       </div>
                     )}
+                    <h3 className="text-[19px] font-bold leading-[1.3] text-[#111111]">
+                      {sub.servicesName}
+                    </h3>
+                    {subDesc && (
+                      <p className="mt-2 line-clamp-3 text-[14px] leading-[22px] text-[#555555]">
+                        {subDesc}
+                      </p>
+                    )}
                   </div>
-                );
-              })}
-            </div>
+                  <div className="mt-5 flex items-center justify-between border-t border-black/[0.06] pt-4 text-[13.5px] font-semibold text-[#111111]">
+                    <span>View Details</span>
+                    <span className="transition-transform duration-300 group-hover:translate-x-1">
+                      ↗
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
       )}
 
+      {/* 2B. Dynamic Content Blocks (Title, Description, List, Table, Image) */}
+      {hasContentBlocks && (
+        <ServiceContentBlocks
+          blocks={service.contentBlocks}
+          extraSections={[
+            ...(trustedBrands.length > 0
+              ? [{ id: "trusted-brands", label: "Trusted Brands" }]
+              : []),
+            ...(experts.length > 0
+              ? [{ id: "service-team", label: "Our Team" }]
+              : []),
+            ...(faqs.length > 0 ? [{ id: "service-faqs", label: "FAQs" }] : []),
+          ]}
+        />
+      )}
+
       {/* 3. Trusted By Brands */}
       {trustedBrands.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1200px] px-6 py-16 md:py-20">
+        <section
+          id="trusted-brands"
+          className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 py-16 md:px-10 md:py-20"
+        >
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[40px]">
@@ -330,7 +380,10 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
 
       {/* 4. The People Behind / Team Experts */}
       {experts.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1160px] px-6 py-16 md:py-20">
+        <section
+          id="service-team"
+          className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 py-16 md:px-10 md:py-20"
+        >
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[40px]">
@@ -342,60 +395,27 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
             </h2>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-5">
-            {experts.map((member) => {
-              const photo = buildCdnUrl(
-                member.memberCover || member.memberAvatar
-              );
-              const name = member.memberName?.trim() || "Team Member";
-              const cardContent = (
-                <div className="group relative aspect-[4/4.85] w-[220px] overflow-hidden rounded-[16px] bg-[#ebe6df] shadow-[0_10px_28px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.06] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_22px_46px_rgba(0,0,0,0.16)] sm:w-[235px]">
-                  {photo ? (
-                    <img
-                      src={photo}
-                      alt={name}
-                      loading="lazy"
-                      className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex size-full items-center justify-center text-[32px] font-bold text-[#111111]/30">
-                      {name.slice(0, 1).toUpperCase()}
-                    </div>
-                  )}
-
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[50%] bg-gradient-to-t from-black/85 via-black/40 to-transparent"
-                  />
-
-                  <div className="absolute inset-x-0 bottom-0 px-4 pb-3.5 pt-6 text-left">
-                    <p className="text-[14.5px] font-semibold leading-[1.3] text-white">
-                      {name}
-                    </p>
-                    {member.memberDesignation && (
-                      <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.35] text-white/80">
-                        {member.memberDesignation}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              );
-
-              return member.slug ? (
-                <Link key={member.id} href={`/team/${member.slug}`}>
-                  {cardContent}
-                </Link>
-              ) : (
-                <div key={member.id}>{cardContent}</div>
-              );
-            })}
-          </div>
+          <ul className="mx-auto grid max-w-[1320px] grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {experts.map((member, idx) => (
+              <Team3DCard
+                key={member.id}
+                slug={member.slug}
+                name={member.memberName?.trim() || "Team Member"}
+                designation={member.memberDesignation}
+                img={buildCdnUrl(member.memberCover || member.memberAvatar)}
+                index={idx}
+              />
+            ))}
+          </ul>
         </section>
       )}
 
       {/* 5. FAQ Accordion Section */}
       {faqs.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[960px] px-6 pb-16 pt-14 md:pb-24 md:pt-20">
+        <section
+          id="service-faqs"
+          className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 pb-16 pt-14 md:px-10 md:pb-24 md:pt-20"
+        >
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[42px]">

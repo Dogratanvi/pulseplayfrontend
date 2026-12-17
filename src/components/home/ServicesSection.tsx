@@ -226,6 +226,7 @@ export function ServicesSection() {
         id: svc.id,
         title: svc.servicesName?.trim() || "Service",
         description:
+          svc.heroDescription?.trim() ||
           svc.servicesHeading?.trim() ||
           stripHtml(svc.servicesPara1) ||
           svc.capabilitiesDescription?.trim() ||

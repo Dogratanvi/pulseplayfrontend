@@ -72,7 +72,7 @@ export function ServicesLandingClient() {
       <AmbientPastelBg />
 
       {/* Hero */}
-      <section className="relative z-10 mx-auto flex max-w-[1520px] flex-col items-center gap-[20px] px-6 pb-12 pt-10 text-center md:pt-14">
+      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center gap-[20px] px-6 pb-12 pt-10 text-center md:px-10 md:pt-14">
         <span className="rounded-full border border-[#e2dcd0] bg-white/85 px-[15px] py-[6px] text-[12px] font-medium tracking-[0.8px] text-[#111218] uppercase backdrop-blur-sm">
           Services
         </span>
@@ -97,7 +97,7 @@ export function ServicesLandingClient() {
       </section>
 
       {/* Main Services Grid */}
-      <section className="relative z-10 mx-auto max-w-[1520px] px-6 pb-20 pt-2">
+      <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 pt-2 md:px-10">
         {loading && mainServices.length === 0 ? (
           <div className="grid grid-cols-1 gap-[20px] md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, idx) => (
@@ -130,14 +130,15 @@ export function ServicesLandingClient() {
             {mainServices.map((service, idx) => {
               const gradient = CARD_GRADIENTS[idx % CARD_GRADIENTS.length];
               const desc =
+                service.heroDescription?.trim() ||
                 service.servicesHeading?.trim() ||
                 stripHtml(service.servicesPara1) ||
                 service.capabilitiesDescription?.trim() ||
                 "";
               const coverImg = buildCdnUrl(
-                service.servicesCover ||
-                service.servicesImg1 ||
-                service.servicesAvatar
+                service.servicesAvatar ||
+                  service.servicesCover ||
+                  service.servicesImg1
               );
               const capabilityTags = (service.capabilities ?? [])
                 .map((c) => c.label?.trim())
@@ -191,18 +192,44 @@ export function ServicesLandingClient() {
                       </p>
                     )}
 
-                    {/* Main service's own capability tags only (sub-services are shown inside the main service detail page) */}
-                    {capabilityTags.length > 0 && (
+                    {/* Child sub-services pills (direct links to sub-service detail pages) or capability tags fallback */}
+                    {childSubServices.length > 0 ? (
                       <div className="mt-5 flex flex-wrap gap-2">
-                        {capabilityTags.slice(0, 4).map((tag, tIdx) => (
-                          <span
-                            key={`${tag}-${tIdx}`}
-                            className="rounded-full border border-black/[0.08] bg-white/75 px-3 py-1 text-[12px] font-medium text-[#111218]"
+                        {childSubServices.slice(0, 4).map((sub) => (
+                          <Link
+                            key={sub.id}
+                            href={
+                              sub.slug
+                                ? `/services/${service.slug}/${sub.slug}`
+                                : `/services/${service.slug}`
+                            }
+                            className="rounded-full border border-black/[0.08] bg-white/80 px-3 py-1 text-[12px] font-medium text-[#111218] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
                           >
-                            {tag}
-                          </span>
+                            {sub.servicesName}
+                          </Link>
                         ))}
+                        {childSubServices.length > 4 && (
+                          <Link
+                            href={`/services/${service.slug}`}
+                            className="rounded-full border border-black/[0.08] bg-black/[0.05] px-3 py-1 text-[12px] font-semibold text-[#111218] transition hover:bg-black/[0.1]"
+                          >
+                            +{childSubServices.length - 4} more
+                          </Link>
+                        )}
                       </div>
+                    ) : (
+                      capabilityTags.length > 0 && (
+                        <div className="mt-5 flex flex-wrap gap-2">
+                          {capabilityTags.slice(0, 4).map((tag, tIdx) => (
+                            <span
+                              key={`${tag}-${tIdx}`}
+                              className="rounded-full border border-black/[0.08] bg-white/75 px-3 py-1 text-[12px] font-medium text-[#111218]"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )
                     )}
                   </div>
 
@@ -265,7 +292,7 @@ export function ServicesLandingClient() {
 
       {/* Process Section matching Figma 62:4607 */}
       <section className="relative z-10 w-full border-t border-black/[0.06] bg-white py-[80px]">
-        <div className="mx-auto max-w-[1520px] px-6">
+        <div className="mx-auto max-w-[1440px] px-6 md:px-10">
           <div className="mx-auto mb-12 flex max-w-[780px] flex-col items-center gap-3 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">

@@ -8,6 +8,7 @@ import {
   useSingleClientBySlug,
 } from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
+import { Team3DCard } from "@/components/team/TeamListingClient";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { getClientIndustries } from "@/lib/caseStudies";
 import { buildCdnUrl, extractYouTubeId, stripHtml } from "@/lib/media";
@@ -781,49 +782,18 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-            {workedTeam.slice(0, 5).map((member) => {
-              const cardContent = (
-                <>
-                  <div className="aspect-[4/4.6] w-full overflow-hidden rounded-[16px] bg-[#f2f2f2]">
-                    {member.photo ? (
-                      <img
-                        src={member.photo}
-                        alt={member.name}
-                        className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex size-full items-center justify-center text-[22px] font-semibold text-[#6f6f6f]">
-                        {member.name.charAt(0)}
-                      </div>
-                    )}
-                  </div>
-                  <h3 className="mt-2.5 text-[13.5px] font-semibold text-[#111111]">
-                    {member.name}
-                  </h3>
-                  {member.role && (
-                    <p className="mt-0.5 text-[11.5px] text-[#777777]">
-                      {member.role}
-                    </p>
-                  )}
-                </>
-              );
-
-              return member.slug ? (
-                <Link
-                  key={member.id}
-                  href={`/team/${member.slug}`}
-                  className="group flex flex-col"
-                >
-                  {cardContent}
-                </Link>
-              ) : (
-                <div key={member.id} className="group flex flex-col">
-                  {cardContent}
-                </div>
-              );
-            })}
-          </div>
+          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {workedTeam.slice(0, 5).map((member, index) => (
+              <Team3DCard
+                key={member.id}
+                slug={member.slug}
+                name={member.name}
+                designation={member.role}
+                img={member.photo}
+                index={index}
+              />
+            ))}
+          </ul>
         </section>
       )}
 
