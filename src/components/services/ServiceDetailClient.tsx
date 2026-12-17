@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import {
   useAllActiveTeamMember,
@@ -55,8 +55,6 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
     [service?.contentBlocks]
   );
 
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
   // Resolve Trusted Brands with optional client color theme & case-study slug
   const trustedBrands = useMemo(() => {
     const raw = (service?.trustedBrands ?? []).filter(
@@ -97,14 +95,6 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
         service?.expert
       ),
     [expertsData, service, allTeamData]
-  );
-
-  const faqs = useMemo(
-    () =>
-      (service?.faqs ?? []).filter(
-        (f) => f?.question?.trim() && f?.answer?.trim()
-      ),
-    [service]
   );
 
   if (loading && !service) {
@@ -307,18 +297,7 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
 
       {/* 2B. Dynamic Content Blocks (Title, Description, List, Table, Image) */}
       {hasContentBlocks && (
-        <ServiceContentBlocks
-          blocks={service.contentBlocks}
-          extraSections={[
-            ...(trustedBrands.length > 0
-              ? [{ id: "trusted-brands", label: "Trusted Brands" }]
-              : []),
-            ...(experts.length > 0
-              ? [{ id: "service-team", label: "Our Team" }]
-              : []),
-            ...(faqs.length > 0 ? [{ id: "service-faqs", label: "FAQs" }] : []),
-          ]}
-        />
+        <ServiceContentBlocks blocks={service.contentBlocks} hideSidebar />
       )}
 
       {/* 3. Trusted By Brands */}
@@ -407,106 +386,6 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
               />
             ))}
           </ul>
-        </section>
-      )}
-
-      {/* 5. FAQ Accordion Section */}
-      {faqs.length > 0 && (
-        <section
-          id="service-faqs"
-          className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 pb-16 pt-14 md:px-10 md:pb-24 md:pt-20"
-        >
-          <div className="mb-10 text-center">
-            <h2 className="text-[#111111]">
-              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[42px]">
-                {service.faqHeading?.trim() || "Everything You Need to Know,"}
-              </span>
-              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px]">
-                {service.faqSubHeading?.trim() || "All in One Place."}
-              </span>
-            </h2>
-            {service.faqDescription?.trim() && (
-              <p className="mx-auto mt-3.5 max-w-[660px] text-[14.5px] leading-[24px] text-[#6f6f6f] md:text-[15.5px]">
-                {service.faqDescription.trim()}
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-col divide-y divide-black/[0.06]">
-            {faqs.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              const num = String(idx + 1).padStart(2, "0");
-              return (
-                <div
-                  key={`${faq.question}-${idx}`}
-                  className={`transition-colors ${isOpen
-                    ? "my-1.5 rounded-[16px] border border-black/[0.05] bg-[#f7f7f8] px-5 py-4 md:px-6 md:py-5"
-                    : "px-3 py-4 md:px-4 md:py-5"
-                    }`}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
-                  >
-                    <div className="flex items-start gap-4">
-                      <span className="mt-0.5 text-[12px] font-semibold text-[#a0a0a0]">
-                        {num}
-                      </span>
-                      <span className="text-[15px] font-semibold leading-[1.4] text-[#111111] md:text-[16px]">
-                        {faq.question}
-                      </span>
-                    </div>
-
-                    <span
-                      aria-hidden="true"
-                      className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-colors ${isOpen
-                        ? "bg-[#111111] text-white"
-                        : "border border-black/10 bg-white text-[#555555]"
-                        }`}
-                    >
-                      {isOpen ? (
-                        <svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                        >
-                          <path
-                            d="M2.5 6h7"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                      ) : (
-                        <svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                        >
-                          <path
-                            d="M6 2.5v7M2.5 6h7"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                      )}
-                    </span>
-                  </button>
-
-                  {isOpen && (
-                    <p className="mt-3 pl-8 pr-10 text-[14px] leading-[23px] text-[#6f6f6f] md:text-[14.5px]">
-                      {faq.answer}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
         </section>
       )}
     </div>

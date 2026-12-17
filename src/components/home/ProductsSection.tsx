@@ -256,7 +256,7 @@ export function ProductsSection() {
         />
       </div>
 
-      <div className="relative z-10 mx-auto flex max-w-[1200px] flex-col items-center gap-[30px] px-6">
+      <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center gap-[30px] px-6 md:px-10">
         <Reveal
           variant="up"
           className="flex max-w-[900px] flex-col items-center gap-[15px] text-center"

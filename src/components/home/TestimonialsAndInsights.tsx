@@ -736,7 +736,7 @@ export function TestimonialsAndInsights() {
         aria-labelledby="insights-heading"
         className="w-full bg-white py-[80px] xl:py-[110px]"
       >
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-[40px] px-6">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-[40px] px-6 md:px-10">
           <Reveal
             variant="blur"
             className="flex max-w-[900px] flex-col items-center gap-[15px] text-center"

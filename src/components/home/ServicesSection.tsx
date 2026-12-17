@@ -252,7 +252,7 @@ export function ServicesSection() {
       aria-labelledby="services-heading"
       className="relative w-full overflow-hidden bg-white pb-[80px] pt-[40px] xl:pb-[120px]"
     >
-      <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-[40px] px-6">
+      <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-[40px] px-6 md:px-10">
         <Reveal
           variant="up"
           className="flex max-w-[900px] flex-col items-center gap-[15px] text-center"

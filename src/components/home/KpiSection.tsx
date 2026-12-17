@@ -1,3 +1,14 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useMotionTemplate,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { ActionPill } from "./ActionPill";
 import { CountUpNumber } from "./CountUpNumber";
 import {
@@ -15,12 +26,57 @@ const KPIS = [
 ];
 
 export function KpiSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+  const [initialInset, setInitialInset] = useState(40);
+
+  useEffect(() => {
+    const computeInset = () => {
+      const vw = window.innerWidth;
+      if (vw >= 1600) {
+        setInitialInset(Math.round((vw - 1520) / 2));
+      } else if (vw >= 768) {
+        setInitialInset(40);
+      } else {
+        setInitialInset(24);
+      }
+    };
+    computeInset();
+    window.addEventListener("resize", computeInset);
+    return () => window.removeEventListener("resize", computeInset);
+  }, []);
+
+  const { scrollYProgress: enterProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start 88%", "start 18%"],
+  });
+
+  const smoothEnter = useSpring(enterProgress, {
+    stiffness: 120,
+    damping: 24,
+    mass: 0.5,
+  });
+
+  const sideInset = useTransform(smoothEnter, [0, 1], [initialInset, 0]);
+  const borderRadius = useTransform(smoothEnter, [0, 1], [32, 0]);
+  const bgClipPath = useMotionTemplate`inset(0px ${sideInset}px 0px ${sideInset}px round ${borderRadius}px)`;
+
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="kpi-heading"
-      className="w-full bg-white px-6 py-[72px] md:px-10 xl:py-[120px]"
+      className="w-full bg-white py-[72px] xl:py-[120px]"
     >
-      <div className="relative mx-auto flex min-h-[620px] max-w-[1520px] flex-col items-center justify-center overflow-hidden rounded-[32px] border border-[rgba(17,17,17,0.05)] bg-gradient-to-b from-white via-white via-[35%] to-[#faf8f6] px-6 py-[80px] md:min-h-[756px] md:px-12">
+      <motion.div
+        style={
+          reduceMotion
+            ? undefined
+            : {
+                clipPath: bgClipPath,
+              }
+        }
+        className="relative flex min-h-[620px] w-full flex-col items-center justify-center overflow-hidden border-y border-[rgba(17,17,17,0.05)] bg-gradient-to-b from-white via-white via-[35%] to-[#faf8f6] px-6 py-[80px] md:min-h-[756px] md:px-12"
+      >
         {/* Pastel ambient glows */}
         <div
           aria-hidden="true"
@@ -118,7 +174,7 @@ export function KpiSection() {
             <ActionPill href="#contact">Collaborate With Us</ActionPill>
           </Reveal>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

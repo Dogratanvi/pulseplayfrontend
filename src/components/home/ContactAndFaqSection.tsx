@@ -20,8 +20,20 @@ const AI_ERA_POINTS = [
   },
 ];
 
-export function HomeFaqSection({ borderTop = false }: { borderTop?: boolean }) {
-  return <FaqSection supportUrlParam borderTop={borderTop} />;
+export function HomeFaqSection({
+  borderTop = false,
+  containerClassName,
+}: {
+  borderTop?: boolean;
+  containerClassName?: string;
+}) {
+  return (
+    <FaqSection
+      supportUrlParam
+      borderTop={borderTop}
+      containerClassName={containerClassName}
+    />
+  );
 }
 
 export function ContactAndFaqSection() {
@@ -33,7 +45,7 @@ export function ContactAndFaqSection() {
         aria-labelledby="contact-heading"
         className="w-full bg-white py-[80px] xl:py-[110px]"
       >
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-[48px] px-6 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-[48px] px-6 md:px-10 lg:grid-cols-2">
           <Reveal variant="blur" className="flex flex-col gap-[24px]">
             <h2 id="contact-heading" className="text-[#111111]">
               <AnimatedSplitText
@@ -76,7 +88,7 @@ export function ContactAndFaqSection() {
       </section>
 
       {/* FAQs Section */}
-      <HomeFaqSection />
+      <HomeFaqSection containerClassName="max-w-[1440px] px-6 md:px-10" />
     </>
   );
 }

@@ -35,11 +35,13 @@ export interface ExtraNavSection {
 interface ServiceContentBlocksProps {
   blocks?: (ServiceContentBlock | null)[] | null;
   extraSections?: ExtraNavSection[];
+  hideSidebar?: boolean;
 }
 
 export function ServiceContentBlocks({
   blocks,
   extraSections = [],
+  hideSidebar = false,
 }: ServiceContentBlocksProps) {
   const reduceMotion = useReducedMotion();
 
@@ -116,7 +118,7 @@ export function ServiceContentBlocks({
     return { blockAnchorMap: map, navItems: items };
   }, [validBlocks, extraSections]);
 
-  const showSidebar = navItems.length >= 1;
+  const showSidebar = !hideSidebar && navItems.length >= 1;
   const [activeId, setActiveId] = useState<string>(() => navItems[0]?.id ?? "");
   const isClickScrollingRef = useRef(false);
   const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -531,7 +533,7 @@ export function ServiceContentBlocks({
           <div className="min-w-0">{contentBody}</div>
         </div>
       ) : (
-        <div className="mx-auto max-w-[1040px]">{contentBody}</div>
+        <div className="w-full">{contentBody}</div>
       )}
     </section>
   );

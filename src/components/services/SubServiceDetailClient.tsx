@@ -216,13 +216,13 @@ export function SubServiceDetailClient({
             (brand.value && c.id === brand.value) ||
             (brand.label &&
               c.projectName?.trim().toLowerCase() ===
-                brand.label.trim().toLowerCase())
+              brand.label.trim().toLowerCase())
         );
         const logoUrl = buildCdnUrl(
           brand.logo ||
-            matchedClient?.projectLogoTransparent ||
-            matchedClient?.projectLogo ||
-            matchedClient?.sliderImage
+          matchedClient?.projectLogoTransparent ||
+          matchedClient?.projectLogo ||
+          matchedClient?.sliderImage
         );
         return {
           key: brand.value || brand.label || String(idx),
@@ -239,8 +239,8 @@ export function SubServiceDetailClient({
       label: client.projectName?.trim() || "Brand",
       logoUrl: buildCdnUrl(
         client.projectLogoTransparent ||
-          client.projectLogo ||
-          client.sliderImage
+        client.projectLogo ||
+        client.sliderImage
       ),
       bgColor: client.clientColorTheme?.trim() || "#ffffff",
       slug: client.slug?.trim() || null,
@@ -477,10 +477,6 @@ export function SubServiceDetailClient({
             ...(trustedBrands.length > 0
               ? [{ id: "trusted-brands", label: "Trusted Brands" }]
               : []),
-            ...(experts.length > 0
-              ? [{ id: "service-team", label: "Our Team" }]
-              : []),
-            ...(faqs.length > 0 ? [{ id: "service-faqs", label: "FAQs" }] : []),
           ]}
         />
       )}
@@ -648,7 +644,7 @@ export function SubServiceDetailClient({
       {faqs.length > 0 && (
         <section
           id="service-faqs"
-          className="relative z-10 mx-auto max-w-[1120px] scroll-mt-[112px] px-6 py-16 md:px-10 md:py-20"
+          className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 py-16 md:px-10 md:py-20"
         >
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
@@ -673,11 +669,10 @@ export function SubServiceDetailClient({
               return (
                 <div
                   key={`${faq.question}-${idx}`}
-                  className={`transition-colors ${
-                    isOpen
+                  className={`transition-colors ${isOpen
                       ? "my-1.5 rounded-[18px] border border-black/[0.06] bg-[#f7f7f9] px-5 py-4 md:px-6 md:py-5"
                       : "px-3 py-4 md:px-4 md:py-5"
-                  }`}
+                    }`}
                 >
                   <button
                     type="button"
@@ -696,11 +691,10 @@ export function SubServiceDetailClient({
 
                     <span
                       aria-hidden="true"
-                      className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-colors ${
-                        isOpen
+                      className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-colors ${isOpen
                           ? "bg-[#111111] text-white"
                           : "border border-black/10 bg-white text-[#555555]"
-                      }`}
+                        }`}
                     >
                       {isOpen ? (
                         <svg

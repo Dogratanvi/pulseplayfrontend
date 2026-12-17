@@ -49,6 +49,7 @@ interface FaqSectionProps {
   supportUrlParam?: boolean;
   borderTop?: boolean;
   className?: string;
+  containerClassName?: string;
 }
 
 export function FaqSection({
@@ -59,6 +60,7 @@ export function FaqSection({
   supportUrlParam = false,
   borderTop = false,
   className = "",
+  containerClassName = "max-w-[1440px] px-6 md:px-10",
 }: FaqSectionProps) {
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -83,7 +85,9 @@ export function FaqSection({
         borderTop ? "border-t border-black/[0.06]" : ""
       } ${className}`}
     >
-      <div className="mx-auto flex max-w-[960px] flex-col items-center gap-[42px] px-6">
+      <div
+        className={`mx-auto flex flex-col items-center gap-[42px] ${containerClassName}`}
+      >
         <div className="flex flex-col items-center gap-3 text-center">
           <h2 id="faq-heading" className="text-[#111111]">
             <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
