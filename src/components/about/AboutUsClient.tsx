@@ -11,6 +11,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
+import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -1207,124 +1208,419 @@ function FunctionsScrollSection() {
   );
 }
 
+interface HistoryMilestone {
+  date: string;
+  year: string;
+  title: string;
+  image: string;
+  pinColor: string;
+  isLogo?: boolean;
+}
+
+const HISTORY_MILESTONES: HistoryMilestone[] = [
+  {
+    date: "January",
+    year: "2021",
+    title: "Register as a Private Limited Company",
+    image: "/images/register-company.png",
+    pinColor: "#EB572A",
+    isLogo: true,
+  },
+  {
+    date: "29 April",
+    year: "2021",
+    title: "Open For Business",
+    image: "/images/open-for-business.png",
+    pinColor: "#3B1E17",
+  },
+  {
+    date: "29th April",
+    year: "2022",
+    title: "Launched Himalayas Digital",
+    image: "/images/launhed-himalay.png",
+    pinColor: "#FACC15",
+  },
+  {
+    date: "29th April",
+    year: "2022",
+    title: "PulsePlayer 1",
+    image: "/images/pulseplay1.png",
+    pinColor: "#111111",
+  },
+  {
+    date: "October",
+    year: "2022",
+    title: "Annual PulsePlayers Picnic",
+    image: "/images/annunal-puselplay-picnic.png",
+    pinColor: "#EB572A",
+  },
+  {
+    date: "October",
+    year: "2022",
+    title: "Diwali Celebrations",
+    image: "/images/diwali-celebration-2022.png",
+    pinColor: "#111111",
+  },
+  {
+    date: "25th December",
+    year: "2022",
+    title: "Secret Santa - Christmas Party",
+    image: "/images/secret-santa-2022.png",
+    pinColor: "#EB572A",
+  },
+  {
+    date: "31st December",
+    year: "2022",
+    title: "New Year Celebration",
+    image: "/images/new-year-2022.png",
+    pinColor: "#111111",
+  },
+  {
+    date: "29th April",
+    year: "2023",
+    title: "PulsePlayers - 2",
+    image: "/images/pulseplay2023.png",
+    pinColor: "#EB572A",
+  },
+  {
+    date: "10th June",
+    year: "2023",
+    title: "Annual PulsePlayers Picnic",
+    image: "/images/annual-picnic-2023.png",
+    pinColor: "#111111",
+  },
+  {
+    date: "12th November",
+    year: "2023",
+    title: "Diwali Celebrations",
+    image: "/images/Diwali-celebration-2023.png",
+    pinColor: "#EB572A",
+  },
+  {
+    date: "25th December",
+    year: "2023",
+    title: "Secret Santa - Christmas Party",
+    image: "/images/secret-santa-2023.png",
+    pinColor: "#111111",
+  },
+  {
+    date: "31st December",
+    year: "2023",
+    title: "New Year Celebration",
+    image: "/images/new-year-2023.png",
+    pinColor: "#EB572A",
+  },
+  {
+    date: "29th April",
+    year: "2024",
+    title: "PulsePlayers - 3",
+    image: "/images/pulseplay2024.png",
+    pinColor: "#111111",
+  },
+];
+
+function HistoryTimelineSlider() {
+  const reduceMotion = useReducedMotion();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
+  const manualLockRef = useRef(false);
+  const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    let rafId = 0;
+    let lastTime = performance.now();
+    const speedPxPerSec = 52;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const el = trackRef.current;
+      if (el && !pausedRef.current && !manualLockRef.current) {
+        const halfWidth = el.scrollWidth / 2;
+        if (halfWidth > 0) {
+          el.scrollLeft += speedPxPerSec * dt;
+          if (el.scrollLeft >= halfWidth) {
+            el.scrollLeft -= halfWidth;
+          }
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (lockTimerRef.current) clearTimeout(lockTimerRef.current);
+    };
+  }, [reduceMotion]);
+
+  const handleStep = (direction: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const halfWidth = el.scrollWidth / 2;
+    const step = 348;
+
+    manualLockRef.current = true;
+    if (lockTimerRef.current) clearTimeout(lockTimerRef.current);
+
+    if (direction === -1 && el.scrollLeft <= step && halfWidth > 0) {
+      el.scrollLeft += halfWidth;
+    } else if (direction === 1 && el.scrollLeft >= halfWidth - step && halfWidth > 0) {
+      el.scrollLeft -= halfWidth;
+    }
+
+    el.scrollBy({ left: direction * step, behavior: "smooth" });
+    lockTimerRef.current = setTimeout(() => {
+      manualLockRef.current = false;
+    }, 550);
+  };
+
+  const loopItems = [...HISTORY_MILESTONES, ...HISTORY_MILESTONES];
+
+  return (
+    <section className="relative z-10 w-full overflow-hidden py-14 md:py-20">
+      <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+        <div className="mx-auto flex max-w-[740px] flex-col items-center text-center">
+          <span className="mb-4 inline-flex items-center rounded-full border border-black/[0.06] bg-white px-4 py-1 text-[11.5px] font-medium text-[#333333] shadow-[0_2px_10px_rgba(0,0,0,0.05)]">
+            Journey
+          </span>
+          <h2 className="text-[#111111]">
+            <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[42px]">
+              Our Story,
+            </span>
+            <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px]">
+              One Milestone at a Time.
+            </span>
+          </h2>
+          <p className="mt-3.5 max-w-[620px] text-[14px] leading-[23px] text-[#6f6f6f] md:text-[15px] md:leading-[25px]">
+            Every milestone tells a story of ambition, collaboration, and
+            growth. Explore our journey as we&apos;ve evolved, embraced
+            innovation, built meaningful partnerships, and created lasting
+            impact along the way.
+          </p>
+        </div>
+      </div>
+
+      {/* Slider Wrapper with Left/Right Arrows & Hover Pause */}
+      <div
+        className="relative mt-12 w-full"
+        onMouseEnter={() => {
+          pausedRef.current = true;
+        }}
+        onMouseLeave={() => {
+          pausedRef.current = false;
+        }}
+      >
+        {/* Horizontal Timeline Wire */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-[14px] z-0 h-px bg-black/[0.08]"
+        />
+
+        {/* Left Arrow Button */}
+        <button
+          type="button"
+          onClick={() => handleStep(-1)}
+          aria-label="Previous milestone"
+          className="absolute left-3 top-1/2 z-20 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/[0.1] bg-white/95 text-[#111111] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-sm transition hover:scale-105 hover:bg-[#111111] hover:text-white md:left-6"
+        >
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M12.5 5L7.5 10L12.5 15"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        {/* Right Arrow Button */}
+        <button
+          type="button"
+          onClick={() => handleStep(1)}
+          aria-label="Next milestone"
+          className="absolute right-3 top-1/2 z-20 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/[0.1] bg-white/95 text-[#111111] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-sm transition hover:scale-105 hover:bg-[#111111] hover:text-white md:right-6"
+        >
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M7.5 5L12.5 10L7.5 15"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        {/* Scrollable Track */}
+        <div
+          ref={trackRef}
+          className="flex gap-7 overflow-x-auto px-6 pb-6 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:gap-9 md:px-14"
+        >
+          {loopItems.map((item, idx) => (
+            <article
+              key={`${item.year}-${item.title}-${idx}`}
+              className="relative flex w-[290px] shrink-0 flex-col items-center sm:w-[316px]"
+            >
+              {/* Hanging Clip / Pin */}
+              <div
+                className="relative z-10 flex h-8 w-6 items-start justify-center rounded-t-[3px] pt-1.5 shadow-xs"
+                style={{ backgroundColor: item.pinColor }}
+              >
+                <span className="size-2 rounded-full bg-white" />
+              </div>
+
+              {/* Cream Milestone Card */}
+              <div className="flex w-full flex-col rounded-[12px] border border-black/[0.05] bg-[#F5EED8] p-5 shadow-[0_10px_28px_-14px_rgba(17,17,17,0.14)] transition-transform duration-300 hover:-translate-y-1">
+                <span className="text-[12px] font-medium text-[#4b4e54]">
+                  {item.date}
+                </span>
+                <p className="mt-0.5 text-[36px] font-extrabold leading-none tracking-[-0.03em] text-[#0E2A1A]">
+                  {item.year}
+                </p>
+
+                {/* Subtle vertical tick marks matching Figma */}
+                <div
+                  aria-hidden="true"
+                  className="my-4 flex items-center justify-between px-0.5 opacity-25"
+                >
+                  {Array.from({ length: 12 }).map((_, tIdx) => (
+                    <span
+                      key={tIdx}
+                      className="h-3.5 w-px bg-[#8c8266]"
+                    />
+                  ))}
+                </div>
+
+                <h3 className="mb-3 line-clamp-1 text-[12.5px] font-medium text-[#4b4e54]">
+                  {item.title}
+                </h3>
+
+                <div className="aspect-[16/10] w-full overflow-hidden rounded-[8px] border border-black/[0.05] bg-white">
+                  <img
+                    src={item.image}
+                    alt={`${item.title} (${item.date} ${item.year})`}
+                    loading="lazy"
+                    className={
+                      item.isLogo
+                        ? "size-full object-contain p-2"
+                        : "size-full object-cover"
+                    }
+                  />
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function AboutUsClient() {
   const reduceMotion = useReducedMotion();
-
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
-
-  const togglePlay = () => {
-    const vid = videoRef.current;
-    if (!vid) return;
-    if (vid.paused) {
-      vid.play().catch(() => { });
-      setIsPlaying(true);
-    } else {
-      vid.pause();
-      setIsPlaying(false);
-    }
-  };
-
-  const toggleMute = () => {
-    const vid = videoRef.current;
-    if (!vid) return;
-    vid.muted = !vid.muted;
-    setIsMuted(vid.muted);
-  };
 
   return (
     <div className="relative w-full overflow-x-clip bg-white">
       <AmbientPastelBg />
 
-      {/* 1. Hero Section + Video + Stats */}
-      <section className="relative z-10 mx-auto max-w-[1520px] px-6 pb-16 pt-12 md:px-10 md:pb-20 md:pt-16">
+      {/* 1. Top Hero Section — We're PulsePlay Digital + Founded in 2021 */}
+      <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-10 md:px-10 md:pb-24 md:pt-14">
         <motion.div
-          className="mx-auto flex max-w-[860px] flex-col items-center text-center"
-          initial={reduceMotion ? undefined : { opacity: 0, y: 24 }}
+          initial={reduceMotion ? undefined : { opacity: 0, y: 20 }}
           animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: EASE_OUT }}
+          transition={{ duration: 0.6, ease: EASE_OUT }}
         >
-          <span className="mb-5 inline-flex items-center rounded-full border border-black/[0.06] bg-white/95 px-4 py-1.5 text-[11.5px] font-medium tracking-[0.02em] text-[#333333] shadow-[0_3px_14px_rgba(0,0,0,0.06)] backdrop-blur-sm">
-            About PulsePlay Digital
-          </span>
-
-          <h1 className="text-[#111111]">
-            <span className="block text-[36px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[50px] xl:text-[58px]">
-              We Imagine What&apos;s Next.
-            </span>
-            <span className="font-serif-italic mt-1 block text-[38px] font-normal leading-[1.15] md:text-[52px] xl:text-[58px]">
-              We Build What Moves You Forward.
-            </span>
+          <h1 className="text-[36px] font-bold leading-[1.15] tracking-[-0.025em] text-[#111111] md:text-[48px] xl:text-[54px]">
+            We&apos;re PulsePlay Digital
           </h1>
-
-          <p className="mt-5 max-w-[760px] text-[14.5px] font-normal leading-[25px] text-[#6f6f6f] md:text-[15.5px] md:leading-[27px]">
-            PulsePlay Digital helps brands, businesses, entities, personalities
-            to build digital capital by creating human first - digital first
-            strategy; launch and stay relevant in the &ldquo;always on&rdquo;
-            digital economy by identifying, connecting, retaining, growing
-            audiences and customers. We provide tailor made solutions to achieve
-            individual dreams and brand team business objectives for Start Ups,
-            Small and Medium Businesses, MSMEs, Enterprise brands, businesses,
-            organizations and personal brands.
-          </p>
         </motion.div>
 
-        {/* Hero Video */}
+        {/* Full-Width Team Group Banner Photo */}
         <motion.div
-          className="relative mx-auto mt-10 w-full overflow-hidden rounded-[22px] border border-black/[0.08] bg-[#0f172a] shadow-[0_24px_60px_rgba(15,23,42,0.12)]"
-          initial={reduceMotion ? undefined : { opacity: 0, y: 32, scale: 0.98 }}
+          className="relative mt-7 w-full overflow-hidden rounded-[22px] border border-black/[0.06] bg-[#f4f5f7] shadow-[0_20px_56px_-20px_rgba(15,23,42,0.14)]"
+          initial={reduceMotion ? undefined : { opacity: 0, y: 28, scale: 0.99 }}
           animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.75, delay: 0.15, ease: EASE_OUT }}
+          transition={{ duration: 0.7, delay: 0.1, ease: EASE_OUT }}
         >
-          <div className="relative aspect-[16/8.6] w-full overflow-hidden">
-            <video
-              ref={videoRef}
-              src="/images/hero-section-video.mp4"
-              poster="/images/about/team-group.png"
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="h-full w-full object-cover"
+          <div className="relative aspect-[16/9] w-full overflow-hidden md:aspect-[16/8.8]">
+            <img
+              src="/images/about-team.png"
+              alt="PulsePlay Digital team in the Himalayas"
+              className="size-full object-cover"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-
-            {/* Video Playback Controls */}
-            <div className="absolute bottom-4 right-4 z-10 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={togglePlay}
-                aria-label={isPlaying ? "Pause video" : "Play video"}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-3.5 text-[12px] font-medium text-white backdrop-blur-md transition hover:bg-black/75"
-              >
-                {isPlaying ? "Pause" : "Play"}
-              </button>
-              <button
-                type="button"
-                onClick={toggleMute}
-                aria-label={isMuted ? "Unmute video" : "Mute video"}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-3.5 text-[12px] font-medium text-white backdrop-blur-md transition hover:bg-black/75"
-              >
-                {isMuted ? "Unmute" : "Mute"}
-              </button>
-            </div>
           </div>
         </motion.div>
 
-        {/* Stats Row */}
-        <motion.div
-          className="mx-auto mt-12 grid w-full grid-cols-2 divide-y divide-black/[0.06] md:grid-cols-4 md:divide-x md:divide-y-0"
-          initial={reduceMotion ? undefined : { opacity: 0, y: 20 }}
-          whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: EASE_OUT }}
-        >
-          {STATS.map((item) => (
-            <AnimatedStat key={item.label} item={item} />
-          ))}
-        </motion.div>
+        {/* Two-Column Story + Founded in 2021 + Staggered Photos */}
+        <div className="mt-14 grid grid-cols-1 items-start gap-10 md:mt-20 lg:grid-cols-2 lg:gap-14">
+          {/* Left Column: Founded in 2021 + Left Photo */}
+          <motion.div
+            className="flex flex-col items-start"
+            initial={reduceMotion ? undefined : { opacity: 0, y: 24 }}
+            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, ease: EASE_OUT }}
+          >
+            <span className="inline-flex items-center rounded-[10px] bg-[#FFD426] px-4 py-2 text-[17px] font-bold leading-none text-[#111111] md:text-[20px]">
+              Founded in 2021
+            </span>
+            <p className="mt-4 max-w-[440px] text-[14px] leading-[23px] text-[#5c5f66] md:text-[15px] md:leading-[25px]">
+              Digital &amp; Performance Marketing Company in marketing your
+              brand &amp; business to customers at scale across the digital
+              &amp; social ecosystems
+            </p>
+
+            <div className="mt-10 w-full overflow-hidden rounded-[20px] border border-black/[0.06] bg-[#f4f5f7] shadow-[0_14px_40px_-18px_rgba(15,23,42,0.12)]">
+              <img
+                src="/images/nature.png"
+                alt="PulsePlay Digital team in the Himalayan mountains"
+                className="aspect-[4/4.3] w-full object-cover"
+              />
+            </div>
+          </motion.div>
+
+          {/* Right Column: Narrative + Hire Us CTA + Right Photo */}
+          <motion.div
+            className="flex flex-col items-start"
+            initial={reduceMotion ? undefined : { opacity: 0, y: 24 }}
+            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
+          >
+            <p className="text-[14.5px] leading-[25px] text-[#4b4e54] md:text-[15.5px] md:leading-[27px]">
+              PulsePlay Digital helps brands, businesses, entities,
+              personalities to build digital capital by creating human first –
+              digital first strategy; launch and stay relevant in the
+              &ldquo;always on&rdquo; digital economy by identifying,
+              connecting, retaining, growing audiences and customers. We
+              provide tailor made solutions to achieve individual dreams and
+              brand team business objectives for Start Ups, Small and Medium
+              Businesses, MSMEs, Enterprise brands, businesses, organizations
+              and personal brands.
+            </p>
+
+            <div className="mt-6">
+              <ActionPill href="/contact" className="h-[42px] px-6 text-[13.5px]">
+                Hire Us
+              </ActionPill>
+            </div>
+
+            <div className="mt-10 w-full overflow-hidden rounded-[20px] border border-black/[0.06] bg-[#f4f5f7] shadow-[0_14px_40px_-18px_rgba(15,23,42,0.12)]">
+              <img
+                src="/images/family.png"
+                alt="PulsePlay Digital founders and culture"
+                className="aspect-[4/4.3] w-full object-cover"
+              />
+            </div>
+          </motion.div>
+        </div>
       </section>
+
+      {/* 1B. History Timeline Slider — Our Story, One Milestone at a Time */}
+      <HistoryTimelineSlider />
 
       {/* 2. Values Section (Scroll-Driven 5 P's with Home Page Theme Colors) */}
       <ValuesScrollSection />

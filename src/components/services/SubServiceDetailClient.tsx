@@ -11,6 +11,7 @@ import {
   useServicesWork,
 } from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { TiltCard } from "@/components/home/PremiumMotion";
 import { ServiceContentBlocks } from "@/components/services/ServiceContentBlocks";
 import { Team3DCard } from "@/components/team/TeamListingClient";
@@ -1131,6 +1132,9 @@ export function SubServiceDetailClient({
           </div>
         </section>
       )}
+
+      {/* Build for the AI Era Contact Form */}
+      <BuildForAiEraContactSection />
     </div>
   );
 }

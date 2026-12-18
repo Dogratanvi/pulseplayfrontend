@@ -6,6 +6,7 @@ import { useAllClientsWeb, useAllServices } from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { FaqSection } from "@/components/shared/FaqSection";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
 
 const CARD_GRADIENTS = [
@@ -333,6 +334,9 @@ export function ServicesLandingClient() {
 
       {/* FAQ Section */}
       <FaqSection borderTop />
+
+      {/* Build for the AI Era Contact Form */}
+      <BuildForAiEraContactSection />
     </div>
   );
 }

@@ -93,13 +93,13 @@ export function ContactFormCard() {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-[24px] border border-[rgba(17,17,17,0.08)] bg-gradient-to-br from-[#faf8f6] via-white to-[#f6f3ef] p-[28px] shadow-sm md:p-[36px]">
-      <h2 className="mb-6 text-[24px] font-semibold text-[#111111]">
+    <div className="relative overflow-hidden rounded-[20px] border border-black/[0.05] bg-white p-6 shadow-[0_12px_36px_-14px_rgba(17,17,17,0.08)] sm:p-8">
+      <h3 className="mb-5 text-[20px] font-semibold text-[#111111]">
         Get In Touch
-      </h2>
+      </h3>
       <form onSubmit={handleContactSubmit} className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5 text-[14px] font-medium text-[#111111]">
+          <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
             Your Name
             <input
               type="text"
@@ -107,10 +107,10 @@ export function ContactFormCard() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter your name"
-              className="h-[46px] rounded-[12px] border border-[rgba(17,17,17,0.12)] bg-white px-4 text-[14px] text-[#111111] outline-none transition focus:border-[#111111]"
+              className="h-[44px] rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] px-3.5 text-[14px] text-[#111111] placeholder:text-[#9a9da6] outline-none transition focus:border-[#111111] focus:bg-white"
             />
           </label>
-          <label className="flex flex-col gap-1.5 text-[14px] font-medium text-[#111111]">
+          <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
             Work email
             <input
               type="email"
@@ -118,35 +118,35 @@ export function ContactFormCard() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@brand.com"
-              className="h-[46px] rounded-[12px] border border-[rgba(17,17,17,0.12)] bg-white px-4 text-[14px] text-[#111111] outline-none transition focus:border-[#111111]"
+              className="h-[44px] rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] px-3.5 text-[14px] text-[#111111] placeholder:text-[#9a9da6] outline-none transition focus:border-[#111111] focus:bg-white"
             />
           </label>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5 text-[14px] font-medium text-[#111111]">
+          <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
             Phone
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Enter number"
-              className="h-[46px] rounded-[12px] border border-[rgba(17,17,17,0.12)] bg-white px-4 text-[14px] text-[#111111] outline-none transition focus:border-[#111111]"
+              className="h-[44px] rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] px-3.5 text-[14px] text-[#111111] placeholder:text-[#9a9da6] outline-none transition focus:border-[#111111] focus:bg-white"
             />
           </label>
-          <label className="flex flex-col gap-1.5 text-[14px] font-medium text-[#111111]">
-            Enquiry For
+          <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
+            Subject
             <select
               value={enquiryFor}
               onChange={(e) => setEnquiryFor(e.target.value)}
-              className="h-[46px] cursor-pointer rounded-[12px] border border-[rgba(17,17,17,0.12)] bg-white px-4 text-[14px] text-[#111111] outline-none transition focus:border-[#111111]"
+              className="h-[44px] cursor-pointer rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] px-3.5 text-[14px] text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
             >
               <option value="">
                 {loadingOptions &&
                   aiServiceOptions.length === 0 &&
                   serviceOptions.length === 0
                   ? "Loading..."
-                  : "Select"}
+                  : "Your query"}
               </option>
               {aiServiceOptions.length > 0 && (
                 <optgroup label="AI Services">
@@ -173,7 +173,7 @@ export function ContactFormCard() {
           </label>
         </div>
 
-        <label className="flex flex-col gap-1.5 text-[14px] font-medium text-[#111111]">
+        <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
           Message
           <textarea
             rows={4}
@@ -181,11 +181,11 @@ export function ContactFormCard() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Enter your message"
-            className="rounded-[12px] border border-[rgba(17,17,17,0.12)] bg-white p-4 text-[14px] text-[#111111] outline-none transition focus:border-[#111111]"
+            className="rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] p-3.5 text-[14px] text-[#111111] placeholder:text-[#9a9da6] outline-none transition focus:border-[#111111] focus:bg-white"
           />
         </label>
 
-        <div className="mt-2 flex flex-wrap items-center gap-4">
+        <div className="mt-1 flex flex-wrap items-center gap-4">
           <ActionPill
             type="submit"
             className={loading ? "pointer-events-none opacity-75" : ""}

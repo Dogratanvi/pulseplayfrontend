@@ -11,6 +11,7 @@ import {
 } from "@/apollo/actions";
 import type { BackendTeamMember } from "@/apollo/queries";
 import { ActionPill } from "@/components/home/ActionPill";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { ServiceContentBlocks } from "@/components/services/ServiceContentBlocks";
 import { Team3DCard } from "@/components/team/TeamListingClient";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
@@ -388,6 +389,9 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
           </ul>
         </section>
       )}
+
+      {/* Build for the AI Era Contact Form */}
+      <BuildForAiEraContactSection />
     </div>
   );
 }
