@@ -1,7 +1,18 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { CaseStudyDetailClient } from "@/components/case-studies/CaseStudyDetailClient";
+import { getCaseStudySeoMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return getCaseStudySeoMetadata(slug);
+}
 
 async function CaseStudyDetailContent({
   params,

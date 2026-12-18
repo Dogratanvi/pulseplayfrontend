@@ -274,8 +274,81 @@ export function SubServiceDetailClient({
   }
 
   const coverImg = buildCdnUrl(
-    service.servicesAvatar || service.servicesCover || service.servicesImg1
+    service.heroImage ||
+      service.servicesCover ||
+      service.servicesAvatar ||
+      service.servicesImg1
   );
+
+  const overviewSection = service.overviewSection;
+  const showOverview = Boolean(
+    overviewSection?.enabled &&
+      (overviewSection.heading?.trim() || overviewSection.description?.trim())
+  );
+  const overviewParagraphs = (overviewSection?.description || "")
+    .split(/\r?\n+/)
+    .map((p) => stripHtml(p))
+    .filter(Boolean);
+
+  const offeringsSection = service.offeringsSection;
+  const offeringsItems = (offeringsSection?.items ?? []).filter(
+    (it) => it?.title?.trim() || it?.description?.trim()
+  );
+  const showOfferings = Boolean(
+    offeringsSection?.enabled &&
+      (offeringsSection.heading?.trim() || offeringsItems.length > 0)
+  );
+
+  const platformsSection = service.platformsSection;
+  const platformsItems = (platformsSection?.items ?? []).filter(
+    (it) =>
+      it?.title?.trim() ||
+      it?.description?.trim() ||
+      (it?.points ?? []).some((p) => p?.trim())
+  );
+  const showPlatforms = Boolean(
+    platformsSection?.enabled &&
+      (platformsSection.heading?.trim() || platformsItems.length > 0)
+  );
+
+  const aiSection = service.aiSection;
+  const aiItems = (aiSection?.items ?? []).filter(
+    (it) => it?.title?.trim() || it?.description?.trim()
+  );
+  const showAiSection = Boolean(
+    aiSection?.enabled && (aiSection.heading?.trim() || aiItems.length > 0)
+  );
+
+  const techStackSection = service.techStackSection;
+  const techStackItems = (techStackSection?.items ?? []).filter(
+    (it) => it?.name?.trim() || it?.logo?.trim()
+  );
+  const showTechStack = Boolean(
+    techStackSection?.enabled &&
+      (techStackSection.heading?.trim() || techStackItems.length > 0)
+  );
+
+  const whyChooseSection = service.whyChooseSection;
+  const showWhyChoose = Boolean(
+    whyChooseSection?.enabled &&
+      (whyChooseSection.heading?.trim() || whyChooseSection.description?.trim())
+  );
+
+  const hasStructuredSections =
+    showOverview ||
+    showOfferings ||
+    showPlatforms ||
+    showAiSection ||
+    showTechStack ||
+    showWhyChoose;
+
+  const visibility = service.sectionVisibility;
+  const showContentBlocks =
+    visibility?.contentBlocks !== false &&
+    (service.contentBlocks ?? []).length > 0;
+  const showBrands = visibility?.brands !== false && trustedBrands.length > 0;
+  const showTeam = visibility?.team !== false && experts.length > 0;
+  const showFaqsSection = visibility?.faqs !== false;
 
   const hasExplicitHero = Boolean(
     service.heroHeading?.trim() || service.heroSubHeading?.trim()
@@ -434,55 +507,334 @@ export function SubServiceDetailClient({
           )}
 
           {/* Action Row */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+          <div className="mt-8 flex flex-wrap items-center justify-center">
             <ActionPill
               href={heroCtaLink}
               className="h-[48px] px-7 text-[14.5px] shadow-[0_12px_28px_rgba(0,0,0,0.16)]"
             >
               {heroCtaText}
             </ActionPill>
-            {parentService?.slug && (
-              <Link
-                href={parentHref}
-                className="inline-flex h-[48px] items-center gap-1.5 rounded-full border border-black/[0.12] bg-white/90 px-6 text-[14px] font-semibold text-[#111111] backdrop-blur-sm transition hover:border-black/25 hover:bg-white"
-              >
-                <span>All {parentBadge}</span>
-                <span aria-hidden="true">↗</span>
-              </Link>
-            )}
           </div>
 
-          {/* Framed Cover Image Showcase */}
+          {/* Hero Banner Image */}
           {coverImg && (
-            <div className="mt-11 w-full max-w-[920px]">
-              <div className="overflow-hidden rounded-[26px] border border-black/[0.07] bg-white/90 p-2.5 shadow-[0_24px_64px_rgba(15,23,42,0.08)] backdrop-blur-sm">
-                <div className="overflow-hidden rounded-[18px] bg-[#f5f6f8]">
-                  <img
-                    src={coverImg}
-                    alt={service.servicesName || "Service showcase"}
-                    className="max-h-[440px] w-full object-cover"
-                  />
-                </div>
+            <div className="mt-10 w-full max-w-[1040px]">
+              <div className="overflow-hidden rounded-[24px] border border-black/[0.06] bg-[#0c0e14] shadow-[0_24px_64px_rgba(15,23,42,0.1)]">
+                <img
+                  src={coverImg}
+                  alt={service.servicesName || "Service showcase"}
+                  className="max-h-[460px] w-full object-cover"
+                />
               </div>
             </div>
           )}
         </div>
       </section>
 
-      {/* 2. Dynamic Content Blocks (Tab 2: Title, Description, List, Table, Image in exact admin order) */}
-      {hasContentBlocks && (
+      {/* 2. Overview Section */}
+      {showOverview && (
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-4 md:px-10 md:pb-20">
+          <div className="mx-auto max-w-[1040px]">
+            {overviewSection?.heading?.trim() && (
+              <h2 className="text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111] md:text-[36px] xl:text-[40px]">
+                {overviewSection.heading.trim()}
+              </h2>
+            )}
+            {overviewParagraphs.length > 0 && (
+              <div className="mt-5 flex flex-col gap-4 text-[15px] leading-[26px] text-[#5c5f66] md:text-[16px] md:leading-[28px]">
+                {overviewParagraphs.map((para, pIdx) => (
+                  <p key={pIdx}>{para}</p>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* 3. Offerings Section (3-col service cards on warm beige band) */}
+      {showOfferings && (
+        <section className="relative z-10 w-full bg-[#FAF4EE] py-16 md:py-20">
+          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+            <div className="mx-auto max-w-[1040px]">
+              {offeringsSection?.heading?.trim() && (
+                <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111] md:text-[34px]">
+                  {offeringsSection.heading.trim()}
+                </h2>
+              )}
+              {offeringsSection?.description?.trim() && (
+                <p className="mt-3 max-w-[740px] text-[15px] leading-[25px] text-[#5c5f66]">
+                  {stripHtml(offeringsSection.description)}
+                </p>
+              )}
+
+              {offeringsItems.length > 0 && (
+                <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                  {offeringsItems.map((item, idx) => {
+                    const iconUrl = item.icon?.trim()
+                      ? buildCdnUrl(item.icon.trim())
+                      : "";
+                    return (
+                      <div
+                        key={`${item.title}-${idx}`}
+                        className="flex flex-col rounded-[16px] border border-black/[0.04] bg-white p-6 shadow-[0_6px_24px_-14px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_-12px_rgba(0,0,0,0.1)]"
+                      >
+                        <div className="mb-4 flex size-10 items-center justify-center rounded-full border border-black/[0.08] bg-[#fafafa]">
+                          {iconUrl ? (
+                            <img
+                              src={iconUrl}
+                              alt=""
+                              className="size-5 object-contain"
+                            />
+                          ) : (
+                            <span className="text-[13px] font-bold text-[#111111]">
+                              {String(idx + 1).padStart(2, "0")}
+                            </span>
+                          )}
+                        </div>
+                        {item.title?.trim() && (
+                          <h3 className="text-[15.5px] font-bold leading-[1.35] text-[#111111]">
+                            {item.title.trim()}
+                          </h3>
+                        )}
+                        {item.description?.trim() && (
+                          <p className="mt-2 text-[13.5px] leading-[21px] text-[#6f6f6f]">
+                            {stripHtml(item.description)}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4. Platforms Section (2-col detailed cards with bullet points) */}
+      {showPlatforms && (
+        <section className="relative z-10 w-full bg-white py-16 md:py-20">
+          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+            <div className="mx-auto max-w-[1040px]">
+              {platformsSection?.heading?.trim() && (
+                <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111] md:text-[34px]">
+                  {platformsSection.heading.trim()}
+                </h2>
+              )}
+              {platformsSection?.description?.trim() && (
+                <p className="mt-3 max-w-[740px] text-[15px] leading-[25px] text-[#5c5f66]">
+                  {stripHtml(platformsSection.description)}
+                </p>
+              )}
+
+              {platformsItems.length > 0 && (
+                <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+                  {platformsItems.map((item, idx) => {
+                    const points = (item.points ?? []).filter((p) => p?.trim());
+                    return (
+                      <div
+                        key={`${item.title}-${idx}`}
+                        className="flex flex-col rounded-[16px] border border-black/[0.08] bg-white p-7 shadow-[0_4px_18px_-12px_rgba(0,0,0,0.06)] transition-shadow hover:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.1)]"
+                      >
+                        {item.title?.trim() && (
+                          <h3 className="text-[17px] font-bold leading-[1.35] text-[#111111]">
+                            {item.title.trim()}
+                          </h3>
+                        )}
+                        {item.description?.trim() && (
+                          <p className="mt-2 text-[14px] leading-[22px] text-[#5c5f66]">
+                            {stripHtml(item.description)}
+                          </p>
+                        )}
+                        {points.length > 0 && (
+                          <ul className="mt-4 flex flex-col gap-2 text-[13.5px] leading-[21px] text-[#6f6f6f]">
+                            {points.map((point, ptIdx) => (
+                              <li
+                                key={ptIdx}
+                                className="flex items-start gap-2.5"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="mt-2 size-1 shrink-0 rounded-full bg-[#6f6f6f]"
+                                />
+                                <span>{point!.trim()}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 5. AI-Enhanced Section (4-col cards on warm beige band) */}
+      {showAiSection && (
+        <section className="relative z-10 w-full bg-[#FAF4EE] py-16 md:py-20">
+          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+            <div className="mx-auto max-w-[1040px]">
+              {aiSection?.heading?.trim() && (
+                <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111] md:text-[34px]">
+                  {aiSection.heading.trim()}
+                </h2>
+              )}
+              {aiSection?.description?.trim() && (
+                <p className="mt-2.5 max-w-[760px] text-[14.5px] leading-[24px] text-[#5c5f66]">
+                  {stripHtml(aiSection.description)}
+                </p>
+              )}
+
+              {aiItems.length > 0 && (
+                <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {aiItems.map((item, idx) => {
+                    const iconUrl = item.icon?.trim()
+                      ? buildCdnUrl(item.icon.trim())
+                      : "";
+                    return (
+                      <div
+                        key={`${item.title}-${idx}`}
+                        className="flex flex-col rounded-[16px] border border-black/[0.04] bg-white p-5 shadow-[0_6px_20px_-14px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-12px_rgba(0,0,0,0.1)]"
+                      >
+                        <div className="mb-3.5 flex size-9 items-center justify-center rounded-full border border-black/[0.08] bg-[#fafafa]">
+                          {iconUrl ? (
+                            <img
+                              src={iconUrl}
+                              alt=""
+                              className="size-4 object-contain"
+                            />
+                          ) : (
+                            <span className="text-[12px] font-bold text-[#111111]">
+                              ✦
+                            </span>
+                          )}
+                        </div>
+                        {item.title?.trim() && (
+                          <h3 className="text-[14.5px] font-bold leading-[1.35] text-[#111111]">
+                            {item.title.trim()}
+                          </h3>
+                        )}
+                        {item.description?.trim() && (
+                          <p className="mt-1.5 text-[13px] leading-[20px] text-[#6f6f6f]">
+                            {stripHtml(item.description)}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 6. Tech Stack Section (centered heading + 6-col logo grid) */}
+      {showTechStack && (
+        <section className="relative z-10 w-full bg-white py-16 md:py-20">
+          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+            <div className="mx-auto max-w-[1040px]">
+              <div className="mb-10 text-center">
+                <h2 className="text-[#111111]">
+                  {techStackSection?.heading?.trim() && (
+                    <span className="block text-[30px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[40px]">
+                      {techStackSection.heading.trim()}
+                    </span>
+                  )}
+                  {techStackSection?.subHeading?.trim() && (
+                    <span className="font-serif-italic mt-1 block text-[32px] font-normal leading-[1.15] md:text-[42px]">
+                      {techStackSection.subHeading.trim()}
+                    </span>
+                  )}
+                </h2>
+                {techStackSection?.description?.trim() && (
+                  <p className="mx-auto mt-3.5 max-w-[660px] text-[14.5px] leading-[24px] text-[#6f6f6f] md:text-[15.5px]">
+                    {stripHtml(techStackSection.description)}
+                  </p>
+                )}
+              </div>
+
+              {techStackItems.length > 0 && (
+                <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                  {techStackItems.map((tech, idx) => {
+                    const logoUrl = tech.logo?.trim()
+                      ? buildCdnUrl(tech.logo.trim())
+                      : "";
+                    return (
+                      <div
+                        key={`${tech.name}-${idx}`}
+                        className="flex flex-col items-center justify-center gap-2.5 rounded-[12px] border border-black/[0.06] bg-white px-4 py-5 shadow-[0_2px_10px_-6px_rgba(0,0,0,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.1)]"
+                      >
+                        {logoUrl ? (
+                          <img
+                            src={logoUrl}
+                            alt={tech.name?.trim() || "Technology"}
+                            loading="lazy"
+                            className="h-9 w-auto max-w-[84px] object-contain"
+                          />
+                        ) : (
+                          <div className="flex size-9 items-center justify-center rounded-full bg-[#f3f4f6] text-[13px] font-bold text-[#111111]">
+                            {(tech.name?.trim() || "T").charAt(0).toUpperCase()}
+                          </div>
+                        )}
+                        {tech.name?.trim() && (
+                          <span className="text-center text-[12.5px] font-medium text-[#333333]">
+                            {tech.name.trim()}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 7. Why Choose PulsePlay Digital CTA Banner */}
+      {showWhyChoose && (
+        <section className="relative z-10 w-full bg-[#FAF4EE] py-16 md:py-20">
+          <div className="mx-auto flex max-w-[1440px] flex-col items-center px-6 text-center md:px-10">
+            {whyChooseSection?.heading?.trim() && (
+              <h2 className="text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111] md:text-[36px]">
+                {whyChooseSection.heading.trim()}
+              </h2>
+            )}
+            {whyChooseSection?.description?.trim() && (
+              <p className="mt-3.5 max-w-[680px] text-[15px] leading-[25px] text-[#5c5f66] md:text-[16px]">
+                {stripHtml(whyChooseSection.description)}
+              </p>
+            )}
+            <div className="mt-7">
+              <ActionPill
+                href={whyChooseSection?.ctaLink?.trim() || "/contact"}
+                className="h-[46px] px-7 text-[14px]"
+              >
+                {whyChooseSection?.ctaText?.trim() || "Let's Discuss"}
+              </ActionPill>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 8. Dynamic Content Blocks (when enabled & populated) */}
+      {showContentBlocks && hasContentBlocks && (
         <ServiceContentBlocks
           blocks={service.contentBlocks}
           extraSections={[
-            ...(trustedBrands.length > 0
+            ...(showBrands
               ? [{ id: "trusted-brands", label: "Trusted Brands" }]
               : []),
           ]}
         />
       )}
 
-      {/* 3. KPI / Impact Strip (when populated from Work / metrics) */}
-      {kpiCards.length > 0 && (
+      {/* 9. Legacy KPI / Impact Strip (only when no new structured sections are configured) */}
+      {!hasStructuredSections && kpiCards.length > 0 && (
         <section className="relative z-10 mx-auto max-w-[1200px] px-6 pb-16 pt-2">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {kpiCards.slice(0, 3).map((kpi, idx) => (
@@ -551,97 +903,8 @@ export function SubServiceDetailClient({
         </section>
       )}
 
-      {/* 5. Trusted By Brands (Tab 3: dynamic heading + selected brands or matched clients) */}
-      {trustedBrands.length > 0 && (
-        <section
-          id="trusted-brands"
-          className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 py-16 md:px-10 md:py-20"
-        >
-          <div className="mb-10 text-center">
-            <h2 className="text-[#111111]">
-              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[40px]">
-                {service.brandsHeading?.trim() || "Trusted By Brands,"}
-              </span>
-              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
-                {service.brandsSubHeading?.trim() || "Chosen for Performance."}
-              </span>
-            </h2>
-          </div>
-
-          <div className="mx-auto grid max-w-[1280px] grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {trustedBrands.map((brand) => {
-              const cardInner = (
-                <div
-                  style={{ backgroundColor: brand.bgColor }}
-                  className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[14px] border border-black/[0.06] p-4 shadow-[0_4px_14px_rgba(0,0,0,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(0,0,0,0.08)]"
-                >
-                  {brand.logoUrl ? (
-                    <img
-                      src={brand.logoUrl}
-                      alt={brand.label}
-                      loading="lazy"
-                      className="max-h-[75%] max-w-[82%] object-contain"
-                    />
-                  ) : (
-                    <span className="text-center text-[13px] font-semibold text-[#111111]">
-                      {brand.label}
-                    </span>
-                  )}
-                </div>
-              );
-
-              return brand.slug ? (
-                <Link
-                  key={brand.key}
-                  href={`/case-studies/${brand.slug}`}
-                  title={brand.label}
-                >
-                  {cardInner}
-                </Link>
-              ) : (
-                <div key={brand.key} title={brand.label}>
-                  {cardInner}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* 6. The People Behind / Team Experts (Tab 4: dynamic heading + assigned experts) */}
-      {experts.length > 0 && (
-        <section
-          id="service-team"
-          className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 py-16 md:px-10 md:py-20"
-        >
-          <div className="mb-10 text-center">
-            <h2 className="text-[#111111]">
-              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[40px]">
-                {service.teamHeading?.trim() || "The People Behind,"}
-              </span>
-              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
-                {service.teamSubHeading?.trim() || "Every Winning Campaign."}
-              </span>
-            </h2>
-          </div>
-
-          <ul className="mx-auto grid max-w-[1320px] grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-            {experts.map((member, idx) => (
-              <Team3DCard
-                key={member.id}
-                slug={member.slug}
-                name={member.memberName?.trim() || "Team Member"}
-                designation={member.memberDesignation}
-                img={buildCdnUrl(member.memberCover || member.memberAvatar)}
-                index={idx}
-              />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* 7. FAQs Accordion (Tab 5: dynamic heading + FAQs) */}
-      {faqs.length > 0 && (
+      {/* 10. FAQs Accordion */}
+      {showFaqsSection && faqs.length > 0 && (
         <section
           id="service-faqs"
           className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 py-16 md:px-10 md:py-20"
@@ -737,6 +1000,95 @@ export function SubServiceDetailClient({
               );
             })}
           </div>
+        </section>
+      )}
+
+      {/* 11. Trusted By Brands */}
+      {showBrands && (
+        <section
+          id="trusted-brands"
+          className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 py-16 md:px-10 md:py-20"
+        >
+          <div className="mb-10 text-center">
+            <h2 className="text-[#111111]">
+              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[40px]">
+                {service.brandsHeading?.trim() || "Trusted By Brands,"}
+              </span>
+              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+                {service.brandsSubHeading?.trim() || "Chosen for Performance."}
+              </span>
+            </h2>
+          </div>
+
+          <div className="mx-auto grid max-w-[1280px] grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {trustedBrands.map((brand) => {
+              const cardInner = (
+                <div
+                  style={{ backgroundColor: brand.bgColor }}
+                  className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[14px] border border-black/[0.06] p-4 shadow-[0_4px_14px_rgba(0,0,0,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(0,0,0,0.08)]"
+                >
+                  {brand.logoUrl ? (
+                    <img
+                      src={brand.logoUrl}
+                      alt={brand.label}
+                      loading="lazy"
+                      className="max-h-[75%] max-w-[82%] object-contain"
+                    />
+                  ) : (
+                    <span className="text-center text-[13px] font-semibold text-[#111111]">
+                      {brand.label}
+                    </span>
+                  )}
+                </div>
+              );
+
+              return brand.slug ? (
+                <Link
+                  key={brand.key}
+                  href={`/case-studies/${brand.slug}`}
+                  title={brand.label}
+                >
+                  {cardInner}
+                </Link>
+              ) : (
+                <div key={brand.key} title={brand.label}>
+                  {cardInner}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 12. The People Behind / Team Experts */}
+      {showTeam && (
+        <section
+          id="service-team"
+          className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 py-16 md:px-10 md:py-20"
+        >
+          <div className="mb-10 text-center">
+            <h2 className="text-[#111111]">
+              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[40px]">
+                {service.teamHeading?.trim() || "The People Behind,"}
+              </span>
+              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+                {service.teamSubHeading?.trim() || "Every Winning Campaign."}
+              </span>
+            </h2>
+          </div>
+
+          <ul className="mx-auto grid max-w-[1320px] grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {experts.map((member, idx) => (
+              <Team3DCard
+                key={member.id}
+                slug={member.slug}
+                name={member.memberName?.trim() || "Team Member"}
+                designation={member.memberDesignation}
+                img={buildCdnUrl(member.memberCover || member.memberAvatar)}
+                index={idx}
+              />
+            ))}
+          </ul>
         </section>
       )}
 

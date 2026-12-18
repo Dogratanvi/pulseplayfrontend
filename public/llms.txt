@@ -1,0 +1,37 @@
+# PulsePlay Digital
+
+> PulsePlay Digital is a global full-stack digital transformation, creative technology, branding, performance marketing, and product engineering company.
+
+## Overview
+PulsePlay Digital helps brands, startups, MSMEs, enterprises, and personalities build digital capital through human-first, digital-first strategy. We partner with clients to identify, connect, retain, and scale audience and customer relationships in the modern digital economy.
+
+- **Website**: https://pulseplaydigital.com
+- **Headquarters**: Dharamshala, Himachal Pradesh, India
+- **Global Presence & Operations**: India, Global Delivery
+- **Phone**: +91 9175100108
+- **Contact**: https://pulseplaydigital.com/contact
+
+## Core Services & Solutions
+- **Digital Transformation & Consulting**: Business strategy, end-to-end digital roadmaps, legacy modernization, and operational digitization.
+  - Link: https://pulseplaydigital.com/services
+- **Web & Mobile Application Engineering**: Scalable, high-performance web and mobile solutions using modern tech stacks (React, Next.js, Node.js, GraphQL, TypeScript, Cloud Native).
+  - Link: https://pulseplaydigital.com/services
+- **Generative AI & Intelligent Automation**: Integrating AI models, workflow automation, and custom intelligent tooling to drive business efficiency and customer engagement.
+  - Link: https://pulseplaydigital.com/ai
+- **Branding & UI/UX Experience Design**: Brand strategy, identity design, user research, wireframing, design systems, and responsive customer experiences.
+  - Link: https://pulseplaydigital.com/services
+- **Performance Marketing & SEO**: Full-funnel growth marketing, search engine optimization (SEO & GEO/LLM SEO), paid media acquisition, content strategy, and social media marketing.
+  - Link: https://pulseplaydigital.com/services
+
+## Key Pages & Resources
+- **Case Studies**: Real-world client delivery stories, impact metrics, and technical outcomes.
+  - https://pulseplaydigital.com/case-studies
+- **About Us**: Company mission, leadership, approach, and culture.
+  - https://pulseplaydigital.com/about-us
+- **Careers**: Open opportunities for engineers, designers, strategists, and marketers.
+  - https://pulseplaydigital.com/careers
+- **Insights & Blog**: Articles, industry perspectives, and technical thought leadership.
+  - https://pulseplaydigital.com/blogs
+- **Contact & Consultations**:
+  - https://pulseplaydigital.com/contact
+

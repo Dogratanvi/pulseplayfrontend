@@ -1,7 +1,18 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { SubServiceDetailClient } from "@/components/services/SubServiceDetailClient";
+import { getServiceSeoMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; subSlug: string }>;
+}): Promise<Metadata> {
+  const { slug, subSlug } = await params;
+  return getServiceSeoMetadata(subSlug, `/services/${slug}/${subSlug}`);
+}
 
 async function SubServiceDetailContent({
   params,

@@ -3,12 +3,16 @@ import {
   LegalPageLayout,
   type LegalSection,
 } from "@/components/legal/LegalPageLayout";
+import { getPageSeoMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | PulsePlay Digital",
-  description:
-    "Privacy Statement of PulsePlay Digital Private Limited detailing how we collect, use, disclose, and protect your personal information.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageSeoMetadata("privacy-policy", {
+    canonical: "/privacy",
+    fallbackTitle: "Privacy Policy | PulsePlay Digital",
+    fallbackDescription:
+      "Privacy Statement of PulsePlay Digital Private Limited detailing how we collect, use, disclose, and protect your personal information.",
+  });
+}
 
 const PRIVACY_SECTIONS: LegalSection[] = [
   {

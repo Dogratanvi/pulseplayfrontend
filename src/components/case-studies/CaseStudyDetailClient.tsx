@@ -30,6 +30,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
   const [playingVideos, setPlayingVideos] = useState<Set<string>>(
     () => new Set()
   );
+  const [isTestimonialPlaying, setIsTestimonialPlaying] = useState(false);
   const [relatedPage, setRelatedPage] = useState(0);
 
   const client = data?.getSingleClientsBySlug ?? null;
@@ -84,20 +85,34 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
     const employeeWork = client?.employeeWork ?? [];
     if (employeeWork.length === 0) return [];
     const allMembers = teamData?.getAllActiveTeamMember ?? [];
+    const normalizeName = (str?: string | null) =>
+      (str || "").trim().replace(/\s+/g, " ").toLowerCase();
+
     const byId = new Map(allMembers.map((m) => [m.id, m]));
+    const byName = new Map(
+      allMembers
+        .filter((m) => m.memberName?.trim())
+        .map((m) => [normalizeName(m.memberName), m])
+    );
 
     return employeeWork.map((emp, idx) => {
-      const matched = emp.value ? byId.get(emp.value) : undefined;
       const rawLabel = emp.label?.trim() || "";
-      const fallbackName = rawLabel.replace(/\s*\([^)]*\)\s*$/, "").trim();
+      const fallbackName = rawLabel
+        .replace(/\s*\([^)]*\)\s*$/, "")
+        .replace(/\s+/g, " ")
+        .trim();
       const roleMatch = rawLabel.match(/\(([^)]+)\)/);
       const fallbackRole = roleMatch ? roleMatch[1].trim() : "";
+
+      const matched =
+        (emp.value ? byId.get(emp.value) : undefined) ||
+        (fallbackName ? byName.get(normalizeName(fallbackName)) : undefined);
 
       return {
         id: matched?.id || emp.value || `${idx}`,
         name: matched?.memberName?.trim() || fallbackName || "Team Member",
         role: matched?.memberDesignation?.trim() || fallbackRole,
-        photo: buildCdnUrl(matched?.memberAvatar || matched?.memberCover),
+        photo: buildCdnUrl(matched?.memberCover || matched?.memberAvatar),
         slug: matched?.slug?.trim() || "",
       };
     });
@@ -105,8 +120,26 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
 
   const relatedClients = useMemo(() => {
     const all = allClientsData?.getAllClientsWeb ?? [];
-    return all.filter((c) => c.slug && c.id !== client?.id && c.slug !== slug);
-  }, [allClientsData, client?.id, slug]);
+    const others = all.filter(
+      (c) => c.slug && c.id !== client?.id && c.slug !== slug
+    );
+    const currentIndustries = new Set(getClientIndustries(client));
+    const currentServices = new Set(
+      (client?.services ?? []).map((s) => s.label?.trim()).filter(Boolean)
+    );
+    const prioritized = [...others].sort((a, b) => {
+      const aScore =
+        getClientIndustries(a).filter((i) => currentIndustries.has(i)).length +
+        (a.services ?? []).filter((s) => currentServices.has(s.label?.trim()))
+          .length;
+      const bScore =
+        getClientIndustries(b).filter((i) => currentIndustries.has(i)).length +
+        (b.services ?? []).filter((s) => currentServices.has(s.label?.trim()))
+          .length;
+      return bScore - aScore;
+    });
+    return prioritized.slice(0, 10);
+  }, [allClientsData, client, slug]);
 
   const servicesImpactList = useMemo(
     () =>
@@ -237,8 +270,10 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
         return (
           <div
             key={`${item.url}-${idx}`}
-            className={`group/card relative aspect-[9/14] overflow-hidden rounded-[14px] border border-black/[0.06] shadow-xs ${
-              item.mediaType === "video" ? "bg-[#111111]" : "bg-white"
+            className={`group/card relative overflow-hidden rounded-[14px] border border-black/[0.06] shadow-xs ${
+              item.mediaType === "video"
+                ? "aspect-[9/14] bg-[#111111]"
+                : "aspect-square bg-white"
             }`}
           >
             {item.mediaType === "video" ? (
@@ -296,7 +331,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
               <img
                 src={buildCdnUrl(item.url)}
                 alt={item.caption || `${client.projectName} work ${idx + 1}`}
-                className="size-full object-cover transition-transform duration-300 group-hover/card:scale-105"
+                className="size-full object-contain transition-transform duration-300 group-hover/card:scale-[1.02]"
               />
             )}
 
@@ -726,32 +761,90 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
             </h2>
           </div>
 
-          <div className="relative mx-auto grid max-w-[960px] grid-cols-1 items-center gap-8 rounded-[20px] bg-[#fbf3ec] p-6 md:grid-cols-[0.9fr_1.1fr] md:p-10">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[18px] bg-white">
-              {client.test.testimonialImage ? (
-                <img
-                  src={buildCdnUrl(client.test.testimonialImage)}
-                  alt={client.test.testimonialName || "Client testimonial"}
-                  className="size-full object-cover object-top"
-                />
-              ) : (
-                <div className="flex size-full items-center justify-center text-[14px] text-[#888888]">
-                  {client.projectName}
-                </div>
-              )}
+          <div className="relative mx-auto grid max-w-[960px] grid-cols-1 items-center gap-8 rounded-[20px] bg-[#fbf3ec] p-6 md:grid-cols-[0.85fr_1.15fr] md:p-10">
+            {(() => {
+              const ytId = client.test.youtubeUrl
+                ? extractYouTubeId(client.test.youtubeUrl)
+                : null;
+              const isShort = Boolean(
+                client.test.youtubeUrl &&
+                  /youtube\.com\/shorts\//i.test(client.test.youtubeUrl)
+              );
+              const previewSrc = ytId
+                ? `https://i.ytimg.com/vi/${ytId}/hq720.jpg`
+                : client.test.testimonialImage
+                  ? buildCdnUrl(client.test.testimonialImage)
+                  : "";
 
-              {client.test.youtubeUrl && (
-                <a
-                  href={client.test.youtubeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Watch testimonial video"
-                  className="absolute right-3 top-3 flex size-[36px] items-center justify-center rounded-full bg-white text-[#111111] shadow-md transition hover:scale-105"
+              return (
+                <div
+                  className={`relative mx-auto w-full overflow-hidden rounded-[18px] bg-black ${
+                    isShort || ytId
+                      ? "aspect-[9/15] max-w-[290px] sm:max-w-[310px]"
+                      : "aspect-[4/3]"
+                  }`}
                 >
-                  ▶
-                </a>
-              )}
-            </div>
+                  {isTestimonialPlaying && client.test.youtubeUrl ? (
+                    ytId ? (
+                      <iframe
+                        src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`}
+                        title={
+                          client.test.testimonialName ||
+                          `${client.projectName} testimonial video`
+                        }
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="size-full border-0"
+                      />
+                    ) : (
+                      <video
+                        src={buildCdnUrl(client.test.youtubeUrl)}
+                        poster={previewSrc || undefined}
+                        controls
+                        autoPlay
+                        playsInline
+                        className="size-full object-cover"
+                      />
+                    )
+                  ) : (
+                    <>
+                      {previewSrc ? (
+                        <img
+                          src={previewSrc}
+                          alt={
+                            client.test.testimonialName || "Client testimonial"
+                          }
+                          onError={(e) => {
+                            if (ytId && !e.currentTarget.dataset.fallback) {
+                              e.currentTarget.dataset.fallback = "1";
+                              e.currentTarget.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+                            }
+                          }}
+                          className="size-full object-cover object-center"
+                        />
+                      ) : (
+                        <div className="flex size-full items-center justify-center bg-white text-[14px] text-[#888888]">
+                          {client.projectName}
+                        </div>
+                      )}
+
+                      {client.test.youtubeUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setIsTestimonialPlaying(true)}
+                          aria-label="Play testimonial video"
+                          className="group/play absolute inset-0 flex cursor-pointer items-center justify-center bg-black/15 transition hover:bg-black/25"
+                        >
+                          <span className="flex size-[52px] items-center justify-center rounded-full bg-white/95 text-[18px] text-[#111111] shadow-lg transition group-hover/play:scale-110">
+                            ▶
+                          </span>
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              );
+            })()}
 
             <div className="flex flex-col justify-between gap-6">
               <p className="font-serif-italic text-[20px] leading-[1.45] text-[#111111] md:text-[24px]">

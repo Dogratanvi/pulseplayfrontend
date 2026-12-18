@@ -43,10 +43,13 @@ function LogoRow({
   const repeatPerHalf = Math.max(2, Math.ceil(10 / logos.length));
   const halfTrack = Array.from({ length: repeatPerHalf }, () => logos).flat();
   const trackItems = [...halfTrack, ...halfTrack];
+  // Scale duration by item count so marquee scrolls at a steady, relaxed speed
+  const durationSeconds = Math.max(45, Math.round(halfTrack.length * 4.5));
 
   return (
     <div className="group flex h-[96px] w-full items-center overflow-hidden md:h-[116px]">
       <div
+        style={{ animationDuration: `${durationSeconds}s` }}
         className={`flex w-max shrink-0 items-center gap-10 pr-10 group-hover:[animation-play-state:paused] md:gap-14 md:pr-14 ${direction === "right" ? "animate-marquee-reverse" : "animate-marquee"
           }`}
       >

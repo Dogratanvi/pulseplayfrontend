@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { CareersClient } from "@/components/careers/CareersClient";
+import { getPageSeoMetadata } from "@/lib/seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageSeoMetadata("functions", {
+    canonical: "/careers",
+    fallbackTitle: "Careers | PulsePlay Digital",
+  });
+}
 
 export default function CareersPage() {
   return (

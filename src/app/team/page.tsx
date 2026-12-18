@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { TeamListingClient } from "@/components/team/TeamListingClient";
+import { getPageSeoMetadata } from "@/lib/seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageSeoMetadata("team", {
+    canonical: "/team",
+    fallbackTitle: "Our Team | PulsePlay Digital",
+  });
+}
 
 export default function TeamPage() {
   return (

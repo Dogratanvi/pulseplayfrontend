@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { PodcastClient } from "@/components/podcast/PodcastClient";
+import { getPageSeoMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Podcast | PulsePlay Digital",
-  description:
-    "Discover conversations with founders, creators, and industry leaders sharing their journeys, insights, and perspectives on business, technology, and the ideas shaping tomorrow.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageSeoMetadata("podcast", {
+    canonical: "/podcast",
+    fallbackTitle: "Podcast | PulsePlay Digital",
+    fallbackDescription:
+      "Discover conversations with founders, creators, and industry leaders sharing their journeys, insights, and perspectives on business, technology, and the ideas shaping tomorrow.",
+  });
+}
 
 export default function PodcastPage() {
   return (

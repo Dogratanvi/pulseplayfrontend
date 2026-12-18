@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { BlogsListingClient } from "@/components/blogs/BlogsListingClient";
+import { getPageSeoMetadata } from "@/lib/seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageSeoMetadata("blog", {
+    canonical: "/blogs",
+    fallbackTitle: "Blogs & Insights | PulsePlay Digital",
+  });
+}
 
 export default function BlogsPage() {
   return (

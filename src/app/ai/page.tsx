@@ -1,6 +1,15 @@
+import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { AiPageClient } from "@/components/ai/AiPageClient";
+import { getPageSeoMetadata } from "@/lib/seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageSeoMetadata("ai", {
+    canonical: "/ai",
+    fallbackTitle: "AI Solutions & Agentic Engineering | PulsePlay Digital",
+  });
+}
 
 export default function AiPage() {
   return (

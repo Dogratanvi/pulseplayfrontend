@@ -696,6 +696,65 @@ export interface ServiceItemData {
   heroDescription?: string | null;
   heroCtaText?: string | null;
   heroCtaLink?: string | null;
+  heroImage?: string | null;
+  overviewSection?: {
+    enabled?: boolean | null;
+    heading?: string | null;
+    description?: string | null;
+  } | null;
+  offeringsSection?: {
+    enabled?: boolean | null;
+    heading?: string | null;
+    description?: string | null;
+    items?: {
+      icon?: string | null;
+      title?: string | null;
+      description?: string | null;
+    }[] | null;
+  } | null;
+  platformsSection?: {
+    enabled?: boolean | null;
+    heading?: string | null;
+    description?: string | null;
+    items?: {
+      title?: string | null;
+      description?: string | null;
+      points?: (string | null)[] | null;
+    }[] | null;
+  } | null;
+  aiSection?: {
+    enabled?: boolean | null;
+    heading?: string | null;
+    description?: string | null;
+    items?: {
+      icon?: string | null;
+      title?: string | null;
+      description?: string | null;
+    }[] | null;
+  } | null;
+  techStackSection?: {
+    enabled?: boolean | null;
+    heading?: string | null;
+    subHeading?: string | null;
+    description?: string | null;
+    items?: {
+      name?: string | null;
+      logo?: string | null;
+    }[] | null;
+  } | null;
+  whyChooseSection?: {
+    enabled?: boolean | null;
+    heading?: string | null;
+    description?: string | null;
+    ctaText?: string | null;
+    ctaLink?: string | null;
+  } | null;
+  sectionVisibility?: {
+    contentBlocks?: boolean | null;
+    brands?: boolean | null;
+    team?: boolean | null;
+    faqs?: boolean | null;
+  } | null;
   serviceTabs?: ServiceTabItem[] | null;
   contentBlocks?: ServiceContentBlock[] | null;
   brandsHeading?: string | null;
@@ -802,6 +861,65 @@ export const SERVICE_BY_SLUG = gql`
       heroDescription
       heroCtaText
       heroCtaLink
+      heroImage
+      overviewSection {
+        enabled
+        heading
+        description
+      }
+      offeringsSection {
+        enabled
+        heading
+        description
+        items {
+          icon
+          title
+          description
+        }
+      }
+      platformsSection {
+        enabled
+        heading
+        description
+        items {
+          title
+          description
+          points
+        }
+      }
+      aiSection {
+        enabled
+        heading
+        description
+        items {
+          icon
+          title
+          description
+        }
+      }
+      techStackSection {
+        enabled
+        heading
+        subHeading
+        description
+        items {
+          name
+          logo
+        }
+      }
+      whyChooseSection {
+        enabled
+        heading
+        description
+        ctaText
+        ctaLink
+      }
+      sectionVisibility {
+        contentBlocks
+        brands
+        team
+        faqs
+      }
       serviceTabs {
         tabName
         heading

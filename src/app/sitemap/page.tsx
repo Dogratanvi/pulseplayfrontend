@@ -4,12 +4,16 @@ import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { Reveal } from "@/components/home/Reveal";
+import { getPageSeoMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Sitemap | PulsePlay Digital",
-  description:
-    "Browse the complete sitemap of PulsePlay Digital — including main pages, services, products, ventures, resources, careers, and legal information.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageSeoMetadata("sitemap", {
+    canonical: "/sitemap",
+    fallbackTitle: "Sitemap | PulsePlay Digital",
+    fallbackDescription:
+      "Browse the complete sitemap of PulsePlay Digital — including main pages, services, products, ventures, resources, careers, and legal information.",
+  });
+}
 
 interface SitemapLink {
   label: string;

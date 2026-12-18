@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { ContactClient } from "@/components/contact/ContactClient";
+import { getPageSeoMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact Us — Every Great Idea Starts With a Conversation | PulsePlay Digital",
-  description:
-    "Get in touch with PulsePlay Digital or book a demo directly on Calendly to discuss AI solutions, digital products, and growth strategy.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageSeoMetadata("contact", {
+    canonical: "/contact",
+    fallbackTitle:
+      "Contact Us — Every Great Idea Starts With a Conversation | PulsePlay Digital",
+    fallbackDescription:
+      "Get in touch with PulsePlay Digital or book a demo directly on Calendly to discuss AI solutions, digital products, and growth strategy.",
+  });
+}
 
 export default function ContactPage() {
   return (
