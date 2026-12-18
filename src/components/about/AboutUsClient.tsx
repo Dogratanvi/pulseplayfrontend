@@ -922,7 +922,7 @@ function ValuesScrollSection() {
                             <img
                               src={val.image}
                               alt={val.title}
-                              className={`h-[155px] w-full rounded-[14px] object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isActive ? "scale-100" : "scale-95"
+                              className={`h-[155px] w-full rounded-[14px] object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isActive ? "scale-100" : "scale-95"
                                 }`}
                             />
                           </div>
@@ -1521,12 +1521,34 @@ function HistoryTimelineSlider() {
 
 export function AboutUsClient() {
   const reduceMotion = useReducedMotion();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(true);
+
+  const togglePlay = () => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(() => { });
+      setIsPlaying(true);
+    } else {
+      vid.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const toggleMute = () => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    vid.muted = !vid.muted;
+    setIsMuted(vid.muted);
+  };
 
   return (
     <div className="relative w-full overflow-x-clip bg-white">
       <AmbientPastelBg />
 
-      {/* 1. Top Hero Section — We're PulsePlay Digital + Founded in 2021 */}
+      {/* 1. Top Hero Section — We're PulsePlay Digital + Video + Founded in 2021 */}
       <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-10 md:px-10 md:pb-24 md:pt-14">
         <motion.div
           initial={reduceMotion ? undefined : { opacity: 0, y: 20 }}
@@ -1538,19 +1560,45 @@ export function AboutUsClient() {
           </h1>
         </motion.div>
 
-        {/* Full-Width Team Group Banner Photo */}
+        {/* Full-Width Hero Video Banner */}
         <motion.div
-          className="relative mt-7 w-full overflow-hidden rounded-[22px] border border-black/[0.06] bg-[#f4f5f7] shadow-[0_20px_56px_-20px_rgba(15,23,42,0.14)]"
+          className="relative mt-7 w-full overflow-hidden rounded-[22px] border border-black/[0.08] bg-[#0f172a] shadow-[0_24px_60px_-20px_rgba(15,23,42,0.18)]"
           initial={reduceMotion ? undefined : { opacity: 0, y: 28, scale: 0.99 }}
           animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.7, delay: 0.1, ease: EASE_OUT }}
         >
           <div className="relative aspect-[16/9] w-full overflow-hidden md:aspect-[16/8.8]">
-            <img
-              src="/images/about-team.png"
-              alt="PulsePlay Digital team in the Himalayas"
+            <video
+              ref={videoRef}
+              src="/images/hero-section-video.mp4"
+              poster="/images/about-team.png"
+              autoPlay
+              muted
+              loop
+              playsInline
               className="size-full object-cover"
             />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+
+            {/* Video Playback Controls */}
+            <div className="absolute bottom-4 right-4 z-10 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={togglePlay}
+                aria-label={isPlaying ? "Pause video" : "Play video"}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-3.5 text-[12px] font-medium text-white backdrop-blur-md transition hover:bg-black/75"
+              >
+                {isPlaying ? "Pause" : "Play"}
+              </button>
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={isMuted ? "Unmute video" : "Mute video"}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-3.5 text-[12px] font-medium text-white backdrop-blur-md transition hover:bg-black/75"
+              >
+                {isMuted ? "Unmute" : "Mute"}
+              </button>
+            </div>
           </div>
         </motion.div>
 
@@ -1622,161 +1670,16 @@ export function AboutUsClient() {
       {/* 1B. History Timeline Slider — Our Story, One Milestone at a Time */}
       <HistoryTimelineSlider />
 
-      {/* 2. Values Section (Scroll-Driven 5 P's with Home Page Theme Colors) */}
-      <ValuesScrollSection />
-
-      {/* 3. Functions Section (Scroll-Animated Rising-Wave Pastel Cards) */}
+      {/* 2. Functions Section (Scroll-Animated Rising-Wave Pastel Cards) */}
       <FunctionsScrollSection />
+
+      {/* 3. Values Section (Scroll-Driven 5 P's with Home Page Theme Colors) */}
+      <ValuesScrollSection />
 
       {/* 4. Approach — SAMRAF Digital Framework */}
       <SamrafScrollSection />
 
-      {/* 5. Journey Section — Testimonials Ambient Pastel Background + Motion Animated */}
-      <section className="relative z-10 mx-auto max-w-[1520px] px-6 py-10 md:px-10">
-        <div className="relative overflow-hidden rounded-[28px] border border-black/[0.06] bg-white px-6 py-16 shadow-[0_12px_40px_rgba(15,23,42,0.04)] md:px-14 md:py-20">
-          {/* Same Ambient Pastel Background used on Testimonials Page */}
-          <AmbientPastelBg className="!h-full" />
-
-          <motion.div
-            className="relative z-10 mx-auto flex max-w-[740px] flex-col items-center text-center"
-            initial={reduceMotion ? undefined : { opacity: 0, y: 24 }}
-            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.6, ease: EASE_OUT }}
-          >
-            <span className="mb-4 inline-flex items-center rounded-full border border-black/[0.06] bg-white/95 px-4 py-1 text-[11.5px] font-medium text-[#333333] shadow-[0_3px_14px_rgba(0,0,0,0.06)] backdrop-blur-sm">
-              Journey
-            </span>
-            <h2 className="text-[#111111]">
-              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[42px]">
-                Collaborating With Brands
-              </span>
-              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px]">
-                Across Digital Ecosystems
-              </span>
-            </h2>
-            <p className="mt-4 max-w-[600px] text-[14.5px] leading-[24px] text-[#6f6f6f]">
-              Digital &amp; Performance Marketing Company in marketing your
-              brand &amp; business to customers at scale across the digital
-              &amp; social ecosystems
-            </p>
-          </motion.div>
-
-          <div className="relative z-10 mx-auto mt-12 grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
-            {/* Left Team Photo with Motion */}
-            <motion.div
-              initial={reduceMotion ? undefined : { opacity: 0, x: -30, scale: 0.97 }}
-              whileInView={reduceMotion ? undefined : { opacity: 1, x: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.7, ease: EASE_OUT }}
-              whileHover={reduceMotion ? undefined : { y: -4 }}
-              className="relative overflow-hidden rounded-[22px] border border-black/[0.08] bg-white p-2 shadow-[0_20px_50px_rgba(15,23,42,0.09)]"
-            >
-              <div className="relative overflow-hidden rounded-[16px]">
-                <img
-                  src="/images/about/team-journey.png"
-                  alt="PulsePlay Digital Team Journey"
-                  className="aspect-[4/3.6] w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="h-1.5 w-full bg-gradient-to-r from-[#F59E0B] via-[#EC4899] via-[#8B5CF6] to-[#22C55E]"
-                />
-              </div>
-            </motion.div>
-
-            {/* Right Animated Upward Timeline */}
-            <div className="relative flex flex-col">
-              {JOURNEY_MILESTONES.map((step, idx) => (
-                <motion.div
-                  key={step.id}
-                  initial={reduceMotion ? undefined : { opacity: 0, x: 28, y: 12 }}
-                  whileInView={reduceMotion ? undefined : { opacity: 1, x: 0, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: idx * 0.12,
-                    ease: EASE_OUT,
-                  }}
-                  className="relative flex items-start gap-5 pb-9 last:pb-0"
-                >
-                  {/* Node + Connector Arrow */}
-                  <div className="relative flex flex-col items-center">
-                    <motion.div
-                      whileHover={reduceMotion ? undefined : { scale: 1.1 }}
-                      className="relative z-10 flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-[#111111] shadow-[0_6px_20px_rgba(0,0,0,0.08)]"
-                      style={{
-                        border: `3px solid ${step.ringColor}`,
-                        boxShadow: `0 0 0 6px ${step.ringBg}, 0 6px 18px rgba(0,0,0,0.06)`,
-                      }}
-                    >
-                      {step.icon}
-                    </motion.div>
-
-                    {idx < JOURNEY_MILESTONES.length - 1 && (
-                      <div className="mt-1 flex flex-col items-center">
-                        <svg
-                          width="12"
-                          height="10"
-                          viewBox="0 0 12 10"
-                          fill="none"
-                          className="text-[#4b5563]"
-                        >
-                          <path
-                            d="M6 1L10.5 6.5M6 1L1.5 6.5"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                        <motion.span
-                          initial={reduceMotion ? undefined : { scaleY: 0 }}
-                          whileInView={reduceMotion ? undefined : { scaleY: 1 }}
-                          viewport={{ once: true, amount: 0.2 }}
-                          transition={{
-                            duration: 0.45,
-                            delay: idx * 0.12 + 0.15,
-                            ease: EASE_OUT,
-                          }}
-                          style={{ transformOrigin: "bottom" }}
-                          className="h-11 w-[1.5px] bg-gradient-to-t from-black/20 to-black/45"
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Text Card */}
-                  <motion.div
-                    whileHover={reduceMotion ? undefined : { x: 4 }}
-                    transition={{ duration: 0.2 }}
-                    className="flex-1 rounded-[14px] border border-black/[0.06] bg-white/85 px-4 py-3 backdrop-blur-sm shadow-[0_4px_16px_rgba(0,0,0,0.03)]"
-                  >
-                    <p
-                      className="text-[11px] font-bold tracking-[0.08em] uppercase"
-                      style={{ color: step.ringColor }}
-                    >
-                      {step.eyebrow}
-                    </p>
-                    <div className="mt-1 space-y-0.5">
-                      {step.lines.map((line) => (
-                        <p
-                          key={line}
-                          className="text-[14.5px] font-semibold leading-[22px] text-[#111111]"
-                        >
-                          {line}
-                        </p>
-                      ))}
-                    </div>
-                  </motion.div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Heart of Hearts Section (4H 2x2 Grid) */}
+      {/* 5. Heart of Hearts Section (4H 2x2 Grid) */}
       <section className="relative z-10 mx-auto max-w-[1520px] px-6 py-16 md:px-10 md:py-20">
         <motion.div
           className="mx-auto flex max-w-[700px] flex-col items-center text-center"

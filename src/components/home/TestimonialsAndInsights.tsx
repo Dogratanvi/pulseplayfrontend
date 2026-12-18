@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ActionPill } from "./ActionPill";
+import { SectionShadowDivider } from "./SectionShadowDivider";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
 import {
@@ -731,6 +732,7 @@ export function TestimonialsAndInsights() {
       )}
 
       {/* Insights / Blog Section */}
+      <SectionShadowDivider />
       <section
         id="insights"
         aria-labelledby="insights-heading"

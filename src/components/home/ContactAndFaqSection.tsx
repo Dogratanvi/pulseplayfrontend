@@ -4,6 +4,7 @@ import { ContactFormCard } from "@/components/shared/ContactFormCard";
 import { FaqSection } from "@/components/shared/FaqSection";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
+import { SectionShadowDivider } from "./SectionShadowDivider";
 
 const AI_ERA_POINTS = [
   "Tell Your Stories",
@@ -105,6 +106,8 @@ export function ContactAndFaqSection() {
     <>
       {/* Build for the AI Era / Contact Form */}
       <BuildForAiEraContactSection />
+
+      <SectionShadowDivider />
 
       {/* FAQs Section */}
       <HomeFaqSection containerClassName="max-w-[1440px] px-6 md:px-10" />

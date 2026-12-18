@@ -3,16 +3,23 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useAllActiveProducts } from "@/apollo/actions";
+import { ActionPill } from "@/components/home/ActionPill";
+import {
+  AnimatedSplitText,
+  ImageReveal,
+  InteractiveItalicText,
+} from "@/components/home/PremiumMotion";
+import { Reveal } from "@/components/home/Reveal";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
-import { stripHtml } from "@/lib/media";
+import { buildCdnUrl, stripHtml } from "@/lib/media";
 
 const CARD_PASTEL_BG = [
-  "#F3F0FF",
-  "#EEF4FA",
-  "#F0F6EC",
-  "#FBF2E9",
-  "#FCECEE",
-  "#F2F6D8",
+  "#ebe6f5",
+  "#ddeaf7",
+  "#e4f2eb",
+  "#fdf2e8",
+  "#f5e9ee",
+  "#e9e7df",
 ];
 
 export function ProductsListingClient() {
@@ -39,52 +46,64 @@ export function ProductsListingClient() {
       {/* Ambient pastel radial mesh */}
       <AmbientPastelBg />
 
-      {/* Hero + 3-column pastel cards grid matching screenshot */}
-      <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-24 pt-12 md:pt-16">
-        <div className="mx-auto mb-12 flex max-w-[780px] flex-col items-center gap-3 text-center">
+      {/* Hero + Split-Layout Product Cards matching Home ProductsSection */}
+      <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-24 pt-12 md:px-10 md:pt-16">
+        <Reveal
+          variant="up"
+          immediate
+          className="mx-auto mb-12 flex max-w-[820px] flex-col items-center gap-[15px] text-center"
+        >
           <h1 className="text-[#111111]">
-            <span className="block text-[34px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[42px] xl:text-[48px]">
-              Products That Think Ahead,
-            </span>
-            <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+            <AnimatedSplitText
+              text="Products That Think Ahead,"
+              immediate
+              className="block text-[34px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[42px] xl:text-[48px]"
+            />
+            <InteractiveItalicText
+              immediate
+              className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
+            >
               Built to Move the World Forward.
-            </span>
+            </InteractiveItalicText>
           </h1>
-          <p className="max-w-[660px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
+          <p className="max-w-[680px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
             From intelligent AI agents to powerful business platforms, we build
             products that simplify complexity, empower people, and transform the
             way businesses and communities work.
           </p>
-        </div>
+        </Reveal>
 
         {loading && products.length === 0 ? (
-          <div className="grid grid-cols-1 gap-[20px] md:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, idx) => (
+          <div className="flex w-full flex-col gap-[24px]">
+            {Array.from({ length: 2 }).map((_, idx) => (
               <div
                 key={idx}
                 style={{
                   backgroundColor: CARD_PASTEL_BG[idx % CARD_PASTEL_BG.length],
                 }}
-                className="flex min-h-[260px] animate-pulse flex-col justify-between rounded-[18px] border border-black/[0.04] p-7"
+                className="flex w-full animate-pulse flex-col items-stretch justify-between gap-4 overflow-hidden rounded-[24px] border border-black/[0.06] p-[16px] sm:p-[20px] lg:flex-row"
               >
-                <div>
-                  <div className="h-6 w-40 rounded bg-black/[0.08]" />
-                  <div className="mt-3 space-y-2">
-                    <div className="h-4 w-full rounded bg-black/[0.06]" />
-                    <div className="h-4 w-4/5 rounded bg-black/[0.06]" />
-                  </div>
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    <div className="h-6 w-20 rounded-full bg-white/80" />
-                    <div className="h-6 w-16 rounded-full bg-white/80" />
-                    <div className="h-6 w-20 rounded-full bg-white/80" />
+                <div className="flex flex-1 flex-col justify-between gap-8 p-[12px] sm:p-[20px]">
+                  <div className="h-10 w-16 rounded bg-black/[0.08]" />
+                  <div className="flex flex-col gap-5">
+                    <div className="h-8 w-56 rounded bg-black/[0.08]" />
+                    <div className="space-y-2.5">
+                      <div className="h-4 w-full rounded bg-black/[0.06]" />
+                      <div className="h-4 w-4/5 rounded bg-black/[0.06]" />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <div className="h-7 w-24 rounded-full bg-white/80" />
+                      <div className="h-7 w-20 rounded-full bg-white/80" />
+                    </div>
+                    <div className="h-11 w-36 rounded-full bg-black/[0.12]" />
                   </div>
                 </div>
-                <div className="mt-8 h-4 w-20 rounded bg-black/[0.08]" />
+                <div className="h-[300px] w-full rounded-[16px] bg-white/75 sm:h-[400px] lg:h-[560px] lg:flex-1" />
               </div>
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-[18px] border border-[#e2dcd0] bg-white py-20 text-center">
+          <div className="flex flex-col items-center justify-center rounded-[24px] border border-[#e2dcd0] bg-white py-20 text-center">
             <p className="text-[18px] font-bold text-[#111111]">
               No products published yet
             </p>
@@ -93,8 +112,9 @@ export function ProductsListingClient() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-[20px] md:grid-cols-2 lg:grid-cols-3">
+          <div className="flex w-full flex-col gap-[24px]">
             {products.map((product, idx) => {
+              const number = String(idx + 1).padStart(2, "0");
               const cardBg = allSameDefaultBg
                 ? CARD_PASTEL_BG[idx % CARD_PASTEL_BG.length]
                 : product.cardBgColor?.trim() ||
@@ -106,54 +126,74 @@ export function ProductsListingClient() {
               const rawTags = (product.tags ?? [])
                 .map((t) => t?.trim())
                 .filter((t): t is string => Boolean(t));
-              const visibleTags = rawTags.slice(0, 4);
-              const extraCount = rawTags.length - visibleTags.length;
+              const visible = rawTags.slice(0, 6);
+              const extra = rawTags.length - visible.length;
+              const tags = extra > 0 ? [...visible, `+${extra}`] : visible;
+              const imageUrl = buildCdnUrl(
+                product.heroSection?.image ||
+                  product.image?.mobile ||
+                  product.image?.dashBoard ||
+                  product.image?.laptop
+              );
 
               return (
                 <article
                   key={product.id}
                   style={{ backgroundColor: cardBg }}
-                  className="flex min-h-[260px] flex-col justify-between rounded-[18px] border border-black/[0.04] p-7 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(0,0,0,0.06)]"
+                  className="group flex w-full flex-col items-stretch justify-between gap-4 overflow-hidden rounded-[24px] border border-[rgba(17,17,17,0.06)] p-[16px] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.08)] sm:p-[20px] lg:flex-row"
                 >
-                  <div>
-                    <Link href={`/products/${product.slug}`}>
-                      <h2 className="text-[20px] font-bold leading-[1.3] text-[#111218] transition-opacity hover:opacity-80">
-                        {product.productName}
-                      </h2>
-                    </Link>
+                  {/* Left content column */}
+                  <div className="flex flex-1 flex-col justify-between gap-8 p-[12px] sm:p-[20px]">
+                    <p className="text-[40px] font-bold leading-none text-black md:text-[48px]">
+                      {number}
+                    </p>
 
-                    {description && (
-                      <p className="mt-2.5 line-clamp-3 text-[14px] leading-[22px] text-[#494c52]">
-                        {description}
-                      </p>
-                    )}
-
-                    {visibleTags.length > 0 && (
-                      <div className="mt-4 flex flex-wrap gap-1.5">
-                        {visibleTags.map((tag, tIdx) => (
-                          <span
-                            key={`${tag}-${tIdx}`}
-                            className="rounded-full bg-white px-3 py-1 text-[11px] font-medium text-[#111218] shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                        {extraCount > 0 && (
-                          <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#111218] shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-                            +{extraCount}
-                          </span>
+                    <div className="flex flex-col items-start gap-[32px] md:gap-[42px]">
+                      <div className="flex flex-col gap-[12px]">
+                        <Link href={`/products/${product.slug}`}>
+                          <h2 className="text-[28px] font-bold leading-[1.15] tracking-[-1px] text-black transition-opacity hover:opacity-80 md:text-[32px] md:tracking-[-1.5px]">
+                            {product.productName}
+                          </h2>
+                        </Link>
+                        {description && (
+                          <p className="text-[16px] font-normal leading-[26px] text-black/85 md:text-[18px] md:leading-[30px]">
+                            {description}
+                          </p>
                         )}
                       </div>
-                    )}
+
+                      {tags.length > 0 && (
+                        <div className="flex flex-wrap gap-[8px]">
+                          {tags.map((tag, tIdx) => (
+                            <span
+                              key={`${tag}-${tIdx}`}
+                              className="inline-flex items-center justify-center rounded-full bg-white px-[15px] py-[6px] text-[12px] font-medium leading-[16px] tracking-[0.5px] text-black transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xs"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      <ActionPill href={`/products/${product.slug}`}>
+                        Know More
+                      </ActionPill>
+                    </div>
                   </div>
 
-                  <div className="mt-8 pt-1">
-                    <Link
-                      href={`/products/${product.slug}`}
-                      className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#111218] underline-offset-4 hover:underline"
-                    >
-                      Know More
-                    </Link>
+                  {/* Right image column */}
+                  <div className="relative h-[300px] w-full overflow-hidden rounded-[16px] bg-white sm:h-[400px] lg:h-[580px] lg:flex-1">
+                    {imageUrl ? (
+                      <ImageReveal
+                        src={imageUrl}
+                        alt={product.productName || "Product"}
+                        className="size-full object-cover transition-transform duration-700"
+                      />
+                    ) : (
+                      <div className="flex size-full items-center justify-center bg-white/80 text-[24px] font-bold text-[#111111]/40">
+                        {product.productName}
+                      </div>
+                    )}
                   </div>
                 </article>
               );
@@ -164,4 +204,3 @@ export function ProductsListingClient() {
     </div>
   );
 }
-

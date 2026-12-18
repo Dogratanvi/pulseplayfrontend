@@ -79,16 +79,16 @@ export function ServicesLandingClient() {
         </span>
         <h1 className="text-[#111111]">
           <span className="block text-[40px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[54px] xl:text-[64px] xl:leading-[1.12]">
-            Everything You Need,
+            Built to Solve.
           </span>
           <span className="font-serif-italic mt-1 block text-[44px] font-normal leading-[1.15] md:text-[58px] xl:text-[64px] xl:leading-[1.15]">
-            Under One Roof.
+            Designed to Scale.
           </span>
         </h1>
         <p className="max-w-[900px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
-          Digital, creative, technology, and AI capabilities engineered to help
-          ambitious brands win attention, convert demand, and scale sustainably
-          across every digital ecosystem.
+          We bring strategy, creativity, technology, and AI together to solve
+          complex business challenges, create meaningful digital experiences,
+          and build scalable solutions that drive lasting growth.
         </p>
         <div className="pt-2">
           <ActionPill href="/#contact" className="px-[28px]">

@@ -11,6 +11,7 @@ import { CaseStudiesSection } from "@/components/home/CaseStudiesSection";
 import { TestimonialsAndInsights } from "@/components/home/TestimonialsAndInsights";
 import { TeamSection } from "@/components/home/TeamSection";
 import { ContactAndFaqSection } from "@/components/home/ContactAndFaqSection";
+import { SectionShadowDivider } from "@/components/home/SectionShadowDivider";
 import { Footer } from "@/components/home/Footer";
 import { getPageSeoMetadata } from "@/lib/seo";
 
@@ -130,7 +131,9 @@ export default function Home() {
         <ProductsSection />
         <AiCapabilitySection />
         <ServicesSection />
+        <SectionShadowDivider />
         <CaseStudiesSection />
+        <SectionShadowDivider />
         <TestimonialsAndInsights />
         <TeamSection />
         <ContactAndFaqSection />
