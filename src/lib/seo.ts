@@ -21,6 +21,7 @@ export async function fetchSeoGraphQL<T>(
   query: string,
   variables?: Record<string, unknown>
 ): Promise<T | null> {
+  "use cache";
   const endpoint = process.env.NEXT_PUBLIC_GRAPHQL_URL;
   if (!endpoint) return null;
 
@@ -31,7 +32,6 @@ export async function fetchSeoGraphQL<T>(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, variables }),
-      next: { revalidate: 300 },
       signal: controller.signal,
     });
     clearTimeout(timer);
