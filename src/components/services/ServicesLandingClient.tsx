@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useAllClientsWeb, useAllServices } from "@/apollo/actions";
+import type { ServiceItemData } from "@/apollo/queries";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { FaqSection } from "@/components/shared/FaqSection";
@@ -45,17 +46,27 @@ const PROCESS_STEPS = [
   },
 ];
 
-export function ServicesLandingClient() {
+export function ServicesLandingClient({
+  initialServices = [],
+}: {
+  initialServices?: ServiceItemData[];
+} = {}) {
   const { data, loading } = useAllServices();
   const { data: clientsData } = useAllClientsWeb();
 
+  const rawServices = useMemo(
+    () =>
+      data?.getAllServices && data.getAllServices.length > 0
+        ? data.getAllServices
+        : initialServices,
+    [data, initialServices]
+  );
+
   const mainServices = useMemo(() => {
-    const all = (data?.getAllServices ?? []).filter(
-      (s) => s.status !== false && s.slug
-    );
+    const all = rawServices.filter((s) => s.status !== false && s.slug);
     const mains = all.filter((svc) => !svc.parentCategory?.id);
     return mains.length > 0 ? mains : all;
-  }, [data]);
+  }, [rawServices]);
 
   const allClients = useMemo(
     () => (clientsData?.getAllClientsWeb ?? []).filter((c) => c.slug),
@@ -63,8 +74,8 @@ export function ServicesLandingClient() {
   );
 
   const allServicesList = useMemo(
-    () => (data?.getAllServices ?? []).filter((s) => s.status !== false),
-    [data]
+    () => rawServices.filter((s) => s.status !== false),
+    [rawServices]
   );
 
   return (

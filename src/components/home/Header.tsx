@@ -64,8 +64,9 @@ export function Header() {
   const headerContainerRef = useRef<HTMLDivElement | null>(null);
   const reduceMotion = useReducedMotion();
 
-  const { data: servicesData } = useAllServices();
-  const { data: productsData } = useAllActiveProducts();
+  const { data: servicesData, loading: loadingServices } = useAllServices();
+  const { data: productsData, loading: loadingProducts } =
+    useAllActiveProducts();
   const { data: aiServicesData } = useAllAiServicesWeb();
 
   const aiMenuItems = useMemo(
@@ -286,6 +287,7 @@ export function Header() {
         <ServicesMegaMenu
           open={activeMenu === "services"}
           categories={serviceCategories}
+          loading={loadingServices}
           onMouseEnter={() => openMenu("services")}
           onMouseLeave={scheduleClose}
           onClose={() => setActiveMenu(null)}
@@ -293,6 +295,7 @@ export function Header() {
         <ProductsMegaMenu
           open={activeMenu === "products"}
           products={products}
+          loading={loadingProducts}
           onMouseEnter={() => openMenu("products")}
           onMouseLeave={scheduleClose}
           onClose={() => setActiveMenu(null)}

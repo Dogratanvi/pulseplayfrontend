@@ -4,6 +4,10 @@ import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { SubServiceDetailClient } from "@/components/services/SubServiceDetailClient";
 import { getServiceSeoMetadata } from "@/lib/seo";
+import {
+  fetchAllServicesServer,
+  fetchServiceBySlugServer,
+} from "@/lib/server-services";
 
 export async function generateMetadata({
   params,
@@ -20,7 +24,18 @@ async function SubServiceDetailContent({
   params: Promise<{ slug: string; subSlug: string }>;
 }) {
   const { slug, subSlug } = await params;
-  return <SubServiceDetailClient parentSlug={slug} subSlug={subSlug} />;
+  const [initialService, initialAllServices] = await Promise.all([
+    fetchServiceBySlugServer(subSlug),
+    fetchAllServicesServer(),
+  ]);
+  return (
+    <SubServiceDetailClient
+      parentSlug={slug}
+      subSlug={subSlug}
+      initialService={initialService}
+      initialAllServices={initialAllServices}
+    />
+  );
 }
 
 export default function SubServiceDetailPage({

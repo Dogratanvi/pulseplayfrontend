@@ -4,6 +4,10 @@ import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { ServiceDetailClient } from "@/components/services/ServiceDetailClient";
 import { getServiceSeoMetadata } from "@/lib/seo";
+import {
+  fetchAllServicesServer,
+  fetchServiceBySlugServer,
+} from "@/lib/server-services";
 
 export async function generateMetadata({
   params,
@@ -20,7 +24,17 @@ async function ServiceDetailContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return <ServiceDetailClient slug={slug} />;
+  const [initialService, initialAllServices] = await Promise.all([
+    fetchServiceBySlugServer(slug),
+    fetchAllServicesServer(),
+  ]);
+  return (
+    <ServiceDetailClient
+      slug={slug}
+      initialService={initialService}
+      initialAllServices={initialAllServices}
+    />
+  );
 }
 
 export default function ServiceDetailPage({

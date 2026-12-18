@@ -310,12 +310,14 @@ export function AnchoredDropdown({
 export function ServicesMegaMenu({
   open,
   categories,
+  loading = false,
   onMouseEnter,
   onMouseLeave,
   onClose,
 }: {
   open: boolean;
   categories: ServiceCategoryGroup[];
+  loading?: boolean;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClose: () => void;
@@ -366,9 +368,27 @@ export function ServicesMegaMenu({
           >
             <div
               onMouseLeave={() => setHoveredKey(null)}
-              className={`grid max-h-[70vh] overflow-y-auto ${colClass} gap-x-8 gap-y-8 bg-white px-8 py-7`}
+              className={`grid max-h-[70vh] overflow-y-auto ${
+                categories.length === 0 && loading
+                  ? "grid-cols-2 lg:grid-cols-4"
+                  : colClass
+              } gap-x-8 gap-y-8 bg-white px-8 py-7`}
             >
-              {categories.map((cat, colIdx) => (
+              {categories.length === 0 && loading ? (
+                Array.from({ length: 4 }).map((_, idx) => (
+                  <div key={idx} className="flex animate-pulse flex-col gap-3">
+                    <div className="h-5 w-36 rounded bg-black/[0.08]" />
+                    <div className="h-px w-full bg-black/[0.06]" />
+                    <div className="h-4 w-28 rounded bg-black/[0.05]" />
+                    <div className="h-4 w-24 rounded bg-black/[0.05]" />
+                  </div>
+                ))
+              ) : categories.length === 0 ? (
+                <p className="col-span-full py-4 text-center text-[13.5px] text-[#6f6f6f]">
+                  No services available right now.
+                </p>
+              ) : (
+                categories.map((cat, colIdx) => (
                 <motion.div
                   key={cat.id}
                   initial={reduceMotion ? undefined : { opacity: 0, y: -6 }}
@@ -437,7 +457,8 @@ export function ServicesMegaMenu({
                     </Link>
                   )}
                 </motion.div>
-              ))}
+                ))
+              )}
             </div>
 
             <div className="flex items-center justify-between border-t border-black/[0.06] bg-[#faf7f2] px-8 py-3.5">
@@ -468,12 +489,14 @@ export function ServicesMegaMenu({
 export function ProductsMegaMenu({
   open,
   products,
+  loading = false,
   onMouseEnter,
   onMouseLeave,
   onClose,
 }: {
   open: boolean;
   products: ProductMenuItem[];
+  loading?: boolean;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClose: () => void;
@@ -548,7 +571,25 @@ export function ProductsMegaMenu({
                 onMouseLeave={() => setHoveredTitle(null)}
                 className="grid max-h-[66vh] grid-cols-1 gap-2 overflow-y-auto bg-white p-5 sm:grid-cols-2"
               >
-                {products.map((product, idx) => {
+                {products.length === 0 && loading ? (
+                  Array.from({ length: 4 }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className="flex animate-pulse items-start gap-3.5 rounded-[14px] p-3.5"
+                    >
+                      <div className="size-11 shrink-0 rounded-[10px] bg-black/[0.07]" />
+                      <div className="flex-1 space-y-2">
+                        <div className="h-4 w-32 rounded bg-black/[0.08]" />
+                        <div className="h-3 w-full rounded bg-black/[0.05]" />
+                      </div>
+                    </div>
+                  ))
+                ) : products.length === 0 ? (
+                  <p className="col-span-full py-6 text-center text-[13.5px] text-[#6f6f6f]">
+                    No products available right now.
+                  </p>
+                ) : (
+                  products.map((product, idx) => {
                   const isHovered = hoveredTitle === product.title;
                   return (
                     <motion.div
@@ -606,7 +647,8 @@ export function ProductsMegaMenu({
                       </Link>
                     </motion.div>
                   );
-                })}
+                })
+                )}
               </div>
             </div>
           </div>

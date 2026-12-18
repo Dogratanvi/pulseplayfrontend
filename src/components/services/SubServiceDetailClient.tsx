@@ -10,6 +10,7 @@ import {
   useServicesExpert,
   useServicesWork,
 } from "@/apollo/actions";
+import type { ServiceItemData } from "@/apollo/queries";
 import { ActionPill } from "@/components/home/ActionPill";
 import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { TiltCard } from "@/components/home/PremiumMotion";
@@ -26,6 +27,8 @@ import {
 interface SubServiceDetailClientProps {
   parentSlug?: string;
   subSlug: string;
+  initialService?: ServiceItemData | null;
+  initialAllServices?: ServiceItemData[];
 }
 
 const CAPABILITY_CARD_PALETTES = [
@@ -131,6 +134,8 @@ function CapabilityMiniPreview({
 export function SubServiceDetailClient({
   parentSlug,
   subSlug,
+  initialService = null,
+  initialAllServices = [],
 }: SubServiceDetailClientProps) {
   const { data: serviceData, loading } = useServiceBySlug(subSlug);
   const { data: allServicesData } = useAllServices();
@@ -138,15 +143,18 @@ export function SubServiceDetailClient({
   const { data: allClientsData } = useAllClientsWeb();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  const allServices = useMemo(
-    () =>
-      (allServicesData?.getAllServices ?? []).filter((s) => s.status !== false),
-    [allServicesData]
-  );
+  const allServices = useMemo(() => {
+    const source =
+      allServicesData?.getAllServices &&
+      allServicesData.getAllServices.length > 0
+        ? allServicesData.getAllServices
+        : initialAllServices;
+    return source.filter((s) => s.status !== false);
+  }, [allServicesData, initialAllServices]);
 
   // Merge single query with full list entry (ensures populated parentCategory & fallback fields)
   const service = useMemo(() => {
-    const fromSingle = serviceData?.getServicesBySlug;
+    const fromSingle = serviceData?.getServicesBySlug ?? initialService;
     const fromAll = allServices.find((s) => s.slug === subSlug);
     if (!fromSingle && !fromAll) return null;
     return {
@@ -155,7 +163,7 @@ export function SubServiceDetailClient({
       parentCategory:
         fromSingle?.parentCategory ?? fromAll?.parentCategory ?? null,
     };
-  }, [serviceData, allServices, subSlug]);
+  }, [serviceData, initialService, allServices, subSlug]);
 
   const parentService = useMemo(() => {
     if (service?.parentCategory?.id) {

@@ -17,9 +17,8 @@ export function ContactFormCard() {
   const [submitted, setSubmitted] = useState(false);
 
   const [submitContact, { loading, error }] = useAddContactusForm();
-  const { data: servicesData, loading: loadingServices } = useAllServices();
-  const { data: aiServicesData, loading: loadingAiServices } =
-    useAllAiServicesWeb();
+  const { data: servicesData } = useAllServices();
+  const { data: aiServicesData } = useAllAiServicesWeb();
 
   const serviceOptions = useMemo(() => {
     const seen = new Set<string>();
@@ -55,8 +54,6 @@ export function ContactFormCard() {
         return true;
       });
   }, [aiServicesData]);
-
-  const loadingOptions = loadingServices || loadingAiServices;
 
   const handleContactSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -141,13 +138,7 @@ export function ContactFormCard() {
               onChange={(e) => setEnquiryFor(e.target.value)}
               className="h-[44px] cursor-pointer rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] px-3.5 text-[14px] text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
             >
-              <option value="">
-                {loadingOptions &&
-                  aiServiceOptions.length === 0 &&
-                  serviceOptions.length === 0
-                  ? "Loading..."
-                  : "Your query"}
-              </option>
+              <option value="">Your query</option>
               {aiServiceOptions.length > 0 && (
                 <optgroup label="AI Services">
                   {aiServiceOptions.map((item) => (

@@ -9,7 +9,7 @@ import {
   useServiceBySlug,
   useServicesExpert,
 } from "@/apollo/actions";
-import type { BackendTeamMember } from "@/apollo/queries";
+import type { BackendTeamMember, ServiceItemData } from "@/apollo/queries";
 import { ActionPill } from "@/components/home/ActionPill";
 import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { ServiceContentBlocks } from "@/components/services/ServiceContentBlocks";
@@ -18,16 +18,31 @@ import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
 import { resolveMatchedExperts } from "@/lib/services";
 
-export function ServiceDetailClient({ slug }: { slug: string }) {
+export function ServiceDetailClient({
+  slug,
+  initialService = null,
+  initialAllServices = [],
+}: {
+  slug: string;
+  initialService?: ServiceItemData | null;
+  initialAllServices?: ServiceItemData[];
+}) {
   const { data: serviceData, loading } = useServiceBySlug(slug);
   const { data: allServicesData } = useAllServices();
 
+  const allServicesList = useMemo(
+    () =>
+      allServicesData?.getAllServices &&
+      allServicesData.getAllServices.length > 0
+        ? allServicesData.getAllServices
+        : initialAllServices,
+    [allServicesData, initialAllServices]
+  );
+
   // Merge cached list entry (already loaded by Header) with full detail query for instant render
   const service = useMemo(() => {
-    const fromSingle = serviceData?.getServicesBySlug;
-    const fromAll = (allServicesData?.getAllServices ?? []).find(
-      (s) => s.slug === slug
-    );
+    const fromSingle = serviceData?.getServicesBySlug ?? initialService;
+    const fromAll = allServicesList.find((s) => s.slug === slug);
     if (!fromSingle && !fromAll) return null;
     return {
       ...fromAll,
@@ -35,7 +50,7 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
       parentCategory:
         fromSingle?.parentCategory ?? fromAll?.parentCategory ?? null,
     };
-  }, [serviceData, allServicesData, slug]);
+  }, [serviceData, initialService, allServicesList, slug]);
 
   const { data: expertsData } = useServicesExpert(service?.id);
   const { data: allTeamData } = useAllActiveTeamMember();
@@ -43,13 +58,13 @@ export function ServiceDetailClient({ slug }: { slug: string }) {
 
   const subServices = useMemo(() => {
     if (!service?.id) return [];
-    return (allServicesData?.getAllServices ?? []).filter(
+    return allServicesList.filter(
       (s) =>
         s.status !== false &&
         s.slug &&
         s.parentCategory?.id === service.id
     );
-  }, [allServicesData, service?.id]);
+  }, [allServicesList, service?.id]);
 
   const hasContentBlocks = useMemo(
     () => (service?.contentBlocks ?? []).length > 0,

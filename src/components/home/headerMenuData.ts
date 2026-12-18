@@ -343,7 +343,6 @@ export function resolveAiMenuItems(
         (item.badge?.trim() || item.title?.trim())
     )
   );
-  if (active.length === 0) return AI_MENU_ITEMS;
 
   return [
     { label: "AI Overview", href: "/ai" },
@@ -362,10 +361,10 @@ export function resolveServiceCategories(
       (s) => s.status !== false && s.slug && s.servicesName?.trim()
     )
   );
-  if (activeServices.length === 0) return SERVICE_MENU_CATEGORIES;
+  if (activeServices.length === 0) return [];
 
   const mains = activeServices.filter((s) => !s.parentCategory?.id);
-  if (mains.length === 0) return SERVICE_MENU_CATEGORIES;
+  if (mains.length === 0) return [];
 
   return mains.map((parent) => {
     const children = activeServices.filter(
@@ -393,16 +392,9 @@ export function resolveServiceMenuItems(
   );
   const mains = activeServices.filter((s) => !s.parentCategory?.id);
 
-  if (mains.length > 0) {
-    return mains.map((s) => ({
-      label: s.servicesName!.trim(),
-      href: `/services/${s.slug}`,
-    }));
-  }
-
-  return SERVICE_MENU_ITEMS.map((item) => ({
-    label: item.label,
-    href: item.href,
+  return mains.map((s) => ({
+    label: s.servicesName!.trim(),
+    href: `/services/${s.slug}`,
   }));
 }
 
@@ -414,7 +406,7 @@ export function resolveProductMenuItems(
       (p) => p.status !== false && p.slug && p.productName?.trim()
     )
   );
-  if (activeProducts.length === 0) return PRODUCT_MENU_ITEMS;
+  if (activeProducts.length === 0) return [];
 
   return activeProducts.map((p) => {
     const rawSub =
