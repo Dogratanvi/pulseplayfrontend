@@ -259,20 +259,20 @@ export function ServicesSection() {
         >
           <h2 id="services-heading" className="text-[#111111]">
             <AnimatedSplitText
-              text="Everything You Need,"
+              text="Built to Solve."
               className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
             />
             <InteractiveItalicText
               delay={0.2}
               className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
             >
-              Under one Roof.
+              Designed to Scale.
             </InteractiveItalicText>
           </h2>
           <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
-            Digital &amp; Performance Marketing Company in marketing your brand
-            &amp; business to customers at scale across the digital &amp; social
-            ecosystems
+            We bring strategy, creativity, technology, and AI together to solve
+            complex business challenges, create meaningful digital experiences,
+            and build scalable solutions that drive lasting growth.
           </p>
         </Reveal>
 
@@ -294,7 +294,7 @@ export function ServicesSection() {
                     </h3>
                   </Link>
                   {service.description && (
-                    <p className="text-[14px] font-normal leading-[22px] tracking-[0.5px] text-[#5c5c5c]">
+                    <p className="line-clamp-3 text-[14px] font-normal leading-[22px] tracking-[0.5px] text-[#5c5c5c]">
                       {service.description}
                     </p>
                   )}

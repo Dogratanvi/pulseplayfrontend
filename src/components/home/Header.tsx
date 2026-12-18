@@ -4,15 +4,23 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useAllActiveProducts, useAllServices } from "@/apollo/actions";
+import {
+  useAllActiveProducts,
+  useAllAiServicesWeb,
+  useAllServices,
+} from "@/apollo/actions";
 import { ActionPill } from "./ActionPill";
 import {
   AnchoredDropdown,
   MobileNavDrawer,
+  ProductsMegaMenu,
+  ServicesMegaMenu,
 } from "./HeaderMegaMenu";
 import {
   TOP_NAV_ITEMS,
+  resolveAiMenuItems,
   resolveProductMenuItems,
+  resolveServiceCategories,
   resolveServiceMenuItems,
   type NavMenuKey,
 } from "./headerMenuData";
@@ -58,6 +66,17 @@ export function Header() {
 
   const { data: servicesData } = useAllServices();
   const { data: productsData } = useAllActiveProducts();
+  const { data: aiServicesData } = useAllAiServicesWeb();
+
+  const aiMenuItems = useMemo(
+    () => resolveAiMenuItems(aiServicesData?.getAllAiServicesWeb),
+    [aiServicesData]
+  );
+
+  const serviceCategories = useMemo(
+    () => resolveServiceCategories(servicesData?.getAllServices),
+    [servicesData]
+  );
 
   const serviceMenuItems = useMemo(
     () => resolveServiceMenuItems(servicesData?.getAllServices),
@@ -224,14 +243,18 @@ export function Header() {
                   </button>
 
                   <AnimatePresence>
-                    {isActive && (
-                      <AnchoredDropdown
-                        menuKey={item.key}
-                        services={serviceMenuItems}
-                        products={products}
-                        onClose={() => setActiveMenu(null)}
-                      />
-                    )}
+                    {isActive &&
+                      item.key !== "services" &&
+                      item.key !== "products" && (
+                        <AnchoredDropdown
+                          menuKey={item.key}
+                          aiItems={aiMenuItems}
+                          serviceCategories={serviceCategories}
+                          services={serviceMenuItems}
+                          products={products}
+                          onClose={() => setActiveMenu(null)}
+                        />
+                      )}
                   </AnimatePresence>
                 </div>
               );
@@ -260,10 +283,26 @@ export function Header() {
             </button>
           </div>
         </div>
+        <ServicesMegaMenu
+          open={activeMenu === "services"}
+          categories={serviceCategories}
+          onMouseEnter={() => openMenu("services")}
+          onMouseLeave={scheduleClose}
+          onClose={() => setActiveMenu(null)}
+        />
+        <ProductsMegaMenu
+          open={activeMenu === "products"}
+          products={products}
+          onMouseEnter={() => openMenu("products")}
+          onMouseLeave={scheduleClose}
+          onClose={() => setActiveMenu(null)}
+        />
       </header>
 
       <MobileNavDrawer
         open={mobileOpen}
+        aiItems={aiMenuItems}
+        serviceCategories={serviceCategories}
         services={serviceMenuItems}
         products={products}
         onClose={() => setMobileOpen(false)}

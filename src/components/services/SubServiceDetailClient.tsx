@@ -532,7 +532,19 @@ export function SubServiceDetailClient({
         </div>
       </section>
 
-      {/* 2. Overview Section */}
+      {/* 2. Dynamic Content Blocks (right below Hero section image) */}
+      {showContentBlocks && hasContentBlocks && (
+        <ServiceContentBlocks
+          blocks={service.contentBlocks}
+          extraSections={[
+            ...(showBrands
+              ? [{ id: "trusted-brands", label: "Trusted Brands" }]
+              : []),
+          ]}
+        />
+      )}
+
+      {/* 3. Overview Section */}
       {showOverview && (
         <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-4 md:px-10 md:pb-20">
           <div className="mx-auto max-w-[1040px]">
@@ -733,7 +745,7 @@ export function SubServiceDetailClient({
         </section>
       )}
 
-      {/* 6. Tech Stack Section (centered heading + 6-col logo grid) */}
+      {/* 7. Tech Stack Section (centered heading + 6-col logo grid) */}
       {showTechStack && (
         <section className="relative z-10 w-full bg-white py-16 md:py-20">
           <div className="mx-auto max-w-[1440px] px-6 md:px-10">
@@ -796,7 +808,7 @@ export function SubServiceDetailClient({
         </section>
       )}
 
-      {/* 7. Why Choose PulsePlay Digital CTA Banner */}
+      {/* 8. Why Choose PulsePlay Digital CTA Banner (before FAQs) */}
       {showWhyChoose && (
         <section className="relative z-10 w-full bg-[#FAF4EE] py-16 md:py-20">
           <div className="mx-auto flex max-w-[1440px] flex-col items-center px-6 text-center md:px-10">
@@ -820,18 +832,6 @@ export function SubServiceDetailClient({
             </div>
           </div>
         </section>
-      )}
-
-      {/* 8. Dynamic Content Blocks (when enabled & populated) */}
-      {showContentBlocks && hasContentBlocks && (
-        <ServiceContentBlocks
-          blocks={service.contentBlocks}
-          extraSections={[
-            ...(showBrands
-              ? [{ id: "trusted-brands", label: "Trusted Brands" }]
-              : []),
-          ]}
-        />
       )}
 
       {/* 9. Legacy KPI / Impact Strip (only when no new structured sections are configured) */}
@@ -1090,46 +1090,6 @@ export function SubServiceDetailClient({
               />
             ))}
           </ul>
-        </section>
-      )}
-
-      {/* 8. Related Sibling Sub-Services */}
-      {siblingSubServices.length > 0 && parentService?.slug && (
-        <section className="relative z-10 mx-auto max-w-[1280px] px-6 pb-20 pt-4 md:px-10 md:pb-24">
-          <div className="rounded-[24px] border border-[#e2dcd0] bg-gradient-to-br from-[#fafafa] to-white p-7 shadow-[0_8px_30px_rgba(15,23,42,0.03)] md:p-9">
-            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-              <div>
-                <p className="text-[11.5px] font-semibold tracking-[0.1em] text-[#858792] uppercase">
-                  More in {parentBadge}
-                </p>
-                <h3 className="mt-1 text-[22px] font-bold tracking-[-0.015em] text-[#111218] md:text-[26px]">
-                  Explore Related Services
-                </h3>
-              </div>
-              <Link
-                href={`/services/${parentService.slug}`}
-                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#111218] underline decoration-black/25 underline-offset-4 transition hover:decoration-[#111111]"
-              >
-                <span>View all {parentBadge}</span>
-                <span aria-hidden="true">↗</span>
-              </Link>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              {siblingSubServices.map((sib) => (
-                <Link
-                  key={sib.id}
-                  href={`/services/${parentService.slug}/${sib.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e2dcd0] bg-white px-4 py-2 text-[13.5px] font-medium text-[#111218] transition-all hover:-translate-y-0.5 hover:border-[#111111] hover:bg-[#111111] hover:text-white"
-                >
-                  <span>{sib.servicesName}</span>
-                  <span aria-hidden="true" className="text-[12px] opacity-60">
-                    ↗
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
         </section>
       )}
 

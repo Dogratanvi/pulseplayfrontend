@@ -1,4 +1,9 @@
-import type { ProductItemData, ServiceItemData } from "@/apollo/queries";
+import { buildCdnUrl } from "@/lib/media";
+import type {
+  AiServiceItemData,
+  ProductItemData,
+  ServiceItemData,
+} from "@/apollo/queries";
 
 export type NavMenuKey = "ai" | "services" | "products" | "about" | "resources";
 
@@ -36,6 +41,8 @@ export interface ProductMenuItem {
   title: string;
   subtitle: string;
   href: string;
+  image?: string;
+  tag?: string;
   matchKeys: string[];
 }
 
@@ -310,70 +317,68 @@ function findMatchingService(
   );
 }
 
+function sortByOrder<T extends { sort?: string | number | null }>(
+  items: T[]
+): T[] {
+  return [...items].sort((a, b) => {
+    const aNum = Number(a.sort);
+    const bNum = Number(b.sort);
+    const aValid = a.sort !== null && a.sort !== undefined && !Number.isNaN(aNum);
+    const bValid = b.sort !== null && b.sort !== undefined && !Number.isNaN(bNum);
+    if (aValid && bValid) return aNum - bNum;
+    if (aValid) return -1;
+    if (bValid) return 1;
+    return 0;
+  });
+}
+
+export function resolveAiMenuItems(
+  apiAiServices: AiServiceItemData[] = []
+): SimpleMenuItem[] {
+  const active = sortByOrder(
+    apiAiServices.filter(
+      (item) =>
+        item.status !== false &&
+        item.slug &&
+        (item.badge?.trim() || item.title?.trim())
+    )
+  );
+  if (active.length === 0) return AI_MENU_ITEMS;
+
+  return [
+    { label: "AI Overview", href: "/ai" },
+    ...active.map((item) => ({
+      label: item.badge?.trim() || item.title.trim(),
+      href: `/ai/${item.slug}`,
+    })),
+  ];
+}
+
 export function resolveServiceCategories(
   apiServices: ServiceItemData[] = []
 ): ServiceCategoryGroup[] {
-  const activeServices = apiServices.filter(
-    (s) => s.status !== false && s.slug
+  const activeServices = sortByOrder(
+    apiServices.filter(
+      (s) => s.status !== false && s.slug && s.servicesName?.trim()
+    )
   );
   if (activeServices.length === 0) return SERVICE_MENU_CATEGORIES;
 
   const mains = activeServices.filter((s) => !s.parentCategory?.id);
+  if (mains.length === 0) return SERVICE_MENU_CATEGORIES;
 
-  return SERVICE_MENU_CATEGORIES.map((cat) => {
-    const matchedParent =
-      findMatchingService(mains, cat.title) ??
-      (cat.id === "seo"
-        ? findMatchingService(mains, "SEO / AEO / GEO")
-        : undefined);
-
-    const parentHref = matchedParent?.slug
-      ? `/services/${matchedParent.slug}`
-      : cat.href;
-
-    const children = matchedParent
-      ? activeServices.filter((s) => s.parentCategory?.id === matchedParent.id)
-      : [];
-
-    const resolvedItems: ServiceSubItem[] = cat.items.map((item) => {
-      const matchedSub =
-        findMatchingService(children, item.label) ??
-        findMatchingService(activeServices, item.label);
-
-      if (matchedSub?.slug) {
-        const subParentSlug =
-          matchedSub.parentCategory?.slug || matchedParent?.slug;
-        const href =
-          subParentSlug && subParentSlug !== matchedSub.slug
-            ? `/services/${subParentSlug}/${matchedSub.slug}`
-            : `/services/${matchedSub.slug}`;
-        return { ...item, href };
-      }
-
-      return { ...item, href: parentHref };
-    });
-
-    const existingLabels = new Set(
-      resolvedItems.map((i) => normalizeText(i.label))
+  return mains.map((parent) => {
+    const children = activeServices.filter(
+      (s) => s.parentCategory?.id === parent.id
     );
-    children.forEach((child) => {
-      const name = child.servicesName?.trim();
-      if (!name || !child.slug || existingLabels.has(normalizeText(name))) {
-        return;
-      }
-      const subParentSlug = child.parentCategory?.slug || matchedParent?.slug;
-      resolvedItems.push({
-        label: name,
-        href: subParentSlug
-          ? `/services/${subParentSlug}/${child.slug}`
-          : `/services/${child.slug}`,
-      });
-    });
-
     return {
-      ...cat,
-      href: parentHref,
-      items: resolvedItems,
+      id: parent.slug || parent.id,
+      title: parent.servicesName!.trim(),
+      href: `/services/${parent.slug}`,
+      items: children.map((child) => ({
+        label: child.servicesName!.trim(),
+        href: `/services/${parent.slug}/${child.slug}`,
+      })),
     };
   });
 }
@@ -381,60 +386,59 @@ export function resolveServiceCategories(
 export function resolveServiceMenuItems(
   apiServices: ServiceItemData[] = []
 ): SimpleMenuItem[] {
-  const activeServices = apiServices.filter(
-    (s) => s.status !== false && s.slug
+  const activeServices = sortByOrder(
+    apiServices.filter(
+      (s) => s.status !== false && s.slug && s.servicesName?.trim()
+    )
   );
   const mains = activeServices.filter((s) => !s.parentCategory?.id);
 
-  return SERVICE_MENU_ITEMS.map((item) => {
-    const matched =
-      item.matchKeys
-        .map((key) => findMatchingService(mains, key))
-        .find(Boolean) ??
-      item.matchKeys
-        .map((key) => findMatchingService(activeServices, key))
-        .find(Boolean);
+  if (mains.length > 0) {
+    return mains.map((s) => ({
+      label: s.servicesName!.trim(),
+      href: `/services/${s.slug}`,
+    }));
+  }
 
-    if (!matched?.slug) {
-      return { label: item.label, href: item.href };
-    }
-
-    const parentSlug = matched.parentCategory?.slug;
-    const href =
-      parentSlug && parentSlug !== matched.slug
-        ? `/services/${parentSlug}/${matched.slug}`
-        : `/services/${matched.slug}`;
-
-    return { label: item.label, href };
-  });
+  return SERVICE_MENU_ITEMS.map((item) => ({
+    label: item.label,
+    href: item.href,
+  }));
 }
 
 export function resolveProductMenuItems(
   apiProducts: ProductItemData[] = []
 ): ProductMenuItem[] {
-  const activeProducts = apiProducts.filter(
-    (p) => p.status !== false && p.slug
+  const activeProducts = sortByOrder(
+    apiProducts.filter(
+      (p) => p.status !== false && p.slug && p.productName?.trim()
+    )
   );
   if (activeProducts.length === 0) return PRODUCT_MENU_ITEMS;
 
-  return PRODUCT_MENU_ITEMS.map((item) => {
-    const matched = activeProducts.find((p) => {
-      const nameNorm = normalizeText(p.productName);
-      const slugNorm = normalizeText(p.slug);
-      return item.matchKeys.some((key) => {
-        const keyNorm = normalizeText(key);
-        return (
-          nameNorm.includes(keyNorm) ||
-          slugNorm.includes(keyNorm) ||
-          keyNorm.includes(nameNorm)
-        );
-      });
-    });
+  return activeProducts.map((p) => {
+    const rawSub =
+      p.builtFor?.trim() ||
+      p.para?.trim() ||
+      p.platform?.trim() ||
+      "Explore product";
+    const rawImg =
+      p.image?.dashBoard?.trim() ||
+      p.image?.laptop?.trim() ||
+      p.image?.mobile?.trim() ||
+      "";
+    const firstTag =
+      (p.tags ?? []).find((t) => t?.trim())?.trim() ||
+      p.platform?.trim() ||
+      undefined;
 
-    if (!matched?.slug) return item;
     return {
-      ...item,
-      href: `/products/${matched.slug}`,
+      title: p.productName!.trim(),
+      subtitle: rawSub.replace(/<[^>]*>/g, "").trim(),
+      href: `/products/${p.slug}`,
+      image: rawImg ? buildCdnUrl(rawImg) : undefined,
+      tag: firstTag,
+      matchKeys: [normalizeText(p.productName)],
     };
   });
 }

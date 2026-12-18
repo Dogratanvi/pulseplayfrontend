@@ -262,10 +262,6 @@ export function ImagineSection() {
           })}
         </div>
         </Reveal>
-
-        <Reveal variant="up" delay={160}>
-          <ActionPill href="#services">View Functions</ActionPill>
-        </Reveal>
       </div>
     </section>
   );
