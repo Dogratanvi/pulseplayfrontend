@@ -219,7 +219,7 @@ function VideoSliderRow({
           return (
             <article
               key={cardId}
-              className={`group/card relative aspect-[9/16] w-[220px] shrink-0 overflow-hidden rounded-[18px] ${person.bgClass} sm:w-[245px] xl:w-[265px]`}
+              className={`group/card relative aspect-[4/5] w-[220px] shrink-0 overflow-hidden rounded-[18px] ${person.bgClass} sm:w-[245px] xl:w-[265px]`}
             >
               {isThisCard ? (
                 <>
