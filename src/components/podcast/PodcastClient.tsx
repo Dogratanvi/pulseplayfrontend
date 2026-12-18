@@ -29,11 +29,11 @@ export function PodcastClient() {
   }, [selectedCategory]);
 
   return (
-    <div className="relative w-full overflow-hidden bg-white">
+    <div className="relative w-full overflow-x-clip bg-white">
       <AmbientPastelBg />
 
       {/* Hero */}
-      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center gap-[20px] px-6 pb-10 pt-10 text-center md:px-10 md:pt-14">
+      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center gap-[20px] px-6 pb-8 pt-10 text-center md:px-10 md:pt-14">
         <h1 className="text-[#111111]">
           <span className="block text-[40px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[54px] xl:text-[64px] xl:leading-[1.12]">
             Voices of Innovation,
@@ -47,12 +47,15 @@ export function PodcastClient() {
           sharing their journeys, insights, and perspectives on business,
           technology, and the ideas shaping tomorrow.
         </p>
+      </section>
 
-        {/* Category Filter Pills */}
+      {/* Episode List */}
+      <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-2 md:px-10">
+        {/* Sticky Category Filter Pills */}
         <div
           role="tablist"
           aria-label="Podcast Categories"
-          className="mt-3 flex flex-wrap items-center justify-center gap-2"
+          className="sticky top-[78px] z-30 mx-auto mb-8 flex w-fit max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-black/[0.07] bg-white/95 px-4 py-2.5 shadow-[0_8px_28px_rgba(0,0,0,0.06)] backdrop-blur-md md:top-[96px] xl:top-[104px]"
         >
           {PODCAST_CATEGORIES.map((category) => {
             const isActive = selectedCategory === category;
@@ -74,10 +77,6 @@ export function PodcastClient() {
             );
           })}
         </div>
-      </section>
-
-      {/* Episode List */}
-      <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-2 md:px-10">
         <motion.div
           layout={!reduceMotion}
           className="flex flex-col gap-5"

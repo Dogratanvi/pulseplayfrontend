@@ -4,10 +4,10 @@ import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   useAllActiveProducts,
+  useAllAiServicesWeb,
   useAllServices,
   useNewsLetter,
 } from "@/apollo/actions";
-import type { ProductItemData, ServiceItemData } from "@/apollo/queries";
 import { ActionPill } from "./ActionPill";
 import { FooterShapeMatrixText } from "./FooterShapeMatrixText";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
@@ -26,251 +26,53 @@ interface FooterSection {
   isContact?: boolean;
 }
 
-const FOOTER_ROWS: FooterSection[][] = [
-  // Row 1
-  [
-    {
-      title: "AI & Digital Services",
-      href: "/#ai-capability",
-      items: [
-        { label: "AI Agents & Copilots", href: "/#ai-capability" },
-        { label: "Business Process Automation", href: "/#ai-capability" },
-        { label: "AI Chatbots & Virtual Assistants", href: "/#ai-capability" },
-        { label: "Workflow Automation", href: "/#ai-capability" },
-        { label: "RAG & Knowledge Assistants", href: "/#ai-capability" },
-        { label: "AI Integrations & API Automation", href: "/#ai-capability" },
-      ],
-    },
-    {
-      title: "Products",
-      href: "/products",
-      items: [
-        {
-          label: "Thrico - Gamified Community Infrastructure",
-          href: "/products",
-        },
-        { label: "Event Management Software", href: "/products" },
-        { label: "University Softwares", href: "/products" },
-        { label: "Knowledge Management Portal", href: "/products" },
-        { label: "AI Agents - Sales, Marketing", href: "/products" },
-      ],
-    },
-    {
-      title: "Strategy & Data",
-      href: "/services",
-      items: [
-        { label: "Fractional CMO", href: "/services" },
-        { label: "Community As A Service", href: "/services" },
-        { label: "Data Analytics", href: "/services" },
-      ],
-    },
-    {
-      title: "SEO AEO GEO",
-      href: "/services",
-      items: [
-        { label: "SEO Services", href: "/services" },
-        { label: "SEO Audit", href: "/services" },
-        { label: "GEO / AI SEO", href: "/services" },
-        { label: "LLM Optimization", href: "/services" },
-        { label: "E-commerce SEO", href: "/services" },
-        { label: "ASO Services", href: "/services" },
-        { label: "Technical SEO", href: "/services" },
-        { label: "Local SEO", href: "/services" },
-        { label: "Link Building", href: "/services" },
-        { label: "Digital PR", href: "/services" },
-        { label: "Enterprise SEO", href: "/services" },
-      ],
-    },
+const COMPANY_SECTION: FooterSection = {
+  title: "Company",
+  items: [
+    { label: "About Us", href: "/about-us" },
+    { label: "Lines of Businesses", href: "/about/line-of-business" },
+    { label: "Team", href: "/team" },
+    { label: "Events", href: "/events" },
+    { label: "Careers", href: "/careers" },
   ],
-  // Row 2
-  [
-    {
-      title: "Social Media Marketing",
-      href: "/services",
-      items: [
-        { label: "Social Media Retainer", href: "/services" },
-        { label: "Social Content Creation", href: "/services" },
-        { label: "Community Management", href: "/services" },
-        { label: "Influencer Marketing", href: "/services" },
-        { label: "Analytics & Reporting", href: "/services" },
-      ],
-    },
-    {
-      title: "Creative & Branding",
-      href: "/services",
-      items: [
-        { label: "UI/UX", href: "/services" },
-        { label: "Brand Book", href: "/services" },
-        { label: "Pitch Decks", href: "/services" },
-        { label: "Logo Designs", href: "/services" },
-        { label: "Product Packaging Design", href: "/services" },
-      ],
-    },
-    {
-      title: "Performance Marketing",
-      href: "/services",
-      items: [
-        { label: "Chat GPT Ads", href: "/services" },
-        { label: "Google Ads", href: "/services" },
-        { label: "Youtube Ads", href: "/services" },
-        { label: "Meta Ads", href: "/services" },
-        { label: "LinkedIn Ads", href: "/services" },
-        { label: "Reddit Ads", href: "/services" },
-        { label: "Pinterest Ads", href: "/services" },
-      ],
-    },
-    {
-      title: "Content Marketing",
-      href: "/services",
-      items: [
-        { label: "Content Writing Services", href: "/services" },
-        { label: "Content Marketing Services", href: "/services" },
-        { label: "Guest Posting", href: "/services" },
-        { label: "SEO Copywriting", href: "/services" },
-      ],
-    },
-  ],
-  // Row 3
-  [
-    {
-      title: "Website Design & Development",
-      href: "/services/website-design-and-development",
-      items: [
-        { label: "Shopify", href: "/services/website-design-and-development" },
-        { label: "Wordpress", href: "/services/website-design-and-development" },
-        {
-          label: "WooCommerce",
-          href: "/services/website-design-and-development",
-        },
-        {
-          label: "BigCommerce",
-          href: "/services/website-design-and-development",
-        },
-        { label: "Wix", href: "/services/website-design-and-development" },
-        { label: "Webflow", href: "/services/website-design-and-development" },
-        { label: "React", href: "/services/website-design-and-development" },
-        {
-          label: "PHP Laravel",
-          href: "/services/website-design-and-development",
-        },
-        {
-          label: "Headless CMS",
-          href: "/services/website-design-and-development",
-        },
-      ],
-    },
-    {
-      title: "AI / Video Production",
-      href: "/services",
-      items: [
-        { label: "AI Brand Films", href: "/services" },
-        { label: "Corporate Films", href: "/services" },
-        { label: "Brand Stories", href: "/services" },
-        { label: "Product Advertisements", href: "/services" },
-        { label: "Youtube Marketing", href: "/services" },
-        { label: "Employee Engagement Videos", href: "/services" },
-        { label: "Training & Tutorial Videos", href: "/services" },
-        { label: "Company Credentials Package", href: "/services" },
-        { label: "Dubbing and Voice Overs", href: "/services" },
-        { label: "Micro Dramas", href: "/services" },
-      ],
-    },
-    {
-      title: "Technology, CRM & MarTech",
-      href: "/services",
-      items: [
-        { label: "Bespoke Software Development", href: "/services" },
-        { label: "Mobile App Development", href: "/services" },
-        { label: "MarTech Implementation", href: "/services" },
-        { label: "CRM Implementation", href: "/services" },
-        { label: "QA / Test Automation", href: "/services" },
-        { label: "Cloud & Security", href: "/services" },
-      ],
-    },
-    {
-      title: "Company",
-      items: [
-        { label: "About Us", href: "/#kpi" },
-        { label: "Lines of Businesses", href: "/about/line-of-business" },
-        { label: "Team", href: "/team" },
-        { label: "Events", href: "/events" },
-        { label: "Careers", href: "/careers" },
-      ],
-    },
-  ],
-  // Row 4
-  [
-    {
-      title: "Resources",
-      items: [
-        { label: "Blog", href: "/blogs" },
-        { label: "Case Studies", href: "/case-studies" },
-        { label: "Podcast", href: "/podcast" },
-        { label: "Events", href: "/events" },
-        { label: "Testimonials", href: "/testimonials" },
-      ],
-    },
-    {
-      title: "Contact",
-      isContact: true,
-      items: [
-        {
-          label:
-            "Sushma Cottage, Ram Nagar Dharamshala 176215\nHimachal Pradesh, INDIA",
-        },
-        { label: "Tel: +91 91751 00108", href: "tel:+919175100108" },
-      ],
-    },
-  ],
-];
+};
 
-function normalizeKey(val?: string | null): string {
-  return (val ?? "")
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
+const RESOURCES_SECTION: FooterSection = {
+  title: "Resources",
+  items: [
+    { label: "Blog", href: "/blogs" },
+    { label: "Case Studies", href: "/case-studies" },
+    { label: "Podcast", href: "/podcast" },
+    { label: "Events", href: "/events" },
+    { label: "Testimonials", href: "/testimonials" },
+  ],
+};
 
-function resolveServiceHref(
-  label: string,
-  fallback: string,
-  services: ServiceItemData[]
-): string {
-  const target = normalizeKey(label);
-  if (!target || services.length === 0) return fallback;
-  const active = services.filter((s) => s.status !== false && s.slug);
-  const matched =
-    active.find((s) => normalizeKey(s.servicesName) === target) ??
-    active.find((s) => normalizeKey(s.slug) === target) ??
-    active.find((s) => {
-      const n = normalizeKey(s.servicesName);
-      return Boolean(n) && (n.includes(target) || target.includes(n));
-    });
-  if (!matched?.slug) return fallback;
-  const parentSlug = matched.parentCategory?.slug;
-  return parentSlug && parentSlug !== matched.slug
-    ? `/services/${parentSlug}/${matched.slug}`
-    : `/services/${matched.slug}`;
-}
+const CONTACT_SECTION: FooterSection = {
+  title: "Contact",
+  isContact: true,
+  items: [
+    {
+      label:
+        "Sushma Cottage, Ram Nagar Dharamshala 176215\nHimachal Pradesh, INDIA",
+    },
+    { label: "Tel: +91 91751 00108", href: "tel:+919175100108" },
+  ],
+};
 
-function resolveProductHref(
-  label: string,
-  fallback: string,
-  products: ProductItemData[]
-): string {
-  const target = normalizeKey(label);
-  if (!target || products.length === 0) return fallback;
-  const active = products.filter((p) => p.status !== false && p.slug);
-  const firstWord = target.split(" ")[0];
-  const matched =
-    active.find((p) => normalizeKey(p.productName) === target) ??
-    active.find((p) => {
-      const n = normalizeKey(p.productName);
-      return Boolean(n) && (n.includes(target) || target.includes(n));
-    }) ??
-    active.find((p) => normalizeKey(p.productName).includes(firstWord));
-  return matched?.slug ? `/products/${matched.slug}` : fallback;
+function sortByOrder<T extends { sort?: string | number | null }>(
+  items: T[]
+): T[] {
+  return [...items].sort((a, b) => {
+    const aNum = Number(a.sort);
+    const bNum = Number(b.sort);
+    const aValid = a.sort !== null && a.sort !== undefined && !Number.isNaN(aNum);
+    const bValid = b.sort !== null && b.sort !== undefined && !Number.isNaN(bNum);
+    if (aValid && bValid) return aNum - bNum;
+    if (aValid) return -1;
+    if (bValid) return 1;
+    return 0;
+  });
 }
 
 export function Footer() {
@@ -279,50 +81,93 @@ export function Footer() {
   const [subscribeNewsletter, { loading, error }] = useNewsLetter();
   const { data: servicesData } = useAllServices();
   const { data: productsData } = useAllActiveProducts();
+  const { data: aiServicesData } = useAllAiServicesWeb();
 
-  const resolvedRows = useMemo(() => {
-    const apiServices = servicesData?.getAllServices ?? [];
-    const apiProducts = productsData?.getAllActiveProduct ?? [];
+  const resolvedRows = useMemo<FooterSection[][]>(() => {
+    const sections: FooterSection[] = [];
 
-    return FOOTER_ROWS.map((row) =>
-      row.map((sec) => {
-        if (
-          sec.isContact ||
-          sec.title === "Company" ||
-          sec.title === "Resources" ||
-          sec.title === "AI & Digital Services"
-        ) {
-          return sec;
-        }
-        if (sec.title === "Products") {
-          return {
-            ...sec,
-            items: sec.items.map((item) => ({
-              ...item,
-              href: resolveProductHref(
-                item.label,
-                item.href || "/products",
-                apiProducts
-              ),
-            })),
-          };
-        }
-        const sectionHref = resolveServiceHref(
-          sec.title,
-          sec.href || "/services",
-          apiServices
-        );
-        return {
-          ...sec,
-          href: sectionHref,
-          items: sec.items.map((item) => ({
-            ...item,
-            href: resolveServiceHref(item.label, sectionHref, apiServices),
-          })),
-        };
-      })
+    // 1. AI & Digital Services (dynamic from backend)
+    const activeAi = sortByOrder(
+      (aiServicesData?.getAllAiServicesWeb ?? []).filter(
+        (a) => a.status !== false && a.slug && (a.badge?.trim() || a.title?.trim())
+      )
     );
-  }, [servicesData, productsData]);
+    if (activeAi.length > 0) {
+      sections.push({
+        title: "AI & Digital Services",
+        href: "/ai",
+        items: activeAi.map((item) => ({
+          label: item.badge?.trim() || item.title.trim(),
+          href: `/ai/${item.slug}`,
+        })),
+      });
+    }
+
+    // 2. Products (dynamic from backend)
+    const activeProducts = sortByOrder(
+      (productsData?.getAllActiveProduct ?? []).filter(
+        (p) => p.status !== false && p.slug && p.productName?.trim()
+      )
+    );
+    if (activeProducts.length > 0) {
+      sections.push({
+        title: "Products",
+        href: "/products",
+        items: activeProducts.map((p) => ({
+          label: p.productName!.trim(),
+          href: `/products/${p.slug}`,
+        })),
+      });
+    }
+
+    // 3. Services & Sub-Services (dynamic from backend, preserving backend sort order)
+    const activeServices = sortByOrder(
+      (servicesData?.getAllServices ?? []).filter(
+        (s) => s.status !== false && s.slug && s.servicesName?.trim()
+      )
+    );
+    const parentServices = activeServices.filter((s) => !s.parentCategory?.id);
+    for (const parent of parentServices) {
+      const children = activeServices.filter(
+        (s) => s.parentCategory?.id === parent.id
+      );
+      sections.push({
+        title: parent.servicesName!.trim(),
+        href: `/services/${parent.slug}`,
+        items:
+          children.length > 0
+            ? children.map((child) => ({
+                label: child.servicesName!.trim(),
+                href: `/services/${parent.slug}/${child.slug}`,
+              }))
+            : [{ label: "View Service", href: `/services/${parent.slug}` }],
+      });
+    }
+
+    // 4. Company, Resources, Contact
+    sections.push(COMPANY_SECTION, RESOURCES_SECTION, CONTACT_SECTION);
+
+    // Pack into 4-column rows (Contact occupies 2 columns)
+    const rows: FooterSection[][] = [];
+    let currentRow: FooterSection[] = [];
+    let currentCols = 0;
+
+    for (const sec of sections) {
+      const span = sec.isContact ? 2 : 1;
+      if (currentCols + span > 4 && currentRow.length > 0) {
+        rows.push(currentRow);
+        currentRow = [];
+        currentCols = 0;
+      }
+      currentRow.push(sec);
+      currentCols += span;
+    }
+    if (currentRow.length > 0) {
+      rows.push(currentRow);
+    }
+
+    return rows;
+  }, [servicesData, productsData, aiServicesData]);
 
   const handleSubscribe = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

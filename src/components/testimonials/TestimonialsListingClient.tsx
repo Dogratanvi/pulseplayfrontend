@@ -125,7 +125,7 @@ function Video3DCard({
                 transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
               }
         }
-        className="group relative aspect-[9/14.5] w-full rounded-[20px] shadow-[0_14px_36px_rgba(0,0,0,0.09)] transition-shadow duration-300 hover:shadow-[0_28px_60px_rgba(0,0,0,0.22)]"
+        className="group relative aspect-[4/5] w-full rounded-[20px] shadow-[0_14px_36px_rgba(0,0,0,0.09)] transition-shadow duration-300 hover:shadow-[0_28px_60px_rgba(0,0,0,0.22)]"
       >
         <Link
           href={`/testimonials/${slug}`}
@@ -177,7 +177,7 @@ function Video3DCard({
 
           <div
             style={reduceMotion ? undefined : { transform: "translateZ(38px)" }}
-            className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-6 pt-10 text-left"
+            className="pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-8 text-left"
           >
             {company && company.toLowerCase() !== name.toLowerCase() && (
               <span className="mb-1.5 inline-block max-w-full truncate rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-medium text-white/95 backdrop-blur-md">
@@ -415,7 +415,7 @@ export function TestimonialsListingClient() {
     writtenItems.length > 0;
 
   return (
-    <div className="relative w-full overflow-hidden bg-white">
+    <div className="relative w-full overflow-x-clip bg-white">
       <AmbientPastelBg />
 
       {/* Hero Section */}
@@ -441,7 +441,7 @@ export function TestimonialsListingClient() {
 
       {/* Filter Bar + Content */}
       <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-[100px] pt-4 md:px-10">
-        <div className="mb-10 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="sticky top-[78px] z-30 mb-10 flex flex-col items-stretch justify-between gap-4 rounded-[20px] border border-black/[0.07] bg-white/95 px-4 py-3 shadow-[0_8px_28px_rgba(0,0,0,0.06)] backdrop-blur-md sm:flex-row sm:items-center md:top-[96px] xl:top-[104px]">
           <div className="flex flex-wrap items-center gap-2">
             {(["All", "Video", "Written"] as const).map((tab) => {
               const active = filterMode === tab;
@@ -524,7 +524,7 @@ export function TestimonialsListingClient() {
                     </span>
                   </h2>
                 )}
-                <ul className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                   {videoItems.map((item, idx) => {
                     const slug = getTestimonialSlug(item);
                     const name = stripHtml(item.testimonialName) || "Client";

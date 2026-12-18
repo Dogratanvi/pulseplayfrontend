@@ -264,7 +264,7 @@ export function BlogsListingClient() {
   const hasMore = visibleCount < gridBlogs.length;
 
   return (
-    <div className="relative w-full overflow-hidden bg-white">
+    <div className="relative w-full overflow-x-clip bg-white">
       {/* Ambient pastel radial mesh matching Figma Frame 154 */}
       <AmbientPastelBg />
 
@@ -290,7 +290,7 @@ export function BlogsListingClient() {
 
       {/* Search & Filter Bar + Editorial Content */}
       <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 pt-2 md:px-10">
-        <div className="mb-9 rounded-[22px] border border-black/[0.07] bg-white/85 p-2.5 shadow-[0_10px_34px_rgba(0,0,0,0.045)] backdrop-blur-md">
+        <div className="sticky top-[78px] z-30 mb-9 rounded-[22px] border border-black/[0.07] bg-white/95 p-2.5 shadow-[0_10px_34px_rgba(0,0,0,0.07)] backdrop-blur-md md:top-[96px] xl:top-[104px]">
           {/* Top row: search + sort + view toggle */}
           <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
             <label className="group relative flex h-11 flex-1 items-center">
@@ -394,7 +394,7 @@ export function BlogsListingClient() {
                 {sortOpen && (
                   <div
                     role="listbox"
-                    className="absolute right-0 z-30 mt-2 w-full min-w-[190px] rounded-[16px] border border-black/[0.08] bg-white p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.12)] md:w-auto"
+                    className="absolute right-0 z-40 mt-2 w-full min-w-[190px] rounded-[16px] border border-black/[0.08] bg-white p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.12)] md:w-auto"
                   >
                     <p className="px-3 pb-1 pt-2 text-[10.5px] font-semibold tracking-[0.08em] text-[#9a9a9a] uppercase">
                       Sort Articles

@@ -76,19 +76,38 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
   const sidebarItems = useMemo(() => {
     const items: { id: NavSectionId; label: string }[] = [];
     if (solutionsList.length > 0) {
-      items.push({ id: "services-solutions", label: "Services & Solutions" });
+      items.push({
+        id: "services-solutions",
+        label:
+          service?.solutionsHeading?.trim() ||
+          `${service?.title ? `${service.title} ` : ""}Services & Solutions`,
+      });
     }
     if (techTabs.length > 0) {
-      items.push({ id: "tech-stack", label: "Tech stack" });
+      items.push({
+        id: "tech-stack",
+        label: service?.techStackHeading?.trim() || "AI Tech stack",
+      });
     }
     if (processSteps.length > 0) {
-      items.push({ id: "process", label: "Process" });
+      items.push({
+        id: "process",
+        label: service?.processHeading?.trim() || "Our Process",
+      });
     }
     if (industriesList.length > 0) {
-      items.push({ id: "industries", label: "Industries" });
+      items.push({
+        id: "industries",
+        label: service?.industriesHeading?.trim() || "Industries We Serve",
+      });
     }
     return items;
   }, [
+    service?.solutionsHeading,
+    service?.title,
+    service?.techStackHeading,
+    service?.processHeading,
+    service?.industriesHeading,
     solutionsList.length,
     techTabs.length,
     processSteps.length,
@@ -169,7 +188,7 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
       <AmbientPastelBg />
 
       {/* 1. Hero Section */}
-      <section className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pb-14 pt-12 text-center md:pb-16 md:pt-16">
+      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pb-14 pt-12 text-center md:px-10 md:pb-16 md:pt-16">
         {badgeText && (
           <span className="mb-5 inline-flex items-center rounded-full border border-black/[0.06] bg-white/95 px-4 py-1.5 text-[11px] font-medium tracking-[0.02em] text-[#333333] shadow-[0_3px_14px_rgba(0,0,0,0.06)] backdrop-blur-sm">
             {badgeText}
@@ -205,8 +224,8 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
 
       {/* 2. Sticky Sidebar + Stacked Content Sections */}
       {sidebarItems.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1120px] px-6 pb-20 pt-2 md:pb-24">
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[190px_1fr] lg:gap-12">
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 pt-2 md:px-10 md:pb-24">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
             {/* Left Sticky Navigation */}
             <aside className="lg:sticky lg:top-[110px]">
               <nav

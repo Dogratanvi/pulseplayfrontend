@@ -82,7 +82,7 @@ const SITEMAP_GROUPS: SitemapGroup[] = [
       { label: "Himalayas Digital", href: "https://himalayas.digital", external: true },
       { label: "Pulse100x", href: "https://pulse100x.com", external: true },
       { label: "PulsePlay Academy", href: "https://pulseplayacademy.com", external: true },
-      { label: "Thriving Communities", href: "https://thrivingcommunities.co", external: true },
+      { label: "Thriving Communities", href: "https://thrivingcommunities.in/", external: true },
     ],
   },
   {

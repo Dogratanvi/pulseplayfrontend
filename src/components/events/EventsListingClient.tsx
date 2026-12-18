@@ -94,7 +94,7 @@ export function EventsListingClient() {
       {/* Filter bar + Events Grid */}
       <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 md:px-10">
         {/* Category pills + Search */}
-        <div className="mb-7 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="sticky top-[78px] z-30 mb-7 flex flex-col items-stretch justify-between gap-4 rounded-[20px] border border-black/[0.07] bg-white/95 px-4 py-3 shadow-[0_8px_28px_rgba(0,0,0,0.06)] backdrop-blur-md sm:flex-row sm:items-center md:top-[96px] xl:top-[104px]">
           <div className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => {
               const active =

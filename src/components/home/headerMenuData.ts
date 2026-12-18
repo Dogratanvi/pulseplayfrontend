@@ -28,7 +28,6 @@ export interface SimpleMenuItem {
 }
 
 export const AI_MENU_ITEMS: SimpleMenuItem[] = [
-  { label: "AI Overview", href: "/ai" },
   { label: "AI Agents & Copilots", href: "/ai" },
   { label: "Business Process Automation", href: "/ai" },
   { label: "AI Chatbots & Virtual Assistants", href: "/ai" },
@@ -344,13 +343,10 @@ export function resolveAiMenuItems(
     )
   );
 
-  return [
-    { label: "AI Overview", href: "/ai" },
-    ...active.map((item) => ({
-      label: item.badge?.trim() || item.title.trim(),
-      href: `/ai/${item.slug}`,
-    })),
-  ];
+  return active.map((item) => ({
+    label: item.badge?.trim() || item.title.trim(),
+    href: `/ai/${item.slug}`,
+  }));
 }
 
 export function resolveServiceCategories(

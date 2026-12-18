@@ -125,7 +125,7 @@ export function CaseStudiesListingClient() {
 
       {/* Filter Bar + 3-Column Grid / List */}
       <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 pt-4 md:px-10">
-        <div className="mb-8 rounded-[22px] border border-black/[0.07] bg-white/80 p-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] backdrop-blur-md">
+        <div className="sticky top-[78px] z-30 mb-8 rounded-[22px] border border-black/[0.07] bg-white/95 p-2.5 shadow-[0_10px_32px_rgba(0,0,0,0.07)] backdrop-blur-md md:top-[96px] xl:top-[104px]">
           {/* Top row: search + services filter + view toggle */}
           <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
             {/* Search */}
@@ -198,7 +198,7 @@ export function CaseStudiesListingClient() {
                 {filterOpen && (
                   <div
                     role="listbox"
-                    className="absolute right-0 z-30 mt-2 max-h-[320px] w-full min-w-[240px] overflow-y-auto rounded-[16px] border border-black/[0.08] bg-white p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.12)] md:w-auto"
+                    className="absolute right-0 z-40 mt-2 max-h-[320px] w-full min-w-[240px] overflow-y-auto rounded-[16px] border border-black/[0.08] bg-white p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.12)] md:w-auto"
                   >
                     <p className="px-3 pb-1 pt-2 text-[10.5px] font-semibold tracking-[0.08em] text-[#9a9a9a] uppercase">
                       Filter by Service

@@ -542,14 +542,7 @@ export function SubServiceDetailClient({
 
       {/* 2. Dynamic Content Blocks (right below Hero section image) */}
       {showContentBlocks && hasContentBlocks && (
-        <ServiceContentBlocks
-          blocks={service.contentBlocks}
-          extraSections={[
-            ...(showBrands
-              ? [{ id: "trusted-brands", label: "Trusted Brands" }]
-              : []),
-          ]}
-        />
+        <ServiceContentBlocks blocks={service.contentBlocks} />
       )}
 
       {/* 3. Overview Section */}

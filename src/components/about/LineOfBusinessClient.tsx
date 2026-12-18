@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { extractYouTubeId } from "@/lib/media";
 
 interface BrandMilestone {
   year: string;
@@ -10,6 +11,7 @@ interface BrandMilestone {
   logo: string;
   showcaseImage: string;
   url: string;
+  videoUrl: string;
 }
 
 const BRANDS: BrandMilestone[] = [
@@ -20,6 +22,7 @@ const BRANDS: BrandMilestone[] = [
     logo: "/images/about/himalayas-digital.png",
     showcaseImage: "/images/about/showcase-himalayas.jpg",
     url: "https://himalayas.digital",
+    videoUrl: "https://www.youtube.com/watch?v=lxMgzLWJ19Q",
   },
   {
     year: "2022",
@@ -28,6 +31,7 @@ const BRANDS: BrandMilestone[] = [
     logo: "/images/about/pulseplay-films.png",
     showcaseImage: "/images/about/showcase-films.jpg",
     url: "https://pulseplayfilms.com",
+    videoUrl: "https://www.youtube.com/watch?v=OdTMmv85V0E",
   },
   {
     year: "2023",
@@ -36,6 +40,7 @@ const BRANDS: BrandMilestone[] = [
     logo: "/images/about/pulseplay-academy.png",
     showcaseImage: "/images/about/showcase-academy.jpg",
     url: "https://pulseplayacademy.com",
+    videoUrl: "https://www.youtube.com/watch?v=UgIp6wA82-w",
   },
   {
     year: "2024",
@@ -44,6 +49,7 @@ const BRANDS: BrandMilestone[] = [
     logo: "/images/about/thrico.png",
     showcaseImage: "/images/about/showcase-thrico.jpg",
     url: "https://thrico.com",
+    videoUrl: "https://www.youtube.com/watch?v=BMThAGOuzYI",
   },
   {
     year: "2026",
@@ -51,7 +57,8 @@ const BRANDS: BrandMilestone[] = [
     tagline: "Podcast network and community platform for creators.",
     logo: "/images/about/thriving-communities.png",
     showcaseImage: "/images/about/showcase-thriving.jpg",
-    url: "https://thrivingcommunities.co",
+    url: "https://thrivingcommunities.in/",
+    videoUrl: "https://www.youtube.com/watch?v=nMudgOV8aho",
   },
   {
     year: "2026",
@@ -60,6 +67,7 @@ const BRANDS: BrandMilestone[] = [
     logo: "/images/about/pulse100x.png",
     showcaseImage: "/images/about/showcase-pulse100x.jpg",
     url: "https://pulse100x.com",
+    videoUrl: "https://www.youtube.com/shorts/LLG8cUGA4Lw",
   },
 ];
 
@@ -77,10 +85,13 @@ export function LineOfBusinessClient() {
   const timelineRef = useRef<HTMLDivElement>(null);
   const dotAnchorRefs = useRef<(HTMLDivElement | null)[]>([]);
   const textBlockRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const parallaxImgRefs = useRef<(HTMLImageElement | null)[]>([]);
   const activePathRef = useRef<SVGPathElement>(null);
 
+  const [playingVideos, setPlayingVideos] = useState<Set<number>>(
+    () => new Set()
+  );
   const [geo, setGeo] = useState<TimelineGeometry | null>(null);
   const [pathLength, setPathLength] = useState(0);
   const [drawLength, setDrawLength] = useState(0);
@@ -385,42 +396,81 @@ export function LineOfBusinessClient() {
                     </div>
                   </div>
 
-                  {/* Right Full-Scale Visual Showcase Card (Continuous Bidirectional Scroll Motion) */}
-                  <a
-                    ref={(el) => {
-                      cardRefs.current[idx] = el;
-                    }}
-                    href={brand.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group relative block aspect-[16/9.5] w-full overflow-hidden rounded-[22px] border border-black/[0.06] bg-[#f4f4f6] shadow-[0_24px_60px_rgba(17,17,17,0.1)] will-change-[transform,opacity] hover:shadow-[0_32px_72px_rgba(17,17,17,0.16)]"
-                  >
-                    <img
-                      ref={(el) => {
-                        parallaxImgRefs.current[idx] = el;
-                      }}
-                      src={brand.showcaseImage}
-                      alt={brand.name}
-                      loading={idx === 0 ? "eager" : "lazy"}
-                      className="size-full object-cover will-change-transform transition-[filter] duration-500 group-hover:brightness-[1.04]"
-                      style={{ transform: "translate3d(0, 0, 0) scale(1.14)" }}
-                    />
+                  {/* Right Full-Scale Video Showcase Card (Continuous Bidirectional Scroll Motion) */}
+                  {(() => {
+                    const ytId = extractYouTubeId(brand.videoUrl);
+                    const isPlaying = playingVideos.has(idx);
 
-                    {/* Subtle hover light sheen */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full"
-                    />
+                    return (
+                      <div
+                        ref={(el) => {
+                          cardRefs.current[idx] = el;
+                        }}
+                        className="group relative block aspect-[16/9.5] w-full overflow-hidden rounded-[22px] border border-black/[0.06] bg-[#111111] shadow-[0_24px_60px_rgba(17,17,17,0.1)] will-change-[transform,opacity] hover:shadow-[0_32px_72px_rgba(17,17,17,0.16)]"
+                      >
+                        {isPlaying && ytId ? (
+                          <iframe
+                            src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`}
+                            title={`${brand.name} showcase video`}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                            className="size-full border-0"
+                          />
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPlayingVideos((prev) => {
+                                const next = new Set(prev);
+                                next.add(idx);
+                                return next;
+                              })
+                            }
+                            aria-label={`Play ${brand.name} video`}
+                            className="relative size-full cursor-pointer text-left"
+                          >
+                            <img
+                              ref={(el) => {
+                                parallaxImgRefs.current[idx] = el;
+                              }}
+                              src={brand.showcaseImage}
+                              alt={brand.name}
+                              loading={idx === 0 ? "eager" : "lazy"}
+                              className="size-full object-cover will-change-transform transition-[filter] duration-500 group-hover:brightness-[1.04]"
+                              style={{
+                                transform: "translate3d(0, 0, 0) scale(1.14)",
+                              }}
+                            />
 
-                    {/* Top-Left Floating White Logo Badge */}
-                    <div className="absolute left-5 top-5 flex h-[48px] min-w-[116px] items-center justify-center rounded-[12px] bg-white/95 px-4 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-0.5">
-                      <img
-                        src={brand.logo}
-                        alt={`${brand.name} logo`}
-                        className="max-h-[32px] max-w-[124px] object-contain"
-                      />
-                    </div>
-                  </a>
+                            {/* Subtle dark tint + centered Play button */}
+                            <span
+                              aria-hidden="true"
+                              className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors duration-300 group-hover:bg-black/30"
+                            >
+                              <span className="flex size-16 items-center justify-center rounded-full bg-white/95 pl-1 text-[20px] text-[#111111] shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition-transform duration-300 group-hover:scale-110">
+                                ▶
+                              </span>
+                            </span>
+
+                            {/* Subtle hover light sheen */}
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full"
+                            />
+
+                            {/* Top-Left Floating White Logo Badge */}
+                            <div className="absolute left-5 top-5 flex h-[48px] min-w-[116px] items-center justify-center rounded-[12px] bg-white/95 px-4 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-0.5">
+                              <img
+                                src={brand.logo}
+                                alt={`${brand.name} logo`}
+                                className="max-h-[32px] max-w-[124px] object-contain"
+                              />
+                            </div>
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </article>
               );
             })}
