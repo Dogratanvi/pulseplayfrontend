@@ -9,6 +9,7 @@ import {
 } from "@/components/ai/AiTechStackShared";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 
 interface SolutionRow {
   number: string;
@@ -249,19 +250,8 @@ export function AiPageClient() {
                 </p>
 
                 <div className="flex md:justify-end">
-                  <span className="flex size-10 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#111218] transition-all duration-200 group-hover:translate-x-0.5 group-hover:border-[#111111] group-hover:bg-[#111111] group-hover:text-white">
-                    <svg
-                      className="size-4"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="m9 18 6-6-6-6" />
-                    </svg>
+                  <span className="flex size-10 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#111218] transition-all duration-200 group-hover:border-[#111111] group-hover:bg-[#111111] group-hover:text-white">
+                    <FaArrowRight className="size-3.5" />
                   </span>
                 </div>
               </Link>

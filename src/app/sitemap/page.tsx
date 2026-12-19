@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { FaArrowUpRight } from "@/components/shared/FaArrow";
 import { Reveal } from "@/components/home/Reveal";
 import { getPageSeoMetadata } from "@/lib/seo";
 
@@ -168,9 +169,7 @@ export default function SitemapPage() {
                             className="inline-flex items-center gap-1.5 text-[#333333] transition-colors hover:text-[#111111] hover:underline underline-offset-4"
                           >
                             <span>{item.label}</span>
-                            <span aria-hidden="true" className="text-[12px] text-[#9a9a9a]">
-                              ↗
-                            </span>
+                            <FaArrowUpRight className="size-3 text-[#9a9a9a]" />
                           </a>
                         ) : (
                           <Link

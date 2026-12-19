@@ -13,6 +13,47 @@ import { DEFAULT_FAQS, FaqSection } from "@/components/shared/FaqSection";
 
 type NavSectionId = "services-solutions" | "tech-stack" | "process" | "industries";
 
+const CARD_DESCRIPTION_MAX_CHARS = 220;
+
+function isLongDescription(text?: string | null): boolean {
+  const trimmed = (text ?? "").trim();
+  return trimmed.length > CARD_DESCRIPTION_MAX_CHARS || trimmed.includes("\n");
+}
+
+type GroupedRun<T> =
+  | { type: "cards"; items: { item: T; cardNumber: number }[] }
+  | { type: "prose"; items: T[] };
+
+function groupByDescriptionLength<T>(
+  items: T[],
+  getDescription: (item: T) => string | null | undefined
+): GroupedRun<T>[] {
+  const runs: GroupedRun<T>[] = [];
+  let cardNumber = 0;
+
+  for (const item of items) {
+    const isLong = isLongDescription(getDescription(item));
+    const last = runs[runs.length - 1];
+
+    if (isLong) {
+      if (last && last.type === "prose") {
+        last.items.push(item);
+      } else {
+        runs.push({ type: "prose", items: [item] });
+      }
+    } else {
+      cardNumber += 1;
+      if (last && last.type === "cards") {
+        last.items.push({ item, cardNumber });
+      } else {
+        runs.push({ type: "cards", items: [{ item, cardNumber }] });
+      }
+    }
+  }
+
+  return runs;
+}
+
 export function AiServiceDetailClient({ slug }: { slug: string }) {
   const { data, loading } = useSingleAiServiceBySlug(slug);
   const service = data?.getSingleAiService ?? null;
@@ -273,23 +314,60 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
                     </p>
                   )}
 
-                  <div className="rounded-[18px] border border-black/[0.06] bg-white/95 p-7 shadow-[0_2px_12px_rgba(0,0,0,0.02)] backdrop-blur-sm md:p-8">
-                    <div className="space-y-6">
-                      {solutionsList.map((item, idx) => (
-                        <div key={`${item.title}-${idx}`}>
-                          {item.title && (
-                            <h3 className="text-[16px] font-bold leading-[1.35] text-[#111218]">
-                              {item.title}
-                            </h3>
-                          )}
-                          {item.description && (
-                            <p className="mt-1.5 text-[13.5px] leading-[22px] text-[#6f6f6f]">
-                              {item.description}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
+                  <div className="space-y-8">
+                    {groupByDescriptionLength(solutionsList, (s) => s.description).map(
+                      (run, runIdx) =>
+                        run.type === "cards" ? (
+                          <div
+                            key={`sol-cards-${runIdx}`}
+                            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                          >
+                            {run.items.map(({ item, cardNumber }, idx) => (
+                              <div
+                                key={`${item.title}-${idx}`}
+                                className="flex flex-col rounded-[18px] border border-black/[0.06] bg-white/95 p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-black/[0.12] hover:shadow-[0_12px_28px_rgba(0,0,0,0.06)]"
+                              >
+                                <span className="mb-3.5 inline-flex size-8 items-center justify-center rounded-full border border-black/[0.08] bg-[#f7f6f3] text-[11px] font-semibold text-[#111218]">
+                                  {String(cardNumber).padStart(2, "0")}
+                                </span>
+                                {item.title && (
+                                  <h3 className="text-[16px] font-bold leading-[1.35] text-[#111218]">
+                                    {item.title}
+                                  </h3>
+                                )}
+                                {item.description && (
+                                  <p className="mt-2 text-[13.5px] leading-[22px] text-[#6f6f6f]">
+                                    {item.description}
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div
+                            key={`sol-prose-${runIdx}`}
+                            className="space-y-6 pt-2"
+                          >
+                            {run.items.map((item, idx) => (
+                              <div
+                                key={`${item.title}-${idx}`}
+                                className="border-t border-black/[0.06] pt-6 first:border-t-0 first:pt-0"
+                              >
+                                {item.title && (
+                                  <h3 className="text-[18px] font-bold leading-[1.35] text-[#111218]">
+                                    {item.title}
+                                  </h3>
+                                )}
+                                {item.description && (
+                                  <p className="mt-2 whitespace-pre-line text-[14.5px] leading-[25px] text-[#5c5c5c]">
+                                    {item.description}
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )
+                    )}
                   </div>
                 </div>
               )}
@@ -364,31 +442,60 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
                     {service.processHeading?.trim() || "Our Process"}
                   </h2>
 
-                  <div className="rounded-[18px] border border-black/[0.06] bg-white/95 p-7 shadow-[0_2px_12px_rgba(0,0,0,0.02)] backdrop-blur-sm md:p-8">
-                    <div className="space-y-6">
-                      {processSteps.map((step, idx) => (
-                        <div
-                          key={`${step.title}-${idx}`}
-                          className="flex items-start gap-4"
-                        >
-                          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-[#111111] text-[11px] font-semibold text-white">
-                            {String(idx + 1).padStart(2, "0")}
-                          </span>
-                          <div>
-                            {step.title && (
-                              <h3 className="text-[16px] font-bold leading-[1.35] text-[#111218]">
-                                {step.title}
-                              </h3>
-                            )}
-                            {step.description && (
-                              <p className="mt-1 text-[13.5px] leading-[22px] text-[#6f6f6f]">
-                                {step.description}
-                              </p>
-                            )}
+                  <div className="space-y-8">
+                    {groupByDescriptionLength(processSteps, (p) => p.description).map(
+                      (run, runIdx) =>
+                        run.type === "cards" ? (
+                          <div
+                            key={`proc-cards-${runIdx}`}
+                            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                          >
+                            {run.items.map(({ item: step, cardNumber }, idx) => (
+                              <div
+                                key={`${step.title}-${idx}`}
+                                className="flex flex-col rounded-[18px] border border-black/[0.06] bg-white/95 p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-black/[0.12] hover:shadow-[0_12px_28px_rgba(0,0,0,0.06)]"
+                              >
+                                <span className="mb-3.5 inline-flex size-8 items-center justify-center rounded-full bg-[#111111] text-[11px] font-semibold text-white">
+                                  {String(cardNumber).padStart(2, "0")}
+                                </span>
+                                {step.title && (
+                                  <h3 className="text-[16px] font-bold leading-[1.35] text-[#111218]">
+                                    {step.title}
+                                  </h3>
+                                )}
+                                {step.description && (
+                                  <p className="mt-2 text-[13.5px] leading-[22px] text-[#6f6f6f]">
+                                    {step.description}
+                                  </p>
+                                )}
+                              </div>
+                            ))}
                           </div>
-                        </div>
-                      ))}
-                    </div>
+                        ) : (
+                          <div
+                            key={`proc-prose-${runIdx}`}
+                            className="space-y-6 pt-2"
+                          >
+                            {run.items.map((step, idx) => (
+                              <div
+                                key={`${step.title}-${idx}`}
+                                className="border-t border-black/[0.06] pt-6 first:border-t-0 first:pt-0"
+                              >
+                                {step.title && (
+                                  <h3 className="text-[18px] font-bold leading-[1.35] text-[#111218]">
+                                    {step.title}
+                                  </h3>
+                                )}
+                                {step.description && (
+                                  <p className="mt-2 whitespace-pre-line text-[14.5px] leading-[25px] text-[#5c5c5c]">
+                                    {step.description}
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )
+                    )}
                   </div>
                 </div>
               )}
@@ -406,23 +513,60 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
                     {service.industriesHeading?.trim() || "Industries We Serve"}
                   </h2>
 
-                  <div className="rounded-[18px] border border-black/[0.06] bg-white/95 p-7 shadow-[0_2px_12px_rgba(0,0,0,0.02)] backdrop-blur-sm md:p-8">
-                    <div className="space-y-6">
-                      {industriesList.map((ind, idx) => (
-                        <div key={`${ind.name}-${idx}`}>
-                          {ind.name && (
-                            <h3 className="text-[16px] font-bold leading-[1.35] text-[#111218]">
-                              {ind.name}
-                            </h3>
-                          )}
-                          {ind.description && (
-                            <p className="mt-1.5 text-[13.5px] leading-[22px] text-[#6f6f6f]">
-                              {ind.description}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
+                  <div className="space-y-8">
+                    {groupByDescriptionLength(industriesList, (i) => i.description).map(
+                      (run, runIdx) =>
+                        run.type === "cards" ? (
+                          <div
+                            key={`ind-cards-${runIdx}`}
+                            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                          >
+                            {run.items.map(({ item: ind, cardNumber }, idx) => (
+                              <div
+                                key={`${ind.name}-${idx}`}
+                                className="flex flex-col rounded-[18px] border border-black/[0.06] bg-white/95 p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-black/[0.12] hover:shadow-[0_12px_28px_rgba(0,0,0,0.06)]"
+                              >
+                                <span className="mb-3.5 inline-flex size-8 items-center justify-center rounded-full border border-black/[0.08] bg-[#f7f6f3] text-[11px] font-semibold text-[#111218]">
+                                  {String(cardNumber).padStart(2, "0")}
+                                </span>
+                                {ind.name && (
+                                  <h3 className="text-[16px] font-bold leading-[1.35] text-[#111218]">
+                                    {ind.name}
+                                  </h3>
+                                )}
+                                {ind.description && (
+                                  <p className="mt-2 text-[13.5px] leading-[22px] text-[#6f6f6f]">
+                                    {ind.description}
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div
+                            key={`ind-prose-${runIdx}`}
+                            className="space-y-6 pt-2"
+                          >
+                            {run.items.map((ind, idx) => (
+                              <div
+                                key={`${ind.name}-${idx}`}
+                                className="border-t border-black/[0.06] pt-6 first:border-t-0 first:pt-0"
+                              >
+                                {ind.name && (
+                                  <h3 className="text-[18px] font-bold leading-[1.35] text-[#111218]">
+                                    {ind.name}
+                                  </h3>
+                                )}
+                                {ind.description && (
+                                  <p className="mt-2 whitespace-pre-line text-[14.5px] leading-[25px] text-[#5c5c5c]">
+                                    {ind.description}
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )
+                    )}
                   </div>
                 </div>
               )}

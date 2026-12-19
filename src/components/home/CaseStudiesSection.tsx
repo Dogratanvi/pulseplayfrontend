@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 import { Reveal } from "./Reveal";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 
@@ -163,7 +164,30 @@ export function CaseStudiesSection() {
         <div
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          className="relative flex min-h-[370px] w-full items-center justify-center overflow-hidden sm:min-h-[395px]"
+          onTouchStart={(e) => {
+            setIsHovered(true);
+            (e.currentTarget as HTMLDivElement).dataset.touchX = String(
+              e.touches[0]?.clientX ?? ""
+            );
+          }}
+          onTouchEnd={(e) => {
+            setIsHovered(false);
+            const startX = Number(
+              (e.currentTarget as HTMLDivElement).dataset.touchX
+            );
+            const endX = e.changedTouches[0]?.clientX;
+            if (!Number.isFinite(startX) || typeof endX !== "number") return;
+            const diff = startX - endX;
+            if (Math.abs(diff) < 35) return;
+            if (diff > 0) {
+              setActiveIndex((prev) => (prev + 1) % CASE_STUDIES.length);
+            } else {
+              setActiveIndex(
+                (prev) => (prev - 1 + CASE_STUDIES.length) % CASE_STUDIES.length
+              );
+            }
+          }}
+          className="relative flex w-full items-center justify-center overflow-hidden px-4 py-2 md:min-h-[395px] md:px-0 md:py-0"
         >
           {CASE_STUDIES.map((cs, idx) => {
             const offset = getWrappedOffset(
@@ -201,7 +225,7 @@ export function CaseStudiesSection() {
                     backgroundImage:
                       "repeating-linear-gradient(0deg, rgba(120,96,68,0.035) 0px, rgba(120,96,68,0.035) 1px, transparent 1px, transparent 4px), repeating-linear-gradient(90deg, rgba(120,96,68,0.035) 0px, rgba(120,96,68,0.035) 1px, transparent 1px, transparent 4px)",
                   }}
-                  className={`absolute grid min-h-[340px] w-[92vw] grid-cols-1 gap-6 overflow-hidden rounded-[20px] border border-black/[0.06] p-6 transition-all duration-500 ease-out sm:grid-cols-[1.08fr_0.92fr] sm:p-8 md:w-[66vw] lg:w-[46vw] ${positionStyle}`}
+                  className={`relative grid w-full grid-cols-1 gap-5 overflow-hidden rounded-[20px] border border-black/[0.06] p-5 transition-all duration-500 ease-out sm:grid-cols-[1.08fr_0.92fr] sm:gap-6 sm:p-8 md:absolute md:min-h-[340px] md:w-[66vw] lg:w-[46vw] ${positionStyle}`}
                 >
                   {/* Subtle organic wave lines overlay */}
                   <svg
@@ -245,24 +269,25 @@ export function CaseStudiesSection() {
                     <div className="pt-2">
                       <Link
                         href={cs.href}
-                        className="inline-flex items-center justify-center rounded-full bg-[#1d1d1f] px-5 py-2.5 text-[12.5px] font-medium text-white shadow-[0_6px_16px_rgba(0,0,0,0.18)] transition-all duration-200 hover:scale-[1.03] hover:bg-[#333333] active:scale-[0.97]"
+                        className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#1d1d1f] px-5 py-2.5 text-[12.5px] font-medium text-white shadow-[0_6px_16px_rgba(0,0,0,0.18)] transition-all duration-200 hover:scale-[1.03] hover:bg-[#333333] active:scale-[0.97]"
                       >
-                        View Case Study
+                        <span>View Case Study</span>
+                        <FaArrowRight className="size-3" />
                       </Link>
                     </div>
                   </div>
 
                   {/* Right column: Bordered vertical metrics box */}
-                  <div className="relative z-10 flex flex-col justify-between gap-4 rounded-[12px] border border-black/[0.09] bg-white/15 px-6 py-5 backdrop-blur-[1px]">
+                  <div className="relative z-10 grid grid-cols-3 gap-3 rounded-[12px] border border-black/[0.09] bg-white/20 px-4 py-4 backdrop-blur-[1px] sm:flex sm:flex-col sm:justify-between sm:gap-4 sm:px-6 sm:py-5">
                     {cs.metrics.map((metric) => (
                       <div key={metric.label} className="flex flex-col">
                         <span
                           style={{ color: cs.accentColor }}
-                          className="text-[32px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-[36px]"
+                          className="text-[22px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-[34px] md:text-[36px]"
                         >
                           {metric.value}
                         </span>
-                        <span className="mt-1 text-[12px] font-semibold leading-[16px] text-[#2b2620] sm:text-[12.5px]">
+                        <span className="mt-1 text-[11px] font-semibold leading-[14px] text-[#2b2620] sm:text-[12.5px] sm:leading-[16px]">
                           {metric.label}
                         </span>
                       </div>
@@ -272,13 +297,13 @@ export function CaseStudiesSection() {
               );
             }
 
-            // Side preview cards (Left & Right): Wide horizontal layout spanning full width
+            // Side preview cards (Left & Right): Shown on tablet/desktop only so mobile stays clean & unclipped
             return (
               <article
                 key={cs.id}
                 onClick={() => setActiveIndex(idx)}
                 style={{ backgroundColor: cs.sideBgColor }}
-                className={`absolute flex min-h-[300px] w-[88vw] flex-col justify-between rounded-[20px] p-7 transition-all duration-500 ease-out sm:p-9 md:w-[64vw] lg:w-[48vw] ${positionStyle}`}
+                className={`absolute hidden min-h-[300px] w-[88vw] flex-col justify-between rounded-[20px] p-7 transition-all duration-500 ease-out sm:p-9 md:flex md:w-[64vw] lg:w-[48vw] ${positionStyle}`}
               >
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center justify-between gap-4">

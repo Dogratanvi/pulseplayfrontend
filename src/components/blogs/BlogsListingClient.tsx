@@ -9,6 +9,7 @@ import {
 import type { BlogPost } from "@/apollo/queries";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 import { FaqSection } from "@/components/shared/FaqSection";
 import {
   orderBlogCategoriesOldestFirst,
@@ -820,23 +821,9 @@ export function BlogsListingClient() {
 
                             <div className="mt-1 flex items-center justify-between text-[12px] text-[#858792]">
                               <span>{dateLabel}</span>
-                              <span className="inline-flex items-center gap-1 font-semibold text-[#111111] group-hover:underline">
-                                Read
-                                <svg
-                                  width="11"
-                                  height="11"
-                                  viewBox="0 0 12 12"
-                                  fill="none"
-                                  className="transition-transform group-hover:translate-x-0.5"
-                                >
-                                  <path
-                                    d="M2.5 6h7M6.5 3l3 3-3 3"
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                  />
-                                </svg>
+                              <span className="inline-flex items-center gap-1.5 font-semibold text-[#111111] group-hover:underline">
+                                <span>Read</span>
+                                <FaArrowRight className="size-3" />
                               </span>
                             </div>
                           </div>
@@ -960,23 +947,9 @@ export function BlogsListingClient() {
                             </span>
                           </div>
 
-                          <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-[#111218] underline-offset-4 group-hover:underline">
-                            Read
-                            <svg
-                              width="11"
-                              height="11"
-                              viewBox="0 0 12 12"
-                              fill="none"
-                              className="transition-transform duration-200 group-hover:translate-x-0.5"
-                            >
-                              <path
-                                d="M2.5 6h7M6.5 3l3 3-3 3"
-                                stroke="currentColor"
-                                strokeWidth="1.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
+                          <span className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-semibold text-[#111218] underline-offset-4 group-hover:underline">
+                            <span>Read</span>
+                            <FaArrowRight className="size-3" />
                           </span>
                         </div>
                       </div>
@@ -1039,22 +1012,8 @@ export function BlogsListingClient() {
                       </div>
 
                       <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-[#111218] underline-offset-4 group-hover:underline sm:pr-2">
-                        Read article
-                        <svg
-                          width="13"
-                          height="13"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                          className="transition-transform duration-200 group-hover:translate-x-0.5"
-                        >
-                          <path
-                            d="M2.5 6h7M6.5 3l3 3-3 3"
-                            stroke="currentColor"
-                            strokeWidth="1.4"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
+                        <span>Read article</span>
+                        <FaArrowRight className="size-3" />
                       </span>
                     </Link>
                   );
@@ -1148,23 +1107,9 @@ export function BlogsListingClient() {
                         {post.blogTitle}
                       </h3>
 
-                      <span className="mt-auto inline-flex items-center gap-1 pt-2 text-[12px] font-semibold text-[#111111] underline-offset-4 group-hover:underline">
-                        Read article
-                        <svg
-                          width="11"
-                          height="11"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                          className="transition-transform group-hover:translate-x-0.5"
-                        >
-                          <path
-                            d="M2.5 6h7M6.5 3l3 3-3 3"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
+                      <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[12px] font-semibold text-[#111111] underline-offset-4 group-hover:underline">
+                        <span>Read article</span>
+                        <FaArrowRight className="size-3" />
                       </span>
                     </div>
                   </Link>

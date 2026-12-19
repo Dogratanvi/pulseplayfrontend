@@ -13,6 +13,7 @@ import {
 import { usePublicTestimonials } from "@/apollo/actions";
 import type { PublicTestimonial } from "@/apollo/queries";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 import { DEFAULT_FAQS, FaqSection } from "@/components/shared/FaqSection";
 import { buildCdnUrl, extractYouTubeId, stripHtml } from "@/lib/media";
 
@@ -349,8 +350,9 @@ function WrittenBigCard({
             </div>
           </div>
 
-          <span className="shrink-0 text-[12px] font-semibold text-[#111218] transition-transform duration-200 group-hover:translate-x-0.5">
-            View →
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-semibold text-[#111218] transition-transform duration-200 group-hover:translate-x-0.5">
+            <span>View</span>
+            <FaArrowRight className="size-3" />
           </span>
         </div>
       </Link>

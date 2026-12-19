@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAllClientsWeb } from "@/apollo/actions";
 import { TiltCard } from "@/components/home/PremiumMotion";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 import { FaqSection } from "@/components/shared/FaqSection";
 import { getClientIndustries } from "@/lib/caseStudies";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
@@ -170,11 +171,10 @@ export function CaseStudiesListingClient() {
                   onClick={() => setFilterOpen((prev) => !prev)}
                   aria-expanded={filterOpen}
                   aria-haspopup="listbox"
-                  className={`flex h-11 w-full cursor-pointer items-center justify-between gap-2.5 rounded-[14px] border px-4 text-[13.5px] font-medium transition md:w-auto md:min-w-[190px] ${
-                    selectedService !== "All"
-                      ? "border-[#111111] bg-[#111111] text-white"
-                      : "border-black/[0.08] bg-white text-[#111218] hover:border-black/25"
-                  }`}
+                  className={`flex h-11 w-full cursor-pointer items-center justify-between gap-2.5 rounded-[14px] border px-4 text-[13.5px] font-medium transition md:w-auto md:min-w-[190px] ${selectedService !== "All"
+                    ? "border-[#111111] bg-[#111111] text-white"
+                    : "border-black/[0.08] bg-white text-[#111218] hover:border-black/25"
+                    }`}
                 >
                   <span className="flex items-center gap-2">
                     <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
@@ -215,11 +215,10 @@ export function CaseStudiesListingClient() {
                             setSelectedService(svc);
                             setFilterOpen(false);
                           }}
-                          className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left text-[13px] transition-colors ${
-                            active
-                              ? "bg-[#f5f4f1] font-semibold text-[#111111]"
-                              : "text-[#4a4a4a] hover:bg-[#f5f4f1]"
-                          }`}
+                          className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left text-[13px] transition-colors ${active
+                            ? "bg-[#f5f4f1] font-semibold text-[#111111]"
+                            : "text-[#4a4a4a] hover:bg-[#f5f4f1]"
+                            }`}
                         >
                           {svc === "All" ? "All Services" : svc}
                           {active && (
@@ -243,11 +242,10 @@ export function CaseStudiesListingClient() {
                     aria-label={`${mode === "grid" ? "Grid" : "List"} view`}
                     aria-pressed={viewMode === mode}
                     onClick={() => setViewMode(mode)}
-                    className={`flex h-full w-10 cursor-pointer items-center justify-center rounded-[10px] transition ${
-                      viewMode === mode
-                        ? "bg-white text-[#111111] shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
-                        : "text-[#8a8a8a] hover:text-[#111111]"
-                    }`}
+                    className={`flex h-full w-10 cursor-pointer items-center justify-center rounded-[10px] transition ${viewMode === mode
+                      ? "bg-white text-[#111111] shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
+                      : "text-[#8a8a8a] hover:text-[#111111]"
+                      }`}
                   >
                     {mode === "grid" ? (
                       <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
@@ -280,17 +278,15 @@ export function CaseStudiesListingClient() {
                     key={label}
                     type="button"
                     onClick={() => setSelectedIndustry(label)}
-                    className={`flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-3.5 pr-2 text-[12.5px] font-medium transition ${
-                      active
-                        ? "bg-[#111111] text-white shadow-[0_4px_12px_rgba(0,0,0,0.15)]"
-                        : "border border-black/[0.08] bg-white text-[#555555] hover:border-black/25 hover:text-[#111111]"
-                    }`}
+                    className={`flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-3.5 pr-2 text-[12.5px] font-medium transition ${active
+                      ? "bg-[#111111] text-white shadow-[0_4px_12px_rgba(0,0,0,0.15)]"
+                      : "border border-black/[0.08] bg-white text-[#555555] hover:border-black/25 hover:text-[#111111]"
+                      }`}
                   >
                     {label === "All" ? "All Industries" : label}
                     <span
-                      className={`min-w-[20px] rounded-full px-1.5 text-center text-[10.5px] font-semibold leading-[18px] ${
-                        active ? "bg-white/20 text-white" : "bg-[#f5f4f1] text-[#777777]"
-                      }`}
+                      className={`min-w-[20px] rounded-full px-1.5 text-center text-[10.5px] font-semibold leading-[18px] ${active ? "bg-white/20 text-white" : "bg-[#f5f4f1] text-[#777777]"
+                        }`}
                     >
                       {count}
                     </span>
@@ -350,8 +346,8 @@ export function CaseStudiesListingClient() {
               const hasBanner = Boolean(client.sliderImage?.trim());
               const cardImg = buildCdnUrl(
                 client.sliderImage ||
-                  client.projectLogo ||
-                  client.projectLogoTransparent
+                client.projectLogo ||
+                client.projectLogoTransparent
               );
               const industry = getClientIndustries(client)[0] || "Case Study";
               const desc =
@@ -378,11 +374,10 @@ export function CaseStudiesListingClient() {
                           <img
                             src={cardImg}
                             alt={client.projectName || "Case study"}
-                            className={`size-full transition-transform duration-500 group-hover:scale-105 ${
-                              hasBanner
-                                ? "object-cover"
-                                : "object-contain p-7"
-                            }`}
+                            className={`size-full transition-transform duration-500 group-hover:scale-105 ${hasBanner
+                              ? "object-cover"
+                              : "object-contain p-7"
+                              }`}
                           />
                         ) : (
                           <span className="text-[18px] font-bold text-[#111218]">
@@ -408,8 +403,9 @@ export function CaseStudiesListingClient() {
                     </div>
 
                     <div className="px-1 pb-0.5">
-                      <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#111218] underline-offset-4 group-hover:underline">
-                        View Case Study
+                      <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#111218] underline-offset-4 group-hover:underline">
+                        <span>View Case Study</span>
+                        <FaArrowRight className="size-3" />
                       </span>
                     </div>
                   </Link>
@@ -422,8 +418,8 @@ export function CaseStudiesListingClient() {
             {filteredClients.map((client) => {
               const cardImg = buildCdnUrl(
                 client.sliderImage ||
-                  client.projectLogo ||
-                  client.projectLogoTransparent
+                client.projectLogo ||
+                client.projectLogoTransparent
               );
               const industry = getClientIndustries(client)[0] || "Case Study";
               const desc =
@@ -469,8 +465,9 @@ export function CaseStudiesListingClient() {
                       )}
                     </div>
                   </div>
-                  <span className="shrink-0 text-[13px] font-semibold text-[#111218] underline underline-offset-4">
-                    View Case Study
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-[#111218] underline-offset-4 group-hover:underline">
+                    <span>View Case Study</span>
+                    <FaArrowRight className="size-3" />
                   </span>
                 </Link>
               );

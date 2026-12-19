@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useAllActiveProducts } from "@/apollo/actions";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
+import { resolveProductCardTags } from "@/lib/products";
 import { ActionPill } from "./ActionPill";
 import { Reveal } from "./Reveal";
 import {
@@ -127,12 +128,7 @@ export function ProductsSection() {
     if (apiList.length === 0) return FALLBACK_PRODUCTS;
 
     return apiList.map((p, idx) => {
-      const rawTags = (p.tags ?? [])
-        .map((t) => t?.trim())
-        .filter((t): t is string => Boolean(t));
-      const visible = rawTags.slice(0, 6);
-      const extra = rawTags.length - visible.length;
-      const tags = extra > 0 ? [...visible, `+${extra}`] : visible;
+      const tags = resolveProductCardTags(p, 6);
 
       return {
         number: String(idx + 1).padStart(2, "0"),

@@ -642,6 +642,12 @@ export interface ServiceTabItem {
   image?: string | null;
 }
 
+export interface ServiceContentVideoItem {
+  videoType?: string | null;
+  url?: string | null;
+  title?: string | null;
+}
+
 export interface ServiceContentBlock {
   id?: string | null;
   type?: string | null;
@@ -655,6 +661,9 @@ export interface ServiceContentBlock {
   tableHtml?: string | null;
   image?: string | null;
   caption?: string | null;
+  youtubeUrl?: string | null;
+  shortsUrl?: string | null;
+  videos?: (ServiceContentVideoItem | null)[] | null;
 }
 
 export interface ServiceTrustedBrand {
@@ -816,6 +825,11 @@ export const ALL_SERVICES = gql`
         value
         label
       }
+      trustedBrands {
+        value
+        label
+        logo
+      }
     }
   }
 `;
@@ -943,6 +957,13 @@ export const SERVICE_BY_SLUG = gql`
         tableHtml
         image
         caption
+        youtubeUrl
+        shortsUrl
+        videos {
+          videoType
+          url
+          title
+        }
       }
       brandsHeading
       brandsSubHeading

@@ -10,6 +10,7 @@ import {
 import { ActionPill } from "@/components/home/ActionPill";
 import { Team3DCard } from "@/components/team/TeamListingClient";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 import { getClientIndustries } from "@/lib/caseStudies";
 import { buildCdnUrl, extractYouTubeId, stripHtml } from "@/lib/media";
 
@@ -412,9 +413,10 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                   href={websiteHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[14px] font-medium text-[#111111] underline decoration-black/40 underline-offset-4 transition-colors hover:decoration-[#111111]"
+                  className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-[#111111] underline decoration-black/40 underline-offset-4 transition-colors hover:decoration-[#111111]"
                 >
-                  Visit Website
+                  <span>Visit Website</span>
+                  <FaArrowRight className="size-3" />
                 </a>
               )}
             </div>

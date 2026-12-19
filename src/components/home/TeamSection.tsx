@@ -5,6 +5,7 @@ import { useAllActiveTeamMember } from "@/apollo/actions";
 import type { BackendTeamMember } from "@/apollo/queries";
 import { Reveal } from "./Reveal";
 import { ThreeAvatar } from "./ThreeAvatar";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 
 interface TeamMember {
   id: string;
@@ -271,12 +272,7 @@ export function TeamSection() {
                     className="group mt-1 inline-flex w-fit items-center gap-1.5 text-[14.5px] font-semibold text-[#111111] underline-offset-4 hover:underline"
                   >
                     <span>View {current.name}&rsquo;s profile</span>
-                    <span
-                      aria-hidden="true"
-                      className="inline-block transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    >
-                      ↗
-                    </span>
+                    <FaArrowRight className="size-3.5" />
                   </a>
                 </div>
 
@@ -302,16 +298,16 @@ export function TeamSection() {
               </div>
             </Reveal>
 
-            {/* Full-width bottom team row with left/right arrows */}
+            {/* Full-width bottom horizontal team slider with left/right arrows (mobile + desktop) */}
             <Reveal variant="up" delay={160} className="w-full">
-              <div className="relative hidden w-full items-center gap-4 rounded-full border border-black/[0.05] bg-white/95 px-4 py-4 shadow-[0_12px_36px_rgba(0,0,0,0.06)] backdrop-blur-md md:flex lg:px-5">
+              <div className="relative flex w-full items-center gap-2 rounded-full border border-black/[0.05] bg-white/95 px-2.5 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.06)] backdrop-blur-md sm:gap-3 sm:px-3.5 sm:py-3 md:gap-4 md:px-4 md:py-4 lg:px-5">
                 <button
                   type="button"
                   aria-label="Scroll team members left"
                   onClick={() => scrollDock(-1)}
-                  className="flex size-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#111111] shadow-xs transition hover:border-black/25 hover:bg-[#111111] hover:text-white"
+                  className="flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#111111] shadow-xs transition hover:border-black/25 hover:bg-[#111111] hover:text-white md:size-[42px]"
                 >
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
                     <path
                       d="M10 3.5L5.5 8l4.5 4.5"
                       stroke="currentColor"
@@ -324,10 +320,11 @@ export function TeamSection() {
 
                 <div
                   ref={sliderRef}
-                  className="flex flex-1 items-start gap-8 overflow-x-auto px-3 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:gap-10"
+                  className="flex flex-1 items-start gap-5 overflow-x-auto px-2 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6 md:gap-8 md:px-3 md:py-2.5 lg:gap-10"
                 >
                   {members.map((member, idx) => {
                     const active = idx === safeIndex;
+                    const firstName = member.name.split(/\s+/)[0] || member.name;
                     return (
                       <button
                         key={member.id}
@@ -337,31 +334,32 @@ export function TeamSection() {
                         aria-label={`Select ${member.name}`}
                         aria-pressed={active}
                         onClick={() => selectMember(idx)}
-                        className="group flex shrink-0 cursor-pointer flex-col items-center gap-2 text-center transition-transform"
+                        className="group flex shrink-0 cursor-pointer flex-col items-center gap-1.5 text-center transition-transform md:gap-2"
                       >
                         <span
-                          className={`size-[58px] overflow-hidden rounded-full bg-[#f3eee8] transition-all duration-200 ${
+                          className={`size-[46px] overflow-hidden rounded-full bg-[#f3eee8] transition-all duration-200 sm:size-[52px] md:size-[58px] ${
                             active
                               ? "scale-105 ring-2 ring-[#111111] ring-offset-2 ring-offset-white"
                               : "ring-1 ring-black/[0.08] opacity-85 group-hover:scale-105 group-hover:opacity-100"
                           }`}
                         >
-                          {member.avatar && (
+                          {(member.avatar || member.featuredImage) && (
                             <img
-                              src={member.avatar}
+                              src={member.avatar || member.featuredImage}
                               alt={member.name}
                               className="size-full object-cover object-top"
                             />
                           )}
                         </span>
                         <span
-                          className={`whitespace-nowrap text-[10.5px] tracking-[0.04em] uppercase transition-colors ${
+                          className={`whitespace-nowrap text-[10px] tracking-[0.04em] uppercase transition-colors md:text-[10.5px] ${
                             active
                               ? "font-bold text-[#111111]"
                               : "font-medium text-[#6f6f6f] group-hover:text-[#111111]"
                           }`}
                         >
-                          {member.name}
+                          <span className="md:hidden">{firstName}</span>
+                          <span className="hidden md:inline">{member.name}</span>
                         </span>
                       </button>
                     );
@@ -372,9 +370,9 @@ export function TeamSection() {
                   type="button"
                   aria-label="Scroll team members right"
                   onClick={() => scrollDock(1)}
-                  className="flex size-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#111111] shadow-xs transition hover:border-black/25 hover:bg-[#111111] hover:text-white"
+                  className="flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#111111] shadow-xs transition hover:border-black/25 hover:bg-[#111111] hover:text-white md:size-[42px]"
                 >
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
                     <path
                       d="M6 3.5L10.5 8 6 12.5"
                       stroke="currentColor"
@@ -384,49 +382,6 @@ export function TeamSection() {
                     />
                   </svg>
                 </button>
-              </div>
-
-              <div className="grid grid-cols-4 gap-3 rounded-[24px] bg-white/95 p-4 shadow-sm backdrop-blur-sm sm:grid-cols-5 md:hidden">
-                {members.map((member, idx) => {
-                  const active = idx === safeIndex;
-                  const firstName = member.name.split(/\s+/)[0] || member.name;
-                  return (
-                    <button
-                      key={member.id}
-                      type="button"
-                      title={member.name}
-                      aria-label={`Select ${member.name}`}
-                      aria-pressed={active}
-                      onClick={() => selectMember(idx)}
-                      className="flex cursor-pointer flex-col items-center gap-1.5 text-center"
-                    >
-                      <span
-                        className={`size-[52px] overflow-hidden rounded-full border-2 bg-[#f7efe7] transition-transform sm:size-[56px] ${
-                          active
-                            ? "scale-105 border-[#111111] shadow-sm"
-                            : "border-transparent opacity-85 hover:opacity-100"
-                        }`}
-                      >
-                        {(member.avatar || member.featuredImage) && (
-                          <img
-                            src={member.avatar || member.featuredImage}
-                            alt={member.name}
-                            className="size-full object-cover object-top"
-                          />
-                        )}
-                      </span>
-                      <span
-                        className={`max-w-full truncate text-[10.5px] uppercase leading-tight ${
-                          active
-                            ? "font-semibold text-[#111111]"
-                            : "font-medium text-[#6f6f6f]"
-                        }`}
-                      >
-                        {firstName}
-                      </span>
-                    </button>
-                  );
-                })}
               </div>
             </Reveal>
           </>

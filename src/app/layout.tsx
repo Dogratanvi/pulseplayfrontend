@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Manrope, Instrument_Serif, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import ApolloProviders from "../apollo/ApolloProvider";
+import { CookieConsentBanner } from "@/components/shared/CookieConsentBanner";
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_OG_IMAGE,
@@ -125,7 +126,32 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-white text-[#111111] font-sans"
       >
-        {/* Google Analytics (GA4) */}
+        {/* Google Analytics (GA4) with Consent Mode v2 */}
+        <Script id="google-consent-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            window.gtag = gtag;
+            var ppdAnalytics = 'denied';
+            var ppdMarketing = 'denied';
+            try {
+              var m = document.cookie.match(/(?:^|; )ppd_cookie_consent=([^;]*)/);
+              if (m && m[1]) {
+                var parsed = JSON.parse(decodeURIComponent(m[1]));
+                if (parsed && parsed.analytics) ppdAnalytics = 'granted';
+                if (parsed && parsed.marketing) ppdMarketing = 'granted';
+              }
+            } catch (e) {}
+            gtag('consent', 'default', {
+              analytics_storage: ppdAnalytics,
+              ad_storage: ppdMarketing,
+              ad_user_data: ppdMarketing,
+              ad_personalization: ppdMarketing,
+              functionality_storage: 'granted',
+              security_storage: 'granted'
+            });
+          `}
+        </Script>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-JQ7NC9CDHE"
           strategy="afterInteractive"
@@ -158,7 +184,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
 
-        <ApolloProviders>{children}</ApolloProviders>
+        <ApolloProviders>
+          {children}
+          <CookieConsentBanner />
+        </ApolloProviders>
       </body>
     </html>
   );

@@ -12,6 +12,7 @@ import {
 import { Reveal } from "@/components/home/Reveal";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
+import { resolveProductCardTags } from "@/lib/products";
 
 const CARD_PASTEL_BG = [
   "#ebe6f5",
@@ -123,12 +124,7 @@ export function ProductsListingClient() {
                 product.heroSection?.paragraph?.trim() ||
                 stripHtml(product.para) ||
                 "";
-              const rawTags = (product.tags ?? [])
-                .map((t) => t?.trim())
-                .filter((t): t is string => Boolean(t));
-              const visible = rawTags.slice(0, 6);
-              const extra = rawTags.length - visible.length;
-              const tags = extra > 0 ? [...visible, `+${extra}`] : visible;
+              const tags = resolveProductCardTags(product, 6);
               const imageUrl = buildCdnUrl(
                 product.heroSection?.image ||
                   product.image?.mobile ||

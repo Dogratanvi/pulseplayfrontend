@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ActionPill } from "./ActionPill";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 import {
   ABOUT_MENU_ITEMS,
   AI_MENU_ITEMS,
@@ -285,9 +286,10 @@ export function AnchoredDropdown({
               <Link
                 href="/services"
                 onClick={onClose}
-                className="text-[12.5px] font-semibold text-[#111111] transition-opacity hover:opacity-75"
+                className="group inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#111111] transition-opacity hover:opacity-75"
               >
-                Explore All Services →
+                <span>Explore All Services</span>
+                <FaArrowRight className="size-3" />
               </Link>
             </div>
           </div>
@@ -450,10 +452,10 @@ export function ServicesMegaMenu({
                     <Link
                       href={cat.href}
                       onClick={onClose}
-                      className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-[#757882] transition-colors hover:text-[#111111]"
+                      className="group mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#757882] transition-colors hover:text-[#111111]"
                     >
                       <span>View overview</span>
-                      <span aria-hidden="true">→</span>
+                      <FaArrowRight className="size-3" />
                     </Link>
                   )}
                 </motion.div>
@@ -473,10 +475,10 @@ export function ServicesMegaMenu({
               <Link
                 href="/services"
                 onClick={onClose}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-black/85"
+                className="group inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-black/85"
               >
                 <span>Explore All Services</span>
-                <span aria-hidden="true">→</span>
+                <FaArrowRight className="size-3" />
               </Link>
             </div>
           </div>
@@ -558,10 +560,10 @@ export function ProductsMegaMenu({
                   <Link
                     href="/products"
                     onClick={onClose}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-black/85"
+                    className="group inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-black/85"
                   >
                     <span>Explore All Products</span>
-                    <span aria-hidden="true">→</span>
+                    <FaArrowRight className="size-3" />
                   </Link>
                 </div>
               </div>
@@ -861,9 +863,10 @@ export function MobileNavDrawer({
                             <Link
                               href="/services"
                               onClick={onClose}
-                              className="pt-1 text-[13px] font-semibold text-[#111111]"
+                              className="group inline-flex items-center gap-1.5 pt-1 text-[13px] font-semibold text-[#111111]"
                             >
-                              Explore All Services →
+                              <span>Explore All Services</span>
+                              <FaArrowRight className="size-3" />
                             </Link>
                           </div>
                         ) : (

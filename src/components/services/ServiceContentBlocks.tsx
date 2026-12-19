@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { ServiceContentBlock } from "@/apollo/queries";
-import { buildCdnUrl } from "@/lib/media";
+import { buildCdnUrl, extractYouTubeId } from "@/lib/media";
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const HEADER_OFFSET = 112;
@@ -25,7 +25,247 @@ const FALLBACK_TYPE_LABELS: Record<string, string> = {
   list: "Key Highlights",
   table: "Comparison",
   image: "Visual Showcase",
+  video: "Video Walkthrough",
+  shorts: "Quick Shorts",
 };
+
+interface ResolvedBlockVideo {
+  key: string;
+  rawUrl: string;
+  ytId: string | null;
+  directSrc: string;
+  isShort: boolean;
+  title: string;
+}
+
+function collectBlockVideos(block: ServiceContentBlock): {
+  youtubeVideos: ResolvedBlockVideo[];
+  shortVideos: ResolvedBlockVideo[];
+  total: number;
+} {
+  const seen = new Set<string>();
+  const youtubeVideos: ResolvedBlockVideo[] = [];
+  const shortVideos: ResolvedBlockVideo[] = [];
+
+  const pushItem = (
+    rawUrl?: string | null,
+    explicitShort = false,
+    title?: string | null
+  ) => {
+    const trimmed = rawUrl?.trim() || "";
+    if (!trimmed) return;
+    const ytId = extractYouTubeId(trimmed);
+    const directSrc = ytId ? "" : buildCdnUrl(trimmed);
+    if (!ytId && !directSrc) return;
+
+    const isShort = explicitShort || /\/shorts\//i.test(trimmed);
+    const dedupeKey = `${isShort ? "short" : "yt"}:${ytId || directSrc}`;
+    if (seen.has(dedupeKey)) return;
+    seen.add(dedupeKey);
+
+    const entry: ResolvedBlockVideo = {
+      key: dedupeKey,
+      rawUrl: trimmed,
+      ytId,
+      directSrc,
+      isShort,
+      title: title?.trim() || "",
+    };
+
+    if (isShort) {
+      shortVideos.push(entry);
+    } else {
+      youtubeVideos.push(entry);
+    }
+  };
+
+  pushItem(block.youtubeUrl, block.type === "shorts", "");
+  pushItem(block.shortsUrl, true, "");
+
+  for (const v of block.videos ?? []) {
+    if (!v?.url) continue;
+    pushItem(v.url, v.videoType === "short", v.title);
+  }
+
+  return {
+    youtubeVideos,
+    shortVideos,
+    total: youtubeVideos.length + shortVideos.length,
+  };
+}
+
+function ContentVideoPlayerCard({
+  item,
+  fallbackLabel,
+}: {
+  item: ResolvedBlockVideo;
+  fallbackLabel?: string;
+}) {
+  const [playing, setPlaying] = useState(false);
+  const [thumbQuality, setThumbQuality] = useState<"maxresdefault" | "hqdefault">(
+    "maxresdefault"
+  );
+
+  const posterSrc = item.ytId
+    ? `https://img.youtube.com/vi/${item.ytId}/${thumbQuality}.jpg`
+    : "";
+
+  const label =
+    item.title ||
+    fallbackLabel ||
+    (item.isShort ? "YouTube Short" : "YouTube Video");
+
+  return (
+    <div className="flex flex-col">
+      <div
+        className={`relative overflow-hidden rounded-[18px] border border-black/[0.08] bg-[#111218] shadow-[0_12px_32px_rgba(15,23,42,0.08)] ${
+          item.isShort ? "aspect-[9/16] w-full" : "aspect-[16/9] w-full"
+        }`}
+      >
+        {playing ? (
+          item.ytId ? (
+            <iframe
+              src={`https://www.youtube.com/embed/${item.ytId}?autoplay=1&rel=0`}
+              title={label}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="size-full border-0"
+            />
+          ) : (
+            <video
+              src={item.directSrc}
+              controls
+              autoPlay
+              playsInline
+              className="size-full bg-black object-contain"
+            />
+          )
+        ) : (
+          <button
+            type="button"
+            onClick={() => setPlaying(true)}
+            aria-label={`Play ${label}`}
+            className="group relative flex size-full cursor-pointer items-center justify-center overflow-hidden text-left"
+          >
+            {posterSrc ? (
+              <img
+                src={posterSrc}
+                alt={label}
+                loading="lazy"
+                onLoad={(e) => {
+                  if (
+                    thumbQuality === "maxresdefault" &&
+                    e.currentTarget.naturalWidth <= 120
+                  ) {
+                    setThumbQuality("hqdefault");
+                  }
+                }}
+                onError={() => {
+                  if (thumbQuality === "maxresdefault") {
+                    setThumbQuality("hqdefault");
+                  }
+                }}
+                className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              />
+            ) : (
+              <div className="absolute inset-0 size-full bg-gradient-to-br from-[#181920] to-[#0f1014]" />
+            )}
+
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-black/15 to-black/10 transition-colors duration-200 group-hover:via-black/25"
+            />
+
+            {item.isShort && (
+              <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold tracking-[0.03em] text-white backdrop-blur-md">
+                <span className="size-1.5 rounded-full bg-[#ff0033]" />
+                Shorts
+              </span>
+            )}
+
+            <span className="relative z-10 flex size-15 items-center justify-center rounded-full bg-white/95 text-[#111111] shadow-[0_12px_32px_rgba(0,0,0,0.32)] transition-transform duration-200 group-hover:scale-110">
+              <svg
+                className="ml-0.5 size-6"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M8 5.14v14l11-7-11-7z" />
+              </svg>
+            </span>
+          </button>
+        )}
+      </div>
+
+      {item.title && (
+        <p className="mt-2.5 px-0.5 text-[13.5px] font-medium leading-[1.45] text-[#494c52]">
+          {item.title}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function BlockMediaShowcase({
+  youtubeVideos,
+  shortVideos,
+  hasTopContent = false,
+  fallbackTitle,
+}: {
+  youtubeVideos: ResolvedBlockVideo[];
+  shortVideos: ResolvedBlockVideo[];
+  hasTopContent?: boolean;
+  fallbackTitle?: string;
+}) {
+  if (youtubeVideos.length === 0 && shortVideos.length === 0) return null;
+
+  const shortsGridClass =
+    shortVideos.length === 1
+      ? "grid-cols-1 max-w-[290px]"
+      : shortVideos.length === 2
+      ? "grid-cols-1 sm:grid-cols-2 max-w-[596px]"
+      : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3";
+
+  return (
+    <div
+      className={
+        hasTopContent
+          ? "mt-6 flex flex-col gap-6 border-t border-black/[0.06] pt-6"
+          : "flex flex-col gap-6"
+      }
+    >
+      {youtubeVideos.length > 0 && (
+        <div
+          className={
+            youtubeVideos.length === 1
+              ? "grid grid-cols-1 gap-4"
+              : "grid grid-cols-1 gap-4 md:grid-cols-2"
+          }
+        >
+          {youtubeVideos.map((vid) => (
+            <ContentVideoPlayerCard
+              key={vid.key}
+              item={vid}
+              fallbackLabel={fallbackTitle}
+            />
+          ))}
+        </div>
+      )}
+
+      {shortVideos.length > 0 && (
+        <div className={`grid gap-4 ${shortsGridClass}`}>
+          {shortVideos.map((shortVid) => (
+            <ContentVideoPlayerCard
+              key={shortVid.key}
+              item={shortVid}
+              fallbackLabel={fallbackTitle}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export interface ExtraNavSection {
   id: string;
@@ -49,23 +289,32 @@ export function ServiceContentBlocks({
     () =>
       (blocks ?? []).filter((b): b is ServiceContentBlock => {
         if (!b || !b.type) return false;
+        const hasMedia = collectBlockVideos(b).total > 0;
         if (b.type === "title")
           return Boolean(b.title?.trim() || b.subTitle?.trim());
         if (b.type === "description")
           return Boolean(
-            b.title?.trim() || (b.description && !isRichEmpty(b.description))
+            b.title?.trim() ||
+              (b.description && !isRichEmpty(b.description)) ||
+              hasMedia
           );
         if (b.type === "list")
           return Boolean(
-            b.title?.trim() || (b.listItems ?? []).some((i) => i?.trim())
+            b.title?.trim() ||
+              (b.listItems ?? []).some((i) => i?.trim()) ||
+              hasMedia
           );
         if (b.type === "table")
           return Boolean(
             b.tableHtml?.trim() ||
               (b.tableHeaders ?? []).some((h) => h?.trim()) ||
-              (b.tableRows ?? []).some((r) => (r ?? []).some((c) => c?.trim()))
+              (b.tableRows ?? []).some((r) =>
+                (r ?? []).some((c) => c?.trim())
+              ) ||
+              hasMedia
           );
-        if (b.type === "image") return Boolean(b.image?.trim());
+        if (b.type === "image") return Boolean(b.image?.trim() || hasMedia);
+        if (b.type === "video" || b.type === "shorts") return hasMedia;
         return false;
       }),
     [blocks]
@@ -100,7 +349,9 @@ export function ServiceContentBlocks({
         const label =
           b.title?.trim() ||
           (b.type === "title" ? b.subTitle?.trim() : "") ||
-          (b.type === "image" ? b.caption?.trim() : "") ||
+          (b.type === "image" || b.type === "video" || b.type === "shorts"
+            ? b.caption?.trim()
+            : "") ||
           FALLBACK_TYPE_LABELS[b.type || ""] ||
           `Section ${bIdx + 1}`;
         const anchorId = `svc-blk-${b.id || bIdx}`;
@@ -196,6 +447,7 @@ export function ServiceContentBlocks({
       {validBlocks.map((block, idx) => {
         const key = block.id || `${block.type}-${idx}`;
         const anchorId = blockAnchorMap.get(idx);
+        const blockMedia = collectBlockVideos(block);
 
         /* ── 1. TITLE BLOCK ───────────────────────────────────────────── */
         if (block.type === "title") {
@@ -270,6 +522,13 @@ export function ServiceContentBlocks({
                     {desc}
                   </p>
                 ))}
+
+              <BlockMediaShowcase
+                youtubeVideos={blockMedia.youtubeVideos}
+                shortVideos={blockMedia.shortVideos}
+                hasTopContent={Boolean(block.title?.trim() || hasDesc)}
+                fallbackTitle={block.title?.trim()}
+              />
             </motion.div>
           );
         }
@@ -362,6 +621,13 @@ export function ServiceContentBlocks({
                     ))}
                   </ul>
                 ))}
+
+              <BlockMediaShowcase
+                youtubeVideos={blockMedia.youtubeVideos}
+                shortVideos={blockMedia.shortVideos}
+                hasTopContent={Boolean(block.title?.trim() || items.length > 0)}
+                fallbackTitle={block.title?.trim()}
+              />
             </motion.div>
           );
         }
@@ -443,6 +709,15 @@ export function ServiceContentBlocks({
                   </table>
                 </div>
               )}
+
+              <BlockMediaShowcase
+                youtubeVideos={blockMedia.youtubeVideos}
+                shortVideos={blockMedia.shortVideos}
+                hasTopContent={Boolean(
+                  block.title?.trim() || tableHtml || colCount > 0
+                )}
+                fallbackTitle={block.title?.trim()}
+              />
             </motion.div>
           );
         }
@@ -450,7 +725,7 @@ export function ServiceContentBlocks({
         /* ── 5. IMAGE BLOCK ───────────────────────────────────────────── */
         if (block.type === "image") {
           const imgUrl = buildCdnUrl(block.image);
-          if (!imgUrl) return null;
+          if (!imgUrl && blockMedia.total === 0) return null;
           return (
             <motion.figure
               key={key}
@@ -465,20 +740,67 @@ export function ServiceContentBlocks({
               transition={{ duration: 0.5, ease: EASE_OUT }}
               className="scroll-mt-[112px] group overflow-hidden rounded-[24px] border border-black/[0.07] bg-gradient-to-b from-white to-[#f7f7f9] p-3 shadow-[0_18px_48px_rgba(15,23,42,0.07)]"
             >
-              <div className="overflow-hidden rounded-[16px] bg-[#f4f5f7]">
-                <img
-                  src={imgUrl}
-                  alt={block.caption?.trim() || "Service showcase"}
-                  loading="lazy"
-                  className="max-h-[540px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.015]"
-                />
-              </div>
+              {imgUrl && (
+                <div className="overflow-hidden rounded-[16px] bg-[#f4f5f7]">
+                  <img
+                    src={imgUrl}
+                    alt={block.caption?.trim() || "Service showcase"}
+                    loading="lazy"
+                    className="max-h-[540px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.015]"
+                  />
+                </div>
+              )}
               {block.caption?.trim() && (
                 <figcaption className="px-3 pb-1.5 pt-3.5 text-center text-[13.5px] font-medium text-[#666666]">
                   {block.caption.trim()}
                 </figcaption>
               )}
+              {blockMedia.total > 0 && (
+                <div className="px-2 pb-2">
+                  <BlockMediaShowcase
+                    youtubeVideos={blockMedia.youtubeVideos}
+                    shortVideos={blockMedia.shortVideos}
+                    hasTopContent={Boolean(imgUrl || block.caption?.trim())}
+                    fallbackTitle={block.caption?.trim()}
+                  />
+                </div>
+              )}
             </motion.figure>
+          );
+        }
+
+        /* ── 6. YOUTUBE VIDEO / SHORTS BLOCK ──────────────────────────── */
+        if (block.type === "video" || block.type === "shorts") {
+          if (blockMedia.total === 0) return null;
+          return (
+            <motion.div
+              key={key}
+              id={anchorId}
+              initial={reduceMotion ? undefined : { opacity: 0, y: 18 }}
+              whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.45, ease: EASE_OUT }}
+              className="scroll-mt-[112px] rounded-[22px] border border-black/[0.06] bg-white/92 px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8"
+            >
+              {block.title?.trim() && (
+                <h3 className="mb-5 text-[20px] font-bold leading-[1.3] tracking-[-0.015em] text-[#111111] md:text-[23px]">
+                  {block.title.trim()}
+                </h3>
+              )}
+
+              <BlockMediaShowcase
+                youtubeVideos={blockMedia.youtubeVideos}
+                shortVideos={blockMedia.shortVideos}
+                hasTopContent={false}
+                fallbackTitle={block.title?.trim() || block.caption?.trim()}
+              />
+
+              {block.caption?.trim() && (
+                <p className="mt-4 text-[13.5px] font-medium text-[#666666]">
+                  {block.caption.trim()}
+                </p>
+              )}
+            </motion.div>
           );
         }
 

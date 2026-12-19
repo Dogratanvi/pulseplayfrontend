@@ -19,6 +19,130 @@ export function clientMatchesService(
   );
 }
 
+const SERVICE_STOP_WORDS = new Set([
+  "and",
+  "the",
+  "for",
+  "with",
+  "from",
+  "into",
+  "your",
+  "our",
+  "service",
+  "services",
+  "solution",
+  "solutions",
+  "custom",
+  "full",
+  "stack",
+  "first",
+  "api",
+  "app",
+  "apps",
+  "web",
+  "digital",
+  "marketing",
+  "development",
+  "engineering",
+  "design",
+  "production",
+  "growth",
+  "management",
+  "managed",
+  "consulting",
+  "strategy",
+  "building",
+  "link",
+  "ai",
+]);
+
+function extractServiceTokens(text?: string | null): Set<string> {
+  if (!text) return new Set();
+  const normalized = text
+    .toLowerCase()
+    .replace(/e-commerce/g, "ecommerce")
+    .replace(/optimisation/g, "optimization")
+    .replace(/websites/g, "website")
+    .replace(/[^a-z0-9]+/g, " ");
+  const tokens = new Set<string>();
+  for (const word of normalized.split(/\s+/)) {
+    if (word.length >= 2 && !SERVICE_STOP_WORDS.has(word)) {
+      tokens.add(word);
+    }
+  }
+  return tokens;
+}
+
+/**
+ * Dynamically matches case studies (clients) for a service card by checking:
+ * 1. Exact service ID or normalized name match on the service or any child sub-service
+ * 2. Clients linked via `trustedBrands` on the service or any child sub-service
+ * 3. Domain-keyword overlap between the service/sub-services and `client.services[].label`
+ */
+export function matchClientsForServiceCard(
+  service: ServiceItemData,
+  childServices: ServiceItemData[],
+  allClients: CaseStudyClient[]
+): CaseStudyClient[] {
+  const targets = [service, ...childServices];
+  const matched = new Map<string, CaseStudyClient>();
+
+  // 1. Exact ID or normalized name match
+  for (const cl of allClients) {
+    if (!cl.slug) continue;
+    const isExact = targets.some((t) =>
+      clientMatchesService(cl, t.id, t.servicesName)
+    );
+    if (isExact) {
+      matched.set(cl.id, cl);
+    }
+  }
+
+  // 2. Trusted brands linked on the service or its sub-services
+  for (const t of targets) {
+    for (const brand of t.trustedBrands ?? []) {
+      const bVal = brand?.value?.trim();
+      const bLabel = brand?.label?.trim().toLowerCase();
+      if (!bVal && !bLabel) continue;
+      const found = allClients.find(
+        (c) =>
+          (bVal && c.id === bVal) ||
+          (bLabel && c.projectName?.trim().toLowerCase() === bLabel)
+      );
+      if (found?.slug) {
+        matched.set(found.id, found);
+      }
+    }
+  }
+
+  // 3. Domain keyword overlap (e.g. SEO/GEO/ASO, Content, Video, Creative, Website, Ecommerce, Technology, CRM/Automation)
+  const serviceTokens = new Set<string>();
+  for (const t of targets) {
+    extractServiceTokens(t.servicesName).forEach((tok) => serviceTokens.add(tok));
+    for (const cap of t.capabilities ?? []) {
+      extractServiceTokens(cap?.label).forEach((tok) => serviceTokens.add(tok));
+    }
+  }
+
+  if (serviceTokens.size > 0) {
+    for (const cl of allClients) {
+      if (!cl.slug || matched.has(cl.id)) continue;
+      const hasOverlap = cl.services?.some((cs) => {
+        const csTokens = extractServiceTokens(cs.label);
+        for (const tok of csTokens) {
+          if (serviceTokens.has(tok)) return true;
+        }
+        return false;
+      });
+      if (hasOverlap) {
+        matched.set(cl.id, cl);
+      }
+    }
+  }
+
+  return Array.from(matched.values());
+}
+
 type ServiceIdentityRef = {
   id?: string | null;
   servicesName?: string | null;

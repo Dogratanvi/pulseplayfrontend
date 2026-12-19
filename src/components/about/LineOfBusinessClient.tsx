@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 import { extractYouTubeId } from "@/lib/media";
 
 interface BrandMilestone {
@@ -86,12 +87,11 @@ export function LineOfBusinessClient() {
   const dotAnchorRefs = useRef<(HTMLDivElement | null)[]>([]);
   const textBlockRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const parallaxImgRefs = useRef<(HTMLImageElement | null)[]>([]);
+  const iframeRefs = useRef<(HTMLIFrameElement | null)[]>([]);
   const activePathRef = useRef<SVGPathElement>(null);
 
-  const [playingVideos, setPlayingVideos] = useState<Set<number>>(
-    () => new Set()
-  );
+  const [activeVideoIdx, setActiveVideoIdx] = useState<number | null>(null);
+  const [isMuted, setIsMuted] = useState(false);
   const [geo, setGeo] = useState<TimelineGeometry | null>(null);
   const [pathLength, setPathLength] = useState(0);
   const [drawLength, setDrawLength] = useState(0);
@@ -217,13 +217,6 @@ export function LineOfBusinessClient() {
           card.style.transform = `perspective(1200px) translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(4)}) rotateX(${rotateX.toFixed(2)}deg)`;
           card.style.opacity = opacity.toFixed(3);
 
-          // Inner image counter-parallax glide
-          const img = parallaxImgRefs.current[idx];
-          if (img) {
-            const imgOffsetY = dist * -30;
-            img.style.transform = `translate3d(0, ${imgOffsetY.toFixed(1)}px, 0) scale(1.14)`;
-          }
-
           // Left text block subtle synchronized slide & fade
           const textBlock = textBlockRefs.current[idx];
           if (textBlock) {
@@ -251,6 +244,89 @@ export function LineOfBusinessClient() {
       window.removeEventListener("resize", onScroll);
     };
   }, [geo, pathLength]);
+
+  // Track which video card is currently most visible in the viewport
+  useEffect(() => {
+    const ratios = new Map<number, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const idxAttr = entry.target.getAttribute("data-video-idx");
+          if (idxAttr === null) return;
+          const idx = Number(idxAttr);
+          ratios.set(idx, entry.isIntersecting ? entry.intersectionRatio : 0);
+        });
+
+        let bestIdx: number | null = null;
+        let bestRatio = 0.35;
+        ratios.forEach((ratio, idx) => {
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestIdx = idx;
+          }
+        });
+        setActiveVideoIdx(bestIdx);
+      },
+      {
+        threshold: [0, 0.25, 0.4, 0.55, 0.7, 0.85, 1],
+        rootMargin: "-10% 0px -10% 0px",
+      }
+    );
+
+    cardRefs.current.forEach((el) => {
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  // Helper to send a YouTube IFrame API command
+  const sendPlayerCommand = (
+    iframe: HTMLIFrameElement | null,
+    func: string,
+    args: unknown[] = []
+  ) => {
+    if (!iframe?.contentWindow) return;
+    try {
+      iframe.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func, args }),
+        "*"
+      );
+    } catch {
+      // ignore cross-origin timing errors before iframe is ready
+    }
+  };
+
+  // Auto-play the active YouTube video (with sound unless user muted) and pause all others
+  useEffect(() => {
+    iframeRefs.current.forEach((iframe, idx) => {
+      if (!iframe) return;
+      if (idx === activeVideoIdx) {
+        if (isMuted) {
+          sendPlayerCommand(iframe, "mute");
+        } else {
+          sendPlayerCommand(iframe, "unMute");
+          sendPlayerCommand(iframe, "setVolume", [100]);
+        }
+        sendPlayerCommand(iframe, "playVideo");
+      } else {
+        sendPlayerCommand(iframe, "pauseVideo");
+      }
+    });
+  }, [activeVideoIdx, isMuted]);
+
+  // If browser blocked unmuted autoplay before first gesture, unmute + play on first click/tap
+  useEffect(() => {
+    const unlockAudio = () => {
+      if (activeVideoIdx === null || isMuted) return;
+      const iframe = iframeRefs.current[activeVideoIdx];
+      sendPlayerCommand(iframe, "unMute");
+      sendPlayerCommand(iframe, "setVolume", [100]);
+      sendPlayerCommand(iframe, "playVideo");
+    };
+    window.addEventListener("pointerdown", unlockAudio, { once: true });
+    return () => window.removeEventListener("pointerdown", unlockAudio);
+  }, [activeVideoIdx, isMuted]);
 
   return (
     <div className="relative w-full overflow-x-clip bg-white">
@@ -379,7 +455,7 @@ export function LineOfBusinessClient() {
                         href={brand.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="relative mt-5 inline-flex h-[42px] items-center justify-center overflow-hidden rounded-full px-6 text-[13px] font-semibold text-white shadow-[0px_2px_0px_0px_rgba(0,0,0,0.08),0px_8px_16px_-6px_rgba(0,0,0,0.35)] transition hover:scale-[1.03] active:scale-[0.98]"
+                        className="group relative mt-5 inline-flex h-[42px] items-center justify-center overflow-hidden rounded-full px-6 text-[13px] font-semibold text-white shadow-[0px_2px_0px_0px_rgba(0,0,0,0.08),0px_8px_16px_-6px_rgba(0,0,0,0.35)] transition hover:scale-[1.03] active:scale-[0.98]"
                       >
                         <span
                           aria-hidden="true"
@@ -389,84 +465,103 @@ export function LineOfBusinessClient() {
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 rounded-full border border-[#0a0a0a] shadow-[inset_0px_1.5px_0px_0px_rgba(255,255,255,0.2),inset_0px_-1.5px_0px_0px_rgba(0,0,0,0.35)]"
                         />
-                        <span className="relative z-10 whitespace-nowrap">
-                          Visit Website
+                        <span className="relative z-10 inline-flex items-center gap-2 whitespace-nowrap">
+                          <span>Visit Website</span>
+                          <FaArrowRight className="size-3" />
                         </span>
                       </a>
                     </div>
                   </div>
 
-                  {/* Right Full-Scale Video Showcase Card (Continuous Bidirectional Scroll Motion) */}
+                  {/* Right Full-Scale Video Showcase Card (Auto-plays on scroll, pauses others) */}
                   {(() => {
                     const ytId = extractYouTubeId(brand.videoUrl);
-                    const isPlaying = playingVideos.has(idx);
 
                     return (
                       <div
                         ref={(el) => {
                           cardRefs.current[idx] = el;
                         }}
+                        data-video-idx={idx}
                         className="group relative block aspect-[16/9.5] w-full overflow-hidden rounded-[22px] border border-black/[0.06] bg-[#111111] shadow-[0_24px_60px_rgba(17,17,17,0.1)] will-change-[transform,opacity] hover:shadow-[0_32px_72px_rgba(17,17,17,0.16)]"
                       >
-                        {isPlaying && ytId ? (
-                          <iframe
-                            src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`}
-                            title={`${brand.name} showcase video`}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                            className="size-full border-0"
-                          />
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setPlayingVideos((prev) => {
-                                const next = new Set(prev);
-                                next.add(idx);
-                                return next;
-                              })
-                            }
-                            aria-label={`Play ${brand.name} video`}
-                            className="relative size-full cursor-pointer text-left"
-                          >
-                            <img
+                        {ytId && (
+                          <>
+                            <iframe
                               ref={(el) => {
-                                parallaxImgRefs.current[idx] = el;
+                                iframeRefs.current[idx] = el;
                               }}
-                              src={brand.showcaseImage}
-                              alt={brand.name}
-                              loading={idx === 0 ? "eager" : "lazy"}
-                              className="size-full object-cover will-change-transform transition-[filter] duration-500 group-hover:brightness-[1.04]"
-                              style={{
-                                transform: "translate3d(0, 0, 0) scale(1.14)",
+                              onLoad={(e) => {
+                                if (activeVideoIdx === idx) {
+                                  if (isMuted) {
+                                    sendPlayerCommand(e.currentTarget, "mute");
+                                  } else {
+                                    sendPlayerCommand(e.currentTarget, "unMute");
+                                    sendPlayerCommand(
+                                      e.currentTarget,
+                                      "setVolume",
+                                      [100]
+                                    );
+                                  }
+                                  sendPlayerCommand(
+                                    e.currentTarget,
+                                    "playVideo"
+                                  );
+                                }
                               }}
+                              src={`https://www.youtube.com/embed/${ytId}?enablejsapi=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${ytId}`}
+                              title={`${brand.name} showcase video`}
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                              allowFullScreen
+                              className="size-full border-0"
                             />
-
-                            {/* Subtle dark tint + centered Play button */}
-                            <span
-                              aria-hidden="true"
-                              className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors duration-300 group-hover:bg-black/30"
+                            <button
+                              type="button"
+                              onClick={() => setIsMuted((prev) => !prev)}
+                              aria-label={isMuted ? "Unmute video" : "Mute video"}
+                              className="absolute right-4 top-4 z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3.5 py-1.5 text-[12px] font-medium text-white backdrop-blur-md transition hover:bg-black/85"
                             >
-                              <span className="flex size-16 items-center justify-center rounded-full bg-white/95 pl-1 text-[20px] text-[#111111] shadow-[0_12px_32px_rgba(0,0,0,0.28)] transition-transform duration-300 group-hover:scale-110">
-                                ▶
-                              </span>
-                            </span>
-
-                            {/* Subtle hover light sheen */}
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full"
-                            />
-
-                            {/* Top-Left Floating White Logo Badge */}
-                            <div className="absolute left-5 top-5 flex h-[48px] min-w-[116px] items-center justify-center rounded-[12px] bg-white/95 px-4 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-0.5">
-                              <img
-                                src={brand.logo}
-                                alt={`${brand.name} logo`}
-                                className="max-h-[32px] max-w-[124px] object-contain"
-                              />
-                            </div>
-                          </button>
+                              {isMuted ? (
+                                <>
+                                  <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                  >
+                                    <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                                    <line x1="22" y1="9" x2="16" y2="15" />
+                                    <line x1="16" y1="9" x2="22" y2="15" />
+                                  </svg>
+                                  <span>Muted</span>
+                                </>
+                              ) : (
+                                <>
+                                  <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                  >
+                                    <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                                  </svg>
+                                  <span>Sound On</span>
+                                </>
+                              )}
+                            </button>
+                          </>
                         )}
                       </div>
                     );

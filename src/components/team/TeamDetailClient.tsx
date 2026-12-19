@@ -17,6 +17,7 @@ import type {
 import { TiltCard } from "@/components/home/PremiumMotion";
 import { BRAND_SOCIAL_ICONS } from "@/components/home/SocialIcons";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { FaArrowRight, FaArrowUpRight } from "@/components/shared/FaArrow";
 import { resolveGlbPath } from "@/components/home/TeamSection";
 import { ThreeAvatar } from "@/components/home/ThreeAvatar";
 import {
@@ -116,7 +117,7 @@ function buildSocialEntries(social?: TeamMemberSocial | null) {
 function renderSocialGlyph(key: string) {
   return (
     BRAND_SOCIAL_ICONS[key] ?? (
-      <span className="text-[11px] font-bold text-[#111111]">↗</span>
+      <FaArrowUpRight className="size-3 text-[#111111]" />
     )
   );
 }
@@ -905,8 +906,9 @@ export function TeamDetailClient({ slug }: { slug: string }) {
                           </div>
                           <div className="flex items-center justify-between text-[12.5px] text-[#777777]">
                             <span>{formatBlogDate(blog.createdAt, blog.id)}</span>
-                            <span className="font-medium text-[#111111] group-hover:underline">
-                              Read more →
+                            <span className="inline-flex items-center gap-1.5 font-medium text-[#111111] group-hover:underline">
+                              <span>Read more</span>
+                              <FaArrowRight className="size-3" />
                             </span>
                           </div>
                         </div>

@@ -6,9 +6,11 @@ import { useAllClientsWeb, useAllServices } from "@/apollo/actions";
 import type { ServiceItemData } from "@/apollo/queries";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 import { FaqSection } from "@/components/shared/FaqSection";
 import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
+import { matchClientsForServiceCard } from "@/lib/services";
 
 const CARD_GRADIENTS = [
   "from-[#f4f7f9] via-[#eef3f8] to-[#e9eef7]",
@@ -159,18 +161,10 @@ export function ServicesLandingClient({
               const childSubServices = allServicesList.filter(
                 (s) => s.parentCategory?.id === service.id
               );
-              const targets = [service, ...childSubServices];
-              const matchedClients = allClients.filter((cl) =>
-                cl.services?.some((cs) =>
-                  targets.some(
-                    (t) =>
-                      (cs.value && t.id && cs.value === t.id) ||
-                      (cs.label &&
-                        t.servicesName &&
-                        cs.label.trim().toLowerCase() ===
-                        t.servicesName.trim().toLowerCase())
-                  )
-                )
+              const matchedClients = matchClientsForServiceCard(
+                service,
+                childSubServices,
+                allClients
               );
 
               return (
@@ -248,14 +242,17 @@ export function ServicesLandingClient({
                   <div className="mt-6 flex items-center justify-between border-t border-black/[0.06] pt-4">
                     <Link
                       href={`/services/${service.slug}`}
-                      className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#111218] transition hover:opacity-70"
+                      className="group/link inline-flex items-center gap-2 text-[14px] font-semibold text-[#111218] transition hover:opacity-70"
                     >
                       <span>View Service</span>
-                      <span aria-hidden="true">↗</span>
+                      <FaArrowRight className="size-3.5" />
                     </Link>
 
                     {matchedClients.length > 0 && (
-                      <div className="flex items-center gap-2">
+                      <Link
+                        href="/case-studies"
+                        className="flex items-center gap-2 transition-opacity hover:opacity-80"
+                      >
                         <div className="flex -space-x-2">
                           {matchedClients.slice(0, 3).map((cl, cIdx) => {
                             const logo = buildCdnUrl(
@@ -264,7 +261,7 @@ export function ServicesLandingClient({
                             return (
                               <span
                                 key={cl.id}
-                                className="flex size-[22px] items-center justify-center overflow-hidden rounded-full border border-white bg-white"
+                                className="flex size-[24px] items-center justify-center overflow-hidden rounded-full border border-white bg-white shadow-2xs"
                                 style={{
                                   zIndex: 3 - cIdx,
                                   backgroundColor:
@@ -292,7 +289,7 @@ export function ServicesLandingClient({
                             ? "Case Study"
                             : "Case Studies"}
                         </span>
-                      </div>
+                      </Link>
                     )}
                   </div>
                 </div>

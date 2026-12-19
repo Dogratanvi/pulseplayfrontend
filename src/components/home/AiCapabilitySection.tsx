@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { useAllAiServicesWeb } from "@/apollo/actions";
 import { ActionPill } from "./ActionPill";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
 
@@ -126,12 +127,8 @@ export function AiCapabilitySection() {
                     <p className="flex-1 text-[14px] font-normal leading-[22px] tracking-[0.5px] text-[#6b6b6b] transition-colors duration-200 group-hover:text-[#333333]">
                       {item.description}
                     </p>
-                    <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full border border-[rgba(15,15,15,0.13)] transition-all duration-200 group-hover:scale-105 group-hover:border-[#111111] group-hover:bg-[#111111] group-hover:[&_img]:invert">
-                      <img
-                        alt=""
-                        src="/images/home/bad60.svg"
-                        className="size-[20px] transition-transform duration-200 group-hover:translate-x-0.5"
-                      />
+                    <span className="flex size-[52px] shrink-0 items-center justify-center rounded-full border border-[rgba(15,15,15,0.13)] text-[#111111] transition-all duration-200 group-hover:scale-105 group-hover:border-[#111111] group-hover:bg-[#111111] group-hover:text-white">
+                      <FaArrowRight className="size-4" />
                     </span>
                   </Link>
                 </Reveal>

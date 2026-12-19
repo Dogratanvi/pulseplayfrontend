@@ -6,6 +6,7 @@ import { usePublicTestimonials } from "@/apollo/actions";
 import { getTestimonialSlug } from "@/components/testimonials/TestimonialsListingClient";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { FaArrowLeft } from "@/components/shared/FaArrow";
 import { buildCdnUrl, extractYouTubeId, stripHtml } from "@/lib/media";
 
 function isHtmlString(value: string): boolean {
@@ -92,7 +93,8 @@ export function TestimonialDetailClient({ slug }: { slug: string }) {
           href="/testimonials"
           className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/90 px-4 py-1.5 text-[12.5px] font-medium text-[#494c52] backdrop-blur-sm transition hover:border-black/25 hover:text-[#111111]"
         >
-          ← All Testimonials
+          <FaArrowLeft className="size-3" />
+          <span>All Testimonials</span>
         </Link>
 
         {/* Client Header */}

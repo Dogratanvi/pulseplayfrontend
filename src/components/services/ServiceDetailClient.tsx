@@ -15,6 +15,7 @@ import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSect
 import { ServiceContentBlocks } from "@/components/services/ServiceContentBlocks";
 import { Team3DCard } from "@/components/team/TeamListingClient";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
 import { resolveMatchedExperts } from "@/lib/services";
 
@@ -300,9 +301,7 @@ export function ServiceDetailClient({
                   </div>
                   <div className="mt-5 flex items-center justify-between border-t border-black/[0.06] pt-4 text-[13.5px] font-semibold text-[#111111]">
                     <span>View Details</span>
-                    <span className="transition-transform duration-300 group-hover:translate-x-1">
-                      ↗
-                    </span>
+                    <FaArrowRight className="size-3.5" />
                   </div>
                 </Link>
               );

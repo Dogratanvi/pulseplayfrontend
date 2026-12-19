@@ -92,9 +92,28 @@ const PILLARS: PillarItem[] = [
 
 export function ImagineSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const touchStartXRef = useRef<number | null>(null);
   // Start with all cards closed; first card opens smoothly when section reaches viewport
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const hasAutoOpened = useRef(false);
+  const mobileActiveIdx = activeIndex ?? 0;
+
+  const handleMobileTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleMobileTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const diff = touchStartXRef.current - endX;
+    touchStartXRef.current = null;
+    if (Math.abs(diff) < 35) return;
+    if (diff > 0) {
+      setActiveIndex((mobileActiveIdx + 1) % PILLARS.length);
+    } else {
+      setActiveIndex((mobileActiveIdx - 1 + PILLARS.length) % PILLARS.length);
+    }
+  };
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -170,8 +189,80 @@ export function ImagineSection() {
           </p>
         </Reveal>
 
-        {/* 4-Pillar smooth flex-grow accordion (hover & click) */}
-        <Reveal variant="card" delay={100} className="w-full">
+        {/* Mobile Touch-Swipe Slider with Indicator Dots */}
+        <Reveal variant="card" delay={100} className="w-full lg:hidden">
+          <div
+            onTouchStart={handleMobileTouchStart}
+            onTouchEnd={handleMobileTouchEnd}
+            className="relative w-full overflow-hidden rounded-[16px]"
+          >
+            <div
+              className="flex transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                transform: `translate3d(-${mobileActiveIdx * 100}%, 0, 0)`,
+              }}
+            >
+              {PILLARS.map((pillar) => (
+                <div
+                  key={pillar.title}
+                  className="relative flex min-h-[400px] w-full shrink-0 flex-col justify-end overflow-hidden rounded-[16px] text-left"
+                >
+                  <div
+                    aria-hidden="true"
+                    className={`absolute inset-0 bg-gradient-to-b ${pillar.gradient}`}
+                  />
+                  {pillar.images.map((imgSrc, i) => (
+                    <img
+                      key={imgSrc}
+                      src={imgSrc}
+                      alt={i === 0 ? pillar.title : ""}
+                      aria-hidden={i > 0}
+                      className="absolute inset-0 size-full object-cover"
+                    />
+                  ))}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10"
+                  />
+                  <div className="relative z-10 flex flex-col gap-[10px] px-6 py-6 text-white">
+                    <h3 className="text-[28px] font-semibold uppercase leading-tight">
+                      {pillar.title}
+                    </h3>
+                    <div className="grid grid-cols-1 gap-y-1 text-[14.5px] font-medium leading-[23px] text-white/95 sm:grid-cols-2 sm:gap-x-6">
+                      {pillar.columns.map((col, colIdx) => (
+                        <ul key={colIdx} className="space-y-0.5">
+                          {col.map((item) => (
+                            <li key={item}>• {item}</li>
+                          ))}
+                        </ul>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Mobile Slider Dots */}
+          <div className="mt-4 flex items-center justify-center gap-2">
+            {PILLARS.map((pillar, idx) => (
+              <button
+                key={pillar.title}
+                type="button"
+                aria-label={`Show ${pillar.title}`}
+                onClick={() => setActiveIndex(idx)}
+                className={`h-[6px] cursor-pointer rounded-full transition-all duration-300 ${
+                  idx === mobileActiveIdx
+                    ? "w-[26px] bg-[#111111]"
+                    : "w-[6px] bg-[#111111]/30 hover:bg-[#111111]/60"
+                }`}
+              />
+            ))}
+          </div>
+        </Reveal>
+
+        {/* Desktop 4-Pillar smooth flex-grow accordion (hover & click) */}
+        <Reveal variant="card" delay={100} className="hidden w-full lg:block">
         <div className="flex w-full flex-col gap-[14px] lg:h-[470px] lg:flex-row">
           {PILLARS.map((pillar, idx) => {
             const isOpen = activeIndex === idx;

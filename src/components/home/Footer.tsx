@@ -9,6 +9,7 @@ import {
   useNewsLetter,
 } from "@/apollo/actions";
 import { ActionPill } from "./ActionPill";
+import { openCookieSettings } from "@/lib/cookies";
 import { FooterShapeMatrixText } from "./FooterShapeMatrixText";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
@@ -218,41 +219,41 @@ export function Footer() {
         {/* Pre-footer CTA */}
         <Reveal
           variant="up"
-          className="flex max-w-[820px] flex-col items-center gap-[22px] text-center"
+          className="flex max-w-[820px] flex-col items-center gap-[16px] px-2 text-center md:gap-[22px] md:px-0"
         >
           <h2 className="text-[#111111]">
             <AnimatedSplitText
               text="Ready to Make Your Next Move?"
-              className="text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
+              className="block text-[28px] font-bold leading-[1.15] sm:inline sm:text-[34px] md:text-[42px] xl:text-[48px]"
             />{" "}
             <InteractiveItalicText
               delay={0.2}
-              className="font-serif-italic text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
+              className="font-serif-italic mt-1 block text-[30px] font-normal leading-[1.15] sm:mt-0 sm:inline sm:text-[36px] md:text-[44px] xl:text-[48px]"
             >
               Let&apos;s make it meaningful.
             </InteractiveItalicText>
           </h2>
-          <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
+          <p className="text-[15px] font-normal leading-[25px] text-[#6f6f6f] sm:text-[16.5px] sm:leading-[27px] md:text-[18px] md:leading-[30px]">
             Have an ambitious idea, a business challenge, or a vision for
             what&apos;s next? Let&apos;s bring the right strategy, creativity,
             technology, and AI together to turn it into reality.
           </p>
-          <div className="flex items-center justify-center pt-[8px]">
+          <div className="flex items-center justify-center pt-[4px] md:pt-[8px]">
             <ActionPill href="/contact">Book a Strategy Call</ActionPill>
           </div>
         </Reveal>
 
         {/* Glassmorphic footer card */}
-        <div className="w-full rounded-[28px] border border-white/95 bg-white/92 p-6 shadow-[0_12px_40px_rgba(0,0,0,0.03)] backdrop-blur-[12px] md:px-[60px] md:pb-[32px] md:pt-[40px]">
-          <div className="flex flex-col gap-[44px]">
+        <div className="w-full rounded-[24px] border border-white/95 bg-white/92 px-4 py-5 shadow-[0_12px_40px_rgba(0,0,0,0.03)] backdrop-blur-[12px] sm:rounded-[28px] sm:p-6 md:px-[60px] md:pb-[32px] md:pt-[40px]">
+          <div className="flex flex-col gap-[36px] md:gap-[44px]">
             {/* Centered Newsletter banner matching Figma */}
-            <div className="mx-auto flex w-full max-w-[960px] flex-col items-stretch justify-between gap-[20px] rounded-[20px] border border-black/[0.06] bg-white px-6 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] lg:flex-row lg:items-center lg:gap-[32px] lg:px-7">
-              <div className="flex flex-1 flex-col gap-[6px]">
+            <div className="mx-auto flex w-full max-w-[960px] flex-col items-stretch justify-between gap-[16px] rounded-[20px] border border-black/[0.06] bg-white px-4 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] sm:px-6 sm:py-5 lg:flex-row lg:items-center lg:gap-[32px] lg:px-7">
+              <div className="flex flex-1 flex-col gap-[6px] text-center lg:text-left">
                 <p className="text-[#111111]">
-                  <span className="text-[20px] font-bold leading-[1.2] tracking-[-0.02em] md:text-[23px]">
+                  <span className="text-[19px] font-bold leading-[1.2] tracking-[-0.02em] sm:text-[20px] md:text-[23px]">
                     A little inspiration.{" "}
                   </span>
-                  <span className="font-serif-italic text-[22px] font-normal leading-[1.2] tracking-[-0.01em] md:text-[25px]">
+                  <span className="font-serif-italic text-[21px] font-normal leading-[1.2] tracking-[-0.01em] sm:text-[22px] md:text-[25px]">
                     A lot of growth.
                   </span>
                 </p>
@@ -265,7 +266,7 @@ export function Footer() {
               <div className="flex flex-1 flex-col gap-1.5">
                 <form
                   onSubmit={handleSubscribe}
-                  className="flex h-[50px] items-center gap-[8px] rounded-full border border-black/[0.07] bg-white py-[5px] pl-[20px] pr-[5px] transition-all duration-200 focus-within:border-black/25 focus-within:shadow-xs"
+                  className="flex flex-col gap-2.5 sm:h-[50px] sm:flex-row sm:items-center sm:gap-[8px] sm:rounded-full sm:border sm:border-black/[0.07] sm:bg-white sm:py-[5px] sm:pl-[20px] sm:pr-[5px] sm:focus-within:border-black/25 sm:focus-within:shadow-xs"
                 >
                   <input
                     type="email"
@@ -274,11 +275,11 @@ export function Footer() {
                     onChange={(e) => setEmail(e.target.value)}
                     aria-label="Email address for newsletter"
                     placeholder="Enter your email id"
-                    className="font-inter min-w-0 flex-1 bg-transparent text-[13.5px] text-[#111111] placeholder:text-[#a1a1a1] outline-none"
+                    className="font-inter h-[44px] w-full min-w-0 flex-1 rounded-full border border-black/[0.1] bg-white px-4 text-[13.5px] text-[#111111] placeholder:text-[#a1a1a1] outline-none focus:border-black/25 sm:h-auto sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0"
                   />
                   <ActionPill
                     type="submit"
-                    className={`h-[40px] px-[22px] text-[13.5px] ${loading ? "opacity-75 pointer-events-none" : ""}`}
+                    className={`h-[42px] w-full px-[22px] text-[13.5px] sm:h-[40px] sm:w-auto ${loading ? "opacity-75 pointer-events-none" : ""}`}
                   >
                     {loading ? "Saving..." : "Subscribe"}
                   </ActionPill>
@@ -381,13 +382,20 @@ export function Footer() {
                 ))}
               </div>
 
-              <div className="flex items-center justify-center gap-5 lg:justify-end">
+              <div className="flex flex-wrap items-center justify-center gap-5 lg:justify-end">
                 <Link
                   href="/privacy"
                   className="transition-colors hover:text-[#111111] hover:underline underline-offset-4"
                 >
                   Privacy Policy
                 </Link>
+                <button
+                  type="button"
+                  onClick={openCookieSettings}
+                  className="cursor-pointer transition-colors hover:text-[#111111] hover:underline underline-offset-4"
+                >
+                  Cookie Settings
+                </button>
                 <Link
                   href="/sitemap"
                   className="transition-colors hover:text-[#111111] hover:underline underline-offset-4"

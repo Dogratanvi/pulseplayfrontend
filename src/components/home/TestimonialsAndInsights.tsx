@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ActionPill } from "./ActionPill";
 import { SectionShadowDivider } from "./SectionShadowDivider";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
 import {
@@ -319,7 +320,7 @@ function WrittenSlider({
   // Keep total track width under Chrome's GPU texture limit so text never blanks out during animation
   const visibleItems = items.slice(0, 12);
   const trackItems = [...visibleItems, ...visibleItems];
-  const durationSeconds = Math.max(32, visibleItems.length * 4);
+  const durationSeconds = Math.max(90, visibleItems.length * 10);
 
   return (
     <div className="group flex w-full overflow-hidden py-7">
@@ -376,17 +377,19 @@ function WrittenSlider({
                 {item.slug ? (
                   <Link
                     href={`/testimonials/${item.slug}`}
-                    className="mt-2.5 inline-block text-[12px] font-semibold text-[#111218] underline-offset-4 hover:underline"
+                    className="group mt-2.5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#111218] underline-offset-4 hover:underline"
                   >
-                    Read More →
+                    <span>Read More</span>
+                    <FaArrowRight className="size-3" />
                   </Link>
                 ) : (
                   <button
                     type="button"
                     onClick={() => onReadMore(item)}
-                    className="mt-2.5 cursor-pointer text-[12px] font-semibold text-[#111218] underline-offset-4 hover:underline"
+                    className="group mt-2.5 inline-flex cursor-pointer items-center gap-1.5 text-[12px] font-semibold text-[#111218] underline-offset-4 hover:underline"
                   >
-                    Read More →
+                    <span>Read More</span>
+                    <FaArrowRight className="size-3" />
                   </button>
                 )}
               </div>

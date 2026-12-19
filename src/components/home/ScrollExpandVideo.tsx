@@ -42,6 +42,7 @@ export function ScrollExpandVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const playBtnRef = useRef<HTMLButtonElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(true);
   const shouldReduceMotion = Boolean(useReducedMotion());
 
   useEffect(() => {
@@ -138,6 +139,13 @@ export function ScrollExpandVideo() {
     }
   };
 
+  const toggleMute = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    setIsMuted(video.muted);
+  };
+
   return (
     <div className="relative flex w-full justify-center overflow-x-clip">
       <div
@@ -179,6 +187,7 @@ export function ScrollExpandVideo() {
               onClick={togglePlayback}
               className="absolute inset-0 size-full cursor-pointer object-cover"
             />
+            {/* Center Play/Pause overlay button */}
             <button
               ref={playBtnRef}
               type="button"
@@ -187,10 +196,120 @@ export function ScrollExpandVideo() {
               style={{
                 transform: "translate(-50%, -50%)",
               }}
-              className={`absolute left-1/2 top-1/2 size-[56px] cursor-pointer transition-opacity duration-200 will-change-transform ${
-                isPlaying ? "opacity-0 group-hover:opacity-90" : "opacity-100"
+              className={`absolute left-1/2 top-1/2 flex size-[62px] cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/55 text-white shadow-[0_14px_36px_rgba(0,0,0,0.38)] backdrop-blur-md transition-all duration-200 will-change-transform hover:bg-black/75 ${
+                isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
               }`}
-            />
+            >
+              {isPlaying ? (
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <rect x="6" y="4" width="4" height="16" rx="1" />
+                  <rect x="14" y="4" width="4" height="16" rx="1" />
+                </svg>
+              ) : (
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="ml-0.5"
+                  aria-hidden="true"
+                >
+                  <path d="M8 5.14v14l11-7-11-7z" />
+                </svg>
+              )}
+            </button>
+
+            {/* Bottom-right Play/Pause & Sound controls */}
+            <div className="absolute bottom-5 right-5 z-10 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={togglePlayback}
+                aria-label={isPlaying ? "Pause video" : "Play video"}
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-black/60 px-4 text-[13px] font-medium text-white shadow-[0_6px_20px_rgba(0,0,0,0.28)] backdrop-blur-md transition hover:bg-black/80"
+              >
+                {isPlaying ? (
+                  <>
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <rect x="6" y="4" width="4" height="16" rx="1" />
+                      <rect x="14" y="4" width="4" height="16" rx="1" />
+                    </svg>
+                    <span>Pause</span>
+                  </>
+                ) : (
+                  <>
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 5.14v14l11-7-11-7z" />
+                    </svg>
+                    <span>Play</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={isMuted ? "Unmute video" : "Mute video"}
+                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-black/60 px-4 text-[13px] font-medium text-white shadow-[0_6px_20px_rgba(0,0,0,0.28)] backdrop-blur-md transition hover:bg-black/80"
+              >
+                {isMuted ? (
+                  <>
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                      <line x1="22" y1="9" x2="16" y2="15" />
+                      <line x1="16" y1="9" x2="22" y2="15" />
+                    </svg>
+                    <span>Unmute</span>
+                  </>
+                ) : (
+                  <>
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                    </svg>
+                    <span>Mute</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </div>

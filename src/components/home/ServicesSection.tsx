@@ -3,8 +3,10 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useAllClientsWeb, useAllServices } from "@/apollo/actions";
-import type { CaseStudyClient, ServiceItemData } from "@/apollo/queries";
+import type { ServiceItemData } from "@/apollo/queries";
+import { FaArrowRight } from "@/components/shared/FaArrow";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
+import { matchClientsForServiceCard } from "@/lib/services";
 import { ActionPill } from "./ActionPill";
 import { Reveal } from "./Reveal";
 import {
@@ -12,6 +14,12 @@ import {
   InteractiveItalicText,
   TiltCard,
 } from "./PremiumMotion";
+
+interface ServiceCardAvatar {
+  src: string;
+  alt: string;
+  bgColor: string;
+}
 
 interface ServiceCardView {
   id: string;
@@ -21,7 +29,7 @@ interface ServiceCardView {
   gradient: string;
   colSpan?: string;
   href: string;
-  avatars: string[];
+  avatars: ServiceCardAvatar[];
   caseStudiesLabel: string;
 }
 
@@ -36,10 +44,10 @@ const CARD_GRADIENTS = [
   "from-[#f4f7fb] via-[#eef3f9] to-[#e7eef7]",
 ];
 
-const FALLBACK_AVATARS = [
-  "/images/home/c68b8.png",
-  "/images/home/d493d.png",
-  "/images/home/e9409.png",
+const FALLBACK_AVATARS: ServiceCardAvatar[] = [
+  { src: "/images/home/c68b8.png", alt: "", bgColor: "#ffffff" },
+  { src: "/images/home/d493d.png", alt: "", bgColor: "#ffffff" },
+  { src: "/images/home/e9409.png", alt: "", bgColor: "#ffffff" },
 ];
 
 const FALLBACK_SERVICES: ServiceCardView[] = [
@@ -151,27 +159,6 @@ const FALLBACK_SERVICES: ServiceCardView[] = [
   },
 ];
 
-function clientMatchesAnyService(
-  client: CaseStudyClient,
-  targets: ServiceItemData[]
-): boolean {
-  return Boolean(
-    client.services?.some((s) =>
-      targets.some((t) => {
-        if (s.value && t.id && s.value === t.id) return true;
-        if (
-          s.label &&
-          t.servicesName &&
-          s.label.trim().toLowerCase() === t.servicesName.trim().toLowerCase()
-        ) {
-          return true;
-        }
-        return false;
-      })
-    )
-  );
-}
-
 export function ServicesSection() {
   const { data: servicesData } = useAllServices();
   const { data: clientsData } = useAllClientsWeb();
@@ -212,14 +199,18 @@ export function ServicesSection() {
       const tags =
         extraCount > 0 ? [...visibleTags, `+${extraCount}`] : visibleTags;
 
-      const matchedClients = allClients.filter((cl) =>
-        clientMatchesAnyService(cl, [svc, ...children])
+      const matchedClients = matchClientsForServiceCard(
+        svc,
+        children,
+        allClients
       );
-      const clientAvatars = matchedClients
-        .map((cl) =>
-          buildCdnUrl(cl.projectLogoTransparent || cl.projectLogo || "")
-        )
-        .filter(Boolean)
+      const clientAvatars: ServiceCardAvatar[] = matchedClients
+        .map((cl) => ({
+          src: buildCdnUrl(cl.projectLogoTransparent || cl.projectLogo || ""),
+          alt: cl.projectName?.trim() || "",
+          bgColor: cl.clientColorTheme?.trim() || "#ffffff",
+        }))
+        .filter((a) => Boolean(a.src))
         .slice(0, 3);
 
       return {
@@ -235,13 +226,13 @@ export function ServicesSection() {
         gradient: CARD_GRADIENTS[idx % CARD_GRADIENTS.length],
         colSpan: mains.length === 8 && idx === 4 ? "lg:col-span-2" : undefined,
         href: `/services/${svc.slug}`,
-        avatars: clientAvatars.length > 0 ? clientAvatars : FALLBACK_AVATARS,
+        avatars: clientAvatars,
         caseStudiesLabel:
           matchedClients.length > 0
             ? `${matchedClients.length} ${
                 matchedClients.length === 1 ? "Case Study" : "Case Studies"
               }`
-            : "60+ Case Studies",
+            : "",
       };
     });
   }, [servicesData, clientsData]);
@@ -315,33 +306,41 @@ export function ServicesSection() {
                 <div className="mt-6 flex items-center justify-between border-t border-[rgba(17,17,17,0.07)] pt-4">
                   <Link
                     href={service.href}
-                    className="group/link inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#111111] underline-offset-4 hover:underline"
+                    className="group/link inline-flex items-center gap-2 text-[14px] font-semibold text-[#111111] underline-offset-4 hover:underline"
                   >
                     <span>View Service</span>
-                    <span
-                      aria-hidden="true"
-                      className="inline-block transition-transform duration-200 group-hover/link:translate-x-1"
-                    >
-                      →
-                    </span>
+                    <FaArrowRight className="size-3.5" />
                   </Link>
-                  <div className="flex items-center gap-2">
-                    <div className="flex -space-x-2">
-                      {service.avatars.map((src, i) => (
-                        <img
-                          key={`${src}-${i}`}
-                          src={src}
-                          alt=""
-                          aria-hidden="true"
-                          className="size-[22px] rounded-full border border-white bg-white object-cover"
-                          style={{ zIndex: 3 - i }}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-[12px] font-medium leading-[18px] text-[#555555]">
-                      {service.caseStudiesLabel}
-                    </span>
-                  </div>
+                  {service.caseStudiesLabel && (
+                    <Link
+                      href="/case-studies"
+                      className="flex items-center gap-2 transition-opacity hover:opacity-80"
+                    >
+                      {service.avatars.length > 0 && (
+                        <div className="flex -space-x-2">
+                          {service.avatars.map((avatar, i) => (
+                            <span
+                              key={`${avatar.src}-${i}`}
+                              className="flex size-[24px] items-center justify-center overflow-hidden rounded-full border border-white bg-white shadow-2xs"
+                              style={{
+                                zIndex: 3 - i,
+                                backgroundColor: avatar.bgColor,
+                              }}
+                            >
+                              <img
+                                src={avatar.src}
+                                alt={avatar.alt}
+                                className="size-full object-contain p-0.5"
+                              />
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <span className="text-[12px] font-medium leading-[18px] text-[#555555]">
+                        {service.caseStudiesLabel}
+                      </span>
+                    </Link>
+                  )}
                 </div>
               </TiltCard>
             </Reveal>
