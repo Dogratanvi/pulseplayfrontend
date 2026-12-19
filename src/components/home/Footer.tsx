@@ -247,26 +247,26 @@ export function Footer() {
         <div className="w-full rounded-[24px] border border-white/95 bg-white/92 px-4 py-5 shadow-[0_12px_40px_rgba(0,0,0,0.03)] backdrop-blur-[12px] sm:rounded-[28px] sm:p-6 md:px-[60px] md:pb-[32px] md:pt-[40px]">
           <div className="flex flex-col gap-[36px] md:gap-[44px]">
             {/* Centered Newsletter banner matching Figma */}
-            <div className="mx-auto flex w-full max-w-[960px] flex-col items-stretch justify-between gap-[16px] rounded-[20px] border border-black/[0.06] bg-white px-4 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] sm:px-6 sm:py-5 lg:flex-row lg:items-center lg:gap-[32px] lg:px-7">
+            <div className="mx-auto flex w-full max-w-[960px] flex-col items-stretch justify-between gap-[18px] rounded-[20px] border border-black/[0.06] bg-white px-5 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] sm:px-6 lg:flex-row lg:items-center lg:gap-[32px] lg:px-7">
               <div className="flex flex-1 flex-col gap-[6px] text-center lg:text-left">
                 <p className="text-[#111111]">
-                  <span className="text-[19px] font-bold leading-[1.2] tracking-[-0.02em] sm:text-[20px] md:text-[23px]">
+                  <span className="block text-[20px] font-bold leading-[1.25] tracking-[-0.02em] sm:inline md:text-[23px]">
                     A little inspiration.{" "}
                   </span>
-                  <span className="font-serif-italic text-[21px] font-normal leading-[1.2] tracking-[-0.01em] sm:text-[22px] md:text-[25px]">
+                  <span className="font-serif-italic block text-[22px] font-normal leading-[1.25] tracking-[-0.01em] sm:inline md:text-[25px]">
                     A lot of growth.
                   </span>
                 </p>
-                <p className="text-[12.5px] font-normal leading-[19px] text-[#7a7a7a]">
+                <p className="mx-auto max-w-[420px] text-[13px] font-normal leading-[20px] text-[#7a7a7a] lg:mx-0 lg:max-w-none lg:text-[12.5px] lg:leading-[19px]">
                   One short email packed with creative ideas, AI trends, digital
                   strategies and growth insights worth knowing.
                 </p>
               </div>
 
-              <div className="flex flex-1 flex-col gap-1.5">
+              <div className="flex w-full flex-1 flex-col gap-1.5">
                 <form
                   onSubmit={handleSubscribe}
-                  className="flex flex-col gap-2.5 sm:h-[50px] sm:flex-row sm:items-center sm:gap-[8px] sm:rounded-full sm:border sm:border-black/[0.07] sm:bg-white sm:py-[5px] sm:pl-[20px] sm:pr-[5px] sm:focus-within:border-black/25 sm:focus-within:shadow-xs"
+                  className="flex w-full flex-col gap-2.5 sm:h-[50px] sm:flex-row sm:items-center sm:gap-[8px] sm:rounded-full sm:border sm:border-black/[0.08] sm:bg-white sm:py-[5px] sm:pl-[20px] sm:pr-[5px] sm:focus-within:border-black/25 sm:focus-within:shadow-xs"
                 >
                   <input
                     type="email"
@@ -275,22 +275,35 @@ export function Footer() {
                     onChange={(e) => setEmail(e.target.value)}
                     aria-label="Email address for newsletter"
                     placeholder="Enter your email id"
-                    className="font-inter h-[44px] w-full min-w-0 flex-1 rounded-full border border-black/[0.1] bg-white px-4 text-[13.5px] text-[#111111] placeholder:text-[#a1a1a1] outline-none focus:border-black/25 sm:h-auto sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0"
+                    className="font-inter h-[44px] w-full shrink-0 rounded-full border border-black/[0.1] bg-[#faf9f7] px-4 text-[13.5px] text-[#111111] placeholder:text-[#9a9a9a] outline-none transition focus:border-black/30 focus:bg-white sm:h-full sm:min-w-0 sm:flex-1 sm:shrink sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0"
                   />
-                  <ActionPill
+                  <button
                     type="submit"
-                    className={`h-[42px] w-full px-[22px] text-[13.5px] sm:h-[40px] sm:w-auto ${loading ? "opacity-75 pointer-events-none" : ""}`}
+                    disabled={loading}
+                    className={`group relative inline-flex h-[44px] w-full shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full px-[22px] text-[14px] font-semibold leading-[20px] tracking-[0.3px] text-white shadow-[0px_2px_0px_0px_rgba(0,0,0,0.08),0px_10px_18px_-8px_rgba(0,0,0,0.35)] transition hover:scale-[1.02] active:scale-[0.98] sm:h-[40px] sm:w-auto sm:text-[13.5px] ${
+                      loading ? "pointer-events-none opacity-75" : ""
+                    }`}
                   >
-                    {loading ? "Saving..." : "Subscribe"}
-                  </ActionPill>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-[#3a3a3a] to-[#161616]"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full border border-[#0a0a0a] shadow-[inset_0px_2px_0px_0px_rgba(255,255,255,0.18),inset_0px_-2px_0px_0px_rgba(0,0,0,0.35)]"
+                    />
+                    <span className="relative z-10 whitespace-nowrap">
+                      {loading ? "Saving..." : "Subscribe"}
+                    </span>
+                  </button>
                 </form>
                 {subscribed && (
-                  <p className="pl-4 text-[12.5px] font-medium text-[#365e48]">
+                  <p className="text-center text-[12.5px] font-medium text-[#365e48] sm:pl-4 sm:text-left">
                     Subscribed! Thank you for joining our newsletter.
                   </p>
                 )}
                 {error && (
-                  <p className="pl-4 text-[12.5px] font-medium text-red-600">
+                  <p className="text-center text-[12.5px] font-medium text-red-600 sm:pl-4 sm:text-left">
                     {error.message || "Could not subscribe. Please try again."}
                   </p>
                 )}
