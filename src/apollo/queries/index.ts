@@ -30,6 +30,54 @@ export const ALL_LOGOS_HOMEPAGE = gql`
   }
 `;
 
+export interface LogoSliderItem {
+  clientId: string;
+  projectName?: string | null;
+  slug?: string | null;
+  status?: boolean | null;
+  logo?: string | null;
+}
+
+export interface GetLogoSliderData {
+  getLogoSlider: {
+    id?: string | null;
+    isConfigured?: boolean | null;
+    row1?: LogoSliderItem[] | null;
+    row2?: LogoSliderItem[] | null;
+    row3?: LogoSliderItem[] | null;
+  } | null;
+}
+
+export const GET_LOGO_SLIDER = gql`
+  query GetLogoSlider {
+    getLogoSlider {
+      id
+      isConfigured
+      row1 {
+        clientId
+        projectName
+        slug
+        status
+        logo
+      }
+      row2 {
+        clientId
+        projectName
+        slug
+        status
+        logo
+      }
+      row3 {
+        clientId
+        projectName
+        slug
+        status
+        logo
+      }
+    }
+  }
+`;
+
 export interface AddContactusFormVars {
   name?: string;
   email?: string;

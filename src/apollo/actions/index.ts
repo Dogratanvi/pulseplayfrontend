@@ -8,6 +8,7 @@ import {
   ALL_CAREERS,
   ALL_CLIENTS_WEB,
   ALL_LOGOS_HOMEPAGE,
+  GET_LOGO_SLIDER,
   ALL_ACTIVE_PRODUCTS,
   ALL_AI_SERVICES_WEB,
   ALL_EVENTS_WEB,
@@ -34,6 +35,7 @@ import {
   type GetAllEventsWebData,
   type GetAllEventsWebVars,
   type GetAllLogoHomePageData,
+  type GetLogoSliderData,
   type GetAllPublishedBlogsData,
   type GetAllServicesData,
   type GetProductBySlugData,
@@ -70,6 +72,11 @@ import {
 export const useAllLogoHomePage = () =>
   useQuery<GetAllLogoHomePageData>(ALL_LOGOS_HOMEPAGE, {
     fetchPolicy: "cache-first",
+  });
+
+export const useLogoSlider = () =>
+  useQuery<GetLogoSliderData>(GET_LOGO_SLIDER, {
+    fetchPolicy: "cache-and-network",
   });
 
 export const useAddContactusForm = () =>

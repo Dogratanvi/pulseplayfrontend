@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { useAllLogoHomePage } from "@/apollo/actions";
+import { useLogoSlider } from "@/apollo/actions";
+import type { LogoSliderItem } from "@/apollo/queries";
 import { ActionPill } from "./ActionPill";
 import { Reveal } from "./Reveal";
 
@@ -22,14 +23,19 @@ function buildCdnUrl(path: string): string {
   return `${base}/${path.replace(/^\/+/, "")}`;
 }
 
-function splitIntoRows(logos: ResolvedLogo[]): ResolvedLogo[][] {
-  if (logos.length === 0) return [];
-  const rowCount = logos.length <= 4 ? 1 : logos.length <= 8 ? 2 : 3;
-  const rows: ResolvedLogo[][] = Array.from({ length: rowCount }, () => []);
-  logos.forEach((logo, index) => {
-    rows[index % rowCount].push(logo);
-  });
-  return rows;
+function mapSliderItems(items?: LogoSliderItem[] | null): ResolvedLogo[] {
+  if (!Array.isArray(items)) return [];
+  return items
+    .filter((item) => Boolean(item?.logo?.trim()))
+    .map((item) => ({
+      id: item.clientId,
+      name: item.projectName?.trim() || item.slug?.trim() || "Client",
+      src: buildCdnUrl(item.logo!.trim()),
+      href:
+        item.status && item.slug
+          ? `/case-studies/${item.slug}`
+          : "/case-studies",
+    }));
 }
 
 function LogoRow({
@@ -94,26 +100,23 @@ function LogoRow({
 }
 
 export function ClientsMarquee() {
-  const { data } = useAllLogoHomePage();
+  const { data } = useLogoSlider();
 
-  const rows = useMemo(() => {
-    const resolvedLogos: ResolvedLogo[] = (data?.getAllLogoHomePage ?? [])
-      .filter(
-        (client) =>
-          client.blackAndWhiteLogo?.isVisible !== false &&
-          Boolean(client.blackAndWhiteLogo?.logo?.trim())
-      )
-      .map((client) => ({
-        id: client.id,
-        name: client.projectName?.trim() || client.slug?.trim() || "Client",
-        src: buildCdnUrl(client.blackAndWhiteLogo!.logo!.trim()),
-        href:
-          client.status && client.slug
-            ? `/case-studies/${client.slug}`
-            : "/case-studies",
-      }));
+  const configuredRows = useMemo(() => {
+    const slider = data?.getLogoSlider;
+    if (!slider) return [];
 
-    return splitIntoRows(resolvedLogos);
+    const candidateRows: {
+      key: string;
+      direction: "left" | "right";
+      logos: ResolvedLogo[];
+    }[] = [
+      { key: "row1", direction: "left", logos: mapSliderItems(slider.row1) },
+      { key: "row2", direction: "right", logos: mapSliderItems(slider.row2) },
+      { key: "row3", direction: "left", logos: mapSliderItems(slider.row3) },
+    ];
+
+    return candidateRows.filter((r) => r.logos.length > 0);
   }, [data]);
 
   return (
@@ -121,13 +124,13 @@ export function ClientsMarquee() {
       aria-label="Trusted by global brands"
       className="relative flex w-full flex-col items-center gap-[40px] overflow-hidden bg-white py-[40px]"
     >
-      {rows.length > 0 && (
+      {configuredRows.length > 0 && (
         <div className="relative flex w-full max-w-[1920px] flex-col items-center">
-          {rows.map((rowLogos, index) => (
+          {configuredRows.map((row) => (
             <LogoRow
-              key={index}
-              logos={rowLogos}
-              direction={index % 2 === 1 ? "right" : "left"}
+              key={row.key}
+              logos={row.logos}
+              direction={row.direction}
             />
           ))}
 
