@@ -1325,6 +1325,26 @@ function HistoryTimelineSlider() {
   const pausedRef = useRef(false);
   const manualLockRef = useRef(false);
   const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [activeDot, setActiveDot] = useState(0);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+
+    const syncActiveDot = () => {
+      const halfWidth = el.scrollWidth / 2;
+      if (halfWidth <= 0) return;
+      const itemWidth = halfWidth / HISTORY_MILESTONES.length;
+      if (itemWidth <= 0) return;
+      const normalized = ((el.scrollLeft % halfWidth) + halfWidth) % halfWidth;
+      const nextIdx =
+        Math.round(normalized / itemWidth) % HISTORY_MILESTONES.length;
+      setActiveDot((prev) => (prev === nextIdx ? prev : nextIdx));
+    };
+
+    el.addEventListener("scroll", syncActiveDot, { passive: true });
+    return () => el.removeEventListener("scroll", syncActiveDot);
+  }, []);
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -1376,6 +1396,22 @@ function HistoryTimelineSlider() {
     }, 550);
   };
 
+  const handleGoToMilestone = (targetIdx: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const halfWidth = el.scrollWidth / 2;
+    const itemWidth = halfWidth / HISTORY_MILESTONES.length;
+    if (itemWidth <= 0) return;
+
+    manualLockRef.current = true;
+    if (lockTimerRef.current) clearTimeout(lockTimerRef.current);
+    setActiveDot(targetIdx);
+    el.scrollTo({ left: targetIdx * itemWidth, behavior: "smooth" });
+    lockTimerRef.current = setTimeout(() => {
+      manualLockRef.current = false;
+    }, 700);
+  };
+
   const loopItems = [...HISTORY_MILESTONES, ...HISTORY_MILESTONES];
 
   return (
@@ -1418,12 +1454,12 @@ function HistoryTimelineSlider() {
           className="pointer-events-none absolute inset-x-0 top-[14px] z-0 h-px bg-black/[0.08]"
         />
 
-        {/* Left Arrow Button */}
+        {/* Left Arrow Button (Desktop/Tablet only) */}
         <button
           type="button"
           onClick={() => handleStep(-1)}
           aria-label="Previous milestone"
-          className="absolute left-3 top-1/2 z-20 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/[0.1] bg-white/95 text-[#111111] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-sm transition hover:scale-105 hover:bg-[#111111] hover:text-white md:left-6"
+          className="absolute left-3 top-1/2 z-20 hidden size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/[0.1] bg-white/95 text-[#111111] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-sm transition hover:scale-105 hover:bg-[#111111] hover:text-white md:left-6 md:flex"
         >
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path
@@ -1436,12 +1472,12 @@ function HistoryTimelineSlider() {
           </svg>
         </button>
 
-        {/* Right Arrow Button */}
+        {/* Right Arrow Button (Desktop/Tablet only) */}
         <button
           type="button"
           onClick={() => handleStep(1)}
           aria-label="Next milestone"
-          className="absolute right-3 top-1/2 z-20 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/[0.1] bg-white/95 text-[#111111] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-sm transition hover:scale-105 hover:bg-[#111111] hover:text-white md:right-6"
+          className="absolute right-3 top-1/2 z-20 hidden size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/[0.1] bg-white/95 text-[#111111] shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-sm transition hover:scale-105 hover:bg-[#111111] hover:text-white md:right-6 md:flex"
         >
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path
@@ -1457,6 +1493,12 @@ function HistoryTimelineSlider() {
         {/* Scrollable Track */}
         <div
           ref={trackRef}
+          onTouchStart={() => {
+            pausedRef.current = true;
+          }}
+          onTouchEnd={() => {
+            pausedRef.current = false;
+          }}
           className="flex gap-7 overflow-x-auto px-6 pb-6 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:gap-9 md:px-14"
         >
           {loopItems.map((item, idx) => (
@@ -1512,6 +1554,26 @@ function HistoryTimelineSlider() {
                 </div>
               </div>
             </article>
+          ))}
+        </div>
+
+        {/* Mobile-Only Indicator Dots */}
+        <div
+          aria-label="Milestone pagination"
+          className="mt-2 flex flex-wrap items-center justify-center gap-1.5 px-6 md:hidden"
+        >
+          {HISTORY_MILESTONES.map((item, idx) => (
+            <button
+              key={`${item.year}-${item.title}`}
+              type="button"
+              aria-label={`Go to ${item.title} (${item.year})`}
+              onClick={() => handleGoToMilestone(idx)}
+              className={`h-[6px] cursor-pointer rounded-full transition-all duration-300 ${
+                idx === activeDot
+                  ? "w-[22px] bg-[#111111]"
+                  : "w-[6px] bg-[#111111]/25 hover:bg-[#111111]/55"
+              }`}
+            />
           ))}
         </div>
       </div>

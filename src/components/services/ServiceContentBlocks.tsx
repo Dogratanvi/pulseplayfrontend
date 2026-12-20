@@ -373,12 +373,29 @@ export function ServiceContentBlocks({
   const [activeId, setActiveId] = useState<string>(() => navItems[0]?.id ?? "");
   const isClickScrollingRef = useRef(false);
   const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navScrollRef = useRef<HTMLElement>(null);
+  const navBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     if (navItems.length > 0 && !navItems.some((n) => n.id === activeId)) {
       setActiveId(navItems[0].id);
     }
   }, [navItems, activeId]);
+
+  // Auto-center the active pill in the horizontal mobile tab bar whenever activeId changes
+  useEffect(() => {
+    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
+    const navEl = navScrollRef.current;
+    const activeBtn = navBtnRefs.current[activeId];
+    if (!navEl || !activeBtn) return;
+
+    const targetLeft =
+      activeBtn.offsetLeft - navEl.clientWidth / 2 + activeBtn.clientWidth / 2;
+    navEl.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: "smooth",
+    });
+  }, [activeId]);
 
   useEffect(() => {
     if (!showSidebar || navItems.length <= 1) return;
@@ -387,7 +404,8 @@ export function ServiceContentBlocks({
     const updateOnScroll = () => {
       rafId = null;
       if (isClickScrollingRef.current) return;
-      const triggerY = HEADER_OFFSET + 60;
+      const triggerY =
+        window.innerWidth < 1024 ? 175 : HEADER_OFFSET + 60;
       let nextId = navItems[0]?.id ?? "";
 
       for (let i = 0; i < navItems.length; i++) {
@@ -423,7 +441,8 @@ export function ServiceContentBlocks({
     isClickScrollingRef.current = true;
     if (lockTimerRef.current) clearTimeout(lockTimerRef.current);
 
-    const top = el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
+    const offset = window.innerWidth < 1024 ? 148 : HEADER_OFFSET;
+    const top = el.getBoundingClientRect().top + window.scrollY - offset;
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
 
     const unlock = () => {
@@ -809,47 +828,91 @@ export function ServiceContentBlocks({
     </div>
   );
 
+  const activeIndex = Math.max(
+    0,
+    navItems.findIndex((n) => n.id === activeId)
+  );
+  const progressPct =
+    navItems.length > 0
+      ? Math.round(((activeIndex + 1) / navItems.length) * 100)
+      : 0;
+
   return (
     <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-2 md:px-10 md:pb-24">
       {showSidebar ? (
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
-          {/* Left Sticky Sidebar Navigation */}
-          <aside className="sticky top-[84px] z-20 -mx-6 bg-white/90 px-6 py-3 backdrop-blur-md lg:top-[110px] lg:mx-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[240px_1fr] lg:gap-12">
+          {/* Left Sticky Sidebar Navigation (Flush mobile sticky tab bar + desktop vertical rail) */}
+          <aside className="sticky top-[70px] z-30 -mx-6 border-b border-black/[0.08] bg-white px-4 pb-2.5 pt-2.5 shadow-[0_8px_24px_rgba(17,17,17,0.06)] md:top-[88px] md:-mx-10 md:px-10 lg:top-[110px] lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
             <div className="lg:rounded-[18px] lg:border lg:border-black/[0.06] lg:bg-white/85 lg:p-4 lg:shadow-[0_8px_28px_rgba(15,23,42,0.04)] lg:backdrop-blur-md">
+              {/* Mobile active section counter */}
+              <div className="mb-2 flex items-center justify-between px-0.5 lg:hidden">
+                <span className="text-[10.5px] font-semibold tracking-[0.08em] text-[#858792] uppercase">
+                  On This Page
+                </span>
+                <span className="rounded-full bg-[#f5f4f1] px-2.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-[#111111]">
+                  {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                  {String(navItems.length).padStart(2, "0")}
+                </span>
+              </div>
+
               <p className="mb-3 hidden px-2.5 text-[11px] font-semibold tracking-[0.1em] text-[#888888] uppercase lg:block">
                 On This Page
               </p>
-              <nav
-                aria-label="Service sections"
-                className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0.5 lg:overflow-visible"
-              >
-                {navItems.map((item, idx) => {
-                  const active = item.id === activeId;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => scrollToSection(item.id)}
-                      className={`flex shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-full px-3.5 py-2 text-left text-[13.5px] transition-all lg:w-full lg:rounded-none lg:border-l-2 lg:px-3.5 lg:py-2.5 lg:whitespace-normal ${
-                        active
-                          ? "bg-[#111111] font-semibold text-white lg:border-[#111111] lg:bg-[#111111]/[0.04] lg:text-[#111111]"
-                          : "border border-black/10 bg-white/90 font-medium text-[#666970] hover:text-[#111111] lg:border-0 lg:border-l lg:border-black/[0.08] lg:bg-transparent lg:hover:bg-black/[0.02]"
-                      }`}
-                    >
-                      <span
-                        className={`text-[10.5px] font-bold tabular-nums ${
+
+              <div className="relative">
+                <nav
+                  ref={navScrollRef}
+                  aria-label="Service sections"
+                  className="flex gap-2 overflow-x-auto pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pr-0"
+                >
+                  {navItems.map((item, idx) => {
+                    const active = item.id === activeId;
+                    return (
+                      <button
+                        key={item.id}
+                        ref={(el) => {
+                          navBtnRefs.current[item.id] = el;
+                        }}
+                        type="button"
+                        onClick={() => scrollToSection(item.id)}
+                        className={`flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-left text-[12.5px] transition-all lg:w-full lg:gap-2.5 lg:rounded-none lg:border-l-2 lg:px-3.5 lg:py-2.5 lg:text-[13.5px] lg:whitespace-normal ${
                           active
-                            ? "text-white/75 lg:text-[#111111]"
-                            : "text-[#9ca3af]"
+                            ? "bg-[#111111] font-semibold text-white shadow-[0_4px_12px_rgba(0,0,0,0.14)] lg:border-[#111111] lg:bg-[#111111]/[0.04] lg:text-[#111111] lg:shadow-none"
+                            : "border border-black/[0.09] bg-[#f7f6f3] font-medium text-[#5c5f66] hover:border-black/20 hover:text-[#111111] lg:border-0 lg:border-l lg:border-black/[0.08] lg:bg-transparent lg:hover:bg-black/[0.02]"
                         }`}
                       >
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span className="leading-[1.35]">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
+                        <span
+                          className={`text-[10.5px] font-bold tabular-nums ${
+                            active
+                              ? "text-white/80 lg:text-[#111111]"
+                              : "text-[#9ca3af]"
+                          }`}
+                        >
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span className="leading-[1.35]">{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                {/* Right-edge scroll cue fade on mobile */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent lg:hidden"
+                />
+              </div>
+            </div>
+
+            {/* Subtle reading progress bar along bottom edge on mobile */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-black/[0.05] lg:hidden"
+            >
+              <div
+                className="h-full bg-[#111111] transition-all duration-300 ease-out"
+                style={{ width: `${progressPct}%` }}
+              />
             </div>
           </aside>
           <div className="min-w-0">{contentBody}</div>

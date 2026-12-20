@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   useAddContactusForm,
   useAllAiServicesWeb,
@@ -15,6 +15,11 @@ export function ContactFormCard() {
   const [enquiryFor, setEnquiryFor] = useState("");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const [submitContact, { loading, error }] = useAddContactusForm();
   const { data: servicesData } = useAllServices();
@@ -139,7 +144,7 @@ export function ContactFormCard() {
               className="h-[44px] cursor-pointer rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] px-3.5 text-[14px] text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
             >
               <option value="">Your query</option>
-              {aiServiceOptions.length > 0 && (
+              {mounted && aiServiceOptions.length > 0 && (
                 <optgroup label="AI Services">
                   {aiServiceOptions.map((item) => (
                     <option key={`ai-${item.id}`} value={`ai:${item.label}`}>
@@ -148,7 +153,7 @@ export function ContactFormCard() {
                   ))}
                 </optgroup>
               )}
-              {serviceOptions.length > 0 && (
+              {mounted && serviceOptions.length > 0 && (
                 <optgroup label="Services">
                   {serviceOptions.map((item) => (
                     <option
