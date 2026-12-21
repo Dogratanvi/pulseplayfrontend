@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { useAllClientsWeb, useAllServices } from "@/apollo/actions";
 import type { ServiceItemData } from "@/apollo/queries";
 import { ActionPill } from "@/components/home/ActionPill";
@@ -27,26 +28,77 @@ const PROCESS_STEPS = [
     title: "Discover",
     description:
       "We begin by shaping tailored strategies and performance roadmaps grounded in audience insights, competitive research, and measurable business goals.",
+    tags: ["Audience Intelligence", "Growth Roadmap"],
+    gradient: "from-[#f4f7f9] via-[#eef3f8] to-[#e9eef7]",
   },
   {
     num: "02",
     title: "Design & Prototype",
     description:
       "We transform ideas into engaging designs, creative systems, and functional prototypes built for clarity, conversion, and brand distinction.",
+    tags: ["UI/UX Systems", "Interactive Prototypes"],
+    gradient: "from-[#f3f6f4] via-[#eef4f1] to-[#e8f0ec]",
   },
   {
     num: "03",
     title: "Build, Test & Optimize",
     description:
       "We craft reliable solutions, perform thorough testing, and continuously optimize campaigns and experiences for peak performance.",
+    tags: ["Full-Stack Build", "CRO & Performance"],
+    gradient: "from-[#faf6f1] via-[#f8f1e9] to-[#f4ebe1]",
   },
   {
     num: "04",
     title: "Launch & Support",
     description:
       "We launch with precision and provide ongoing support, analytics, and iteration so your growth keeps compounding long after go-live.",
+    tags: ["Precision Go-Live", "Continuous Iteration"],
+    gradient: "from-[#fdf5f7] via-[#fbeff2] to-[#f8e7ec]",
   },
 ];
+
+function ProcessStageIcon({ index }: { index: number }) {
+  const stroke = "currentColor";
+  if (index === 0) {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" stroke={stroke} strokeWidth="1.7" />
+        <polygon
+          points="15.8,8.2 13.4,13.4 8.2,15.8 10.6,10.6"
+          stroke={stroke}
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (index === 1) {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3.5" y="4" width="17" height="16" rx="3" stroke={stroke} strokeWidth="1.7" />
+        <path d="M3.5 9H20.5" stroke={stroke} strokeWidth="1.7" />
+        <circle cx="7" cy="6.5" r="0.9" fill={stroke} />
+        <circle cx="10" cy="6.5" r="0.9" fill={stroke} />
+        <path d="M8.5 14.5L11 12L13.5 14.5L16 12" stroke={stroke} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (index === 2) {
+    return (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M8 8L4 12L8 16" stroke={stroke} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M16 8L20 12L16 16" stroke={stroke} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M13.5 6L10.5 18" stroke={stroke} strokeWidth="1.7" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 17L10 11L13.5 14.5L20 7.5" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M15 7.5H20V12.5" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export function ServicesLandingClient({
   initialServices = [],
@@ -55,6 +107,17 @@ export function ServicesLandingClient({
 } = {}) {
   const { data, loading } = useAllServices();
   const { data: clientsData } = useAllClientsWeb();
+  const reduceMotion = useReducedMotion();
+  const [activeStep, setActiveStep] = useState(0);
+  const [isProcessPaused, setIsProcessPaused] = useState(false);
+
+  useEffect(() => {
+    if (reduceMotion || isProcessPaused) return;
+    const timer = setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % PROCESS_STEPS.length);
+    }, 3600);
+    return () => clearInterval(timer);
+  }, [reduceMotion, isProcessPaused]);
 
   const rawServices = useMemo(
     () =>
@@ -299,12 +362,18 @@ export function ServicesLandingClient({
         )}
       </section>
 
-      {/* Process Section matching Figma 62:4607 */}
-      <section className="relative z-10 w-full border-t border-black/[0.06] bg-white py-[80px]">
-        <div className="mx-auto max-w-[1440px] px-6 md:px-10">
-          <div className="mx-auto mb-12 flex max-w-[780px] flex-col items-center gap-3 text-center">
+      {/* Modern Animated Pastel Process Section */}
+      <section className="relative z-10 w-full overflow-hidden border-t border-black/[0.06] bg-white py-[88px] md:py-[104px]">
+        <div className="relative mx-auto max-w-[1440px] px-6 md:px-10">
+          <motion.div
+            initial={reduceMotion ? undefined : { opacity: 0, y: 20 }}
+            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto mb-12 flex max-w-[780px] flex-col items-center gap-3 text-center md:mb-14"
+          >
             <h2 className="text-[#111111]">
-              <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
+              <span className="block text-[34px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[48px]">
                 From Strategy to Scale,
               </span>
               <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
@@ -315,27 +384,134 @@ export function ServicesLandingClient({
               A structured, transparent delivery framework built to take brands
               from discovery to measurable outcomes.
             </p>
+          </motion.div>
+
+          {/* Interactive Connected Pipeline Rail (Desktop) */}
+          <div
+            aria-hidden="true"
+            className="relative mx-auto mb-8 hidden max-w-[1080px] items-center justify-between px-14 lg:flex"
+          >
+            <div className="absolute inset-x-16 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-black/[0.08]">
+              <motion.div
+                animate={{
+                  width: `${(activeStep / (PROCESS_STEPS.length - 1)) * 100}%`,
+                }}
+                transition={{ type: "spring", stiffness: 200, damping: 28 }}
+                className="h-full rounded-full bg-[#111111]"
+              />
+            </div>
+
+            {PROCESS_STEPS.map((step, idx) => {
+              const isReached = idx <= activeStep;
+              const isCurrent = idx === activeStep;
+              return (
+                <button
+                  key={`rail-${step.num}`}
+                  type="button"
+                  onClick={() => setActiveStep(idx)}
+                  onMouseEnter={() => {
+                    setIsProcessPaused(true);
+                    setActiveStep(idx);
+                  }}
+                  onMouseLeave={() => setIsProcessPaused(false)}
+                  className={`relative z-10 flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-all duration-200 hover:scale-105 ${
+                    isCurrent
+                      ? "border-[#111111] bg-[#111111] text-white shadow-[0_8px_20px_rgba(17,17,17,0.18)]"
+                      : "border-black/[0.09] bg-white text-[#555860] shadow-[0_4px_12px_rgba(0,0,0,0.04)]"
+                  }`}
+                >
+                  <span
+                    className={`size-1.5 rounded-full transition-colors ${
+                      isCurrent
+                        ? "bg-white"
+                        : isReached
+                          ? "bg-[#111111]"
+                          : "bg-black/25"
+                    }`}
+                  />
+                  <span>
+                    {step.num} · {step.title}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="grid grid-cols-1 gap-[20px] sm:grid-cols-2 lg:grid-cols-4">
-            {PROCESS_STEPS.map((step) => (
-              <div
-                key={step.num}
-                className="flex flex-col justify-between rounded-[20px] border border-[#e2dcd0] bg-white p-6 transition hover:shadow-[0_10px_28px_rgba(0,0,0,0.05)]"
-              >
-                <div>
-                  <span className="font-serif-italic text-[20px] text-[#858792]">
-                    {step.num}
-                  </span>
-                  <h3 className="mt-3 text-[20px] font-bold text-[#111218]">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2.5 text-[14px] leading-[22px] text-[#6f6f6f]">
-                    {step.description}
-                  </p>
-                </div>
-              </div>
-            ))}
+          {/* 4 Interactive Pastel Bento Process Cards */}
+          <div
+            onMouseEnter={() => setIsProcessPaused(true)}
+            onMouseLeave={() => setIsProcessPaused(false)}
+            className="grid grid-cols-1 gap-[20px] sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {PROCESS_STEPS.map((step, idx) => {
+              const isActive = activeStep === idx;
+
+              return (
+                <motion.article
+                  key={step.num}
+                  initial={reduceMotion ? undefined : { opacity: 0, y: 24 }}
+                  whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.5,
+                    delay: idx * 0.08,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  whileHover={reduceMotion ? undefined : { y: -5 }}
+                  onMouseEnter={() => setActiveStep(idx)}
+                  onClick={() => setActiveStep(idx)}
+                  className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[20px] border bg-gradient-to-br ${step.gradient} p-6 transition-all duration-300 md:p-7 ${
+                    isActive
+                      ? "border-[rgba(17,17,17,0.18)] shadow-[0_20px_44px_-16px_rgba(17,17,17,0.13)]"
+                      : "border-[rgba(17,17,17,0.06)] hover:border-[rgba(17,17,17,0.14)] hover:shadow-[0_14px_32px_-14px_rgba(17,17,17,0.09)]"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <motion.div
+                        animate={
+                          reduceMotion
+                            ? undefined
+                            : { scale: isActive ? 1.06 : 1 }
+                        }
+                        transition={{ duration: 0.3 }}
+                        className={`flex size-10 items-center justify-center rounded-full border transition-colors duration-300 ${
+                          isActive
+                            ? "border-[#111111] bg-[#111111] text-white shadow-[0_8px_18px_rgba(17,17,17,0.18)]"
+                            : "border-black/[0.08] bg-white/85 text-[#111218]"
+                        }`}
+                      >
+                        <ProcessStageIcon index={idx} />
+                      </motion.div>
+
+                      <span className="text-[13px] font-bold tabular-nums text-[#757882]">
+                        {step.num}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-5 text-[21px] font-semibold leading-[1.28] tracking-[-0.015em] text-[#111111]">
+                      {step.title}
+                    </h3>
+
+                    <p className="mt-2.5 text-[14px] leading-[22.5px] text-[#494c52]">
+                      {step.description}
+                    </p>
+                  </div>
+
+                  {/* Deliverable Highlight Chips matching Services cards */}
+                  <div className="mt-6 flex flex-wrap gap-1.5 border-t border-[rgba(17,17,17,0.07)] pt-4">
+                    {step.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-[rgba(17,17,17,0.08)] bg-white/80 px-2.5 py-1 text-[11.5px] font-medium text-[#333333]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </motion.article>
+              );
+            })}
           </div>
         </div>
       </section>

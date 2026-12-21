@@ -71,27 +71,6 @@ function LogoRow({
               alt={logo.name}
               className="max-h-[48px] max-w-full object-contain opacity-75 grayscale transition-all duration-200 group-hover/logo:opacity-100 group-hover/logo:grayscale-0 md:max-h-[54px]"
             />
-            {/* Arrow shown on hover */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-1.5 top-1.5 flex size-[22px] -translate-x-1 translate-y-1 items-center justify-center rounded-full bg-[#111111] text-white opacity-0 shadow-sm transition-all duration-200 group-hover/logo:translate-x-0 group-hover/logo:translate-y-0 group-hover/logo:opacity-100"
-            >
-              <svg
-                width="11"
-                height="11"
-                viewBox="0 0 12 12"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
           </Link>
         ))}
       </div>

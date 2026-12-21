@@ -335,7 +335,7 @@ export function LineOfBusinessClient() {
             playPromise.catch(() => {
               // Browser blocked unmuted autoplay before first user gesture; play muted until gesture
               video.muted = true;
-              video.play().catch(() => {});
+              video.play().catch(() => { });
             });
           }
         } else {
@@ -358,7 +358,7 @@ export function LineOfBusinessClient() {
       const video = videoRefs.current[activeVideoIdx];
       if (video) {
         video.muted = false;
-        video.play().catch(() => {});
+        video.play().catch(() => { });
       }
     };
     window.addEventListener("pointerdown", unlockAudio, { once: true });
@@ -454,18 +454,16 @@ export function LineOfBusinessClient() {
                     {/* Year label + Dot aligned directly on the railX (76px desktop / 18px mobile) */}
                     <div className="pointer-events-none absolute -left-[34px] top-1/2 flex -translate-y-1/2 items-center md:-left-[112px] md:w-[82px] md:justify-end">
                       <span
-                        className={`mr-3 hidden text-[12px] font-medium tabular-nums transition-colors duration-300 md:inline-block ${
-                          isReached ? "text-[#111111]" : "text-[#9ca3af]"
-                        }`}
+                        className={`mr-3 hidden text-[12px] font-medium tabular-nums transition-colors duration-300 md:inline-block ${isReached ? "text-[#111111]" : "text-[#9ca3af]"
+                          }`}
                       >
                         {brand.year}
                       </span>
                       <span
-                        className={`relative flex size-[12px] shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
-                          isReached
+                        className={`relative flex size-[12px] shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${isReached
                             ? "scale-110 border-[#111111] bg-[#111111] shadow-[0_0_0_5px_rgba(17,17,17,0.09)]"
                             : "border-black/25 bg-white"
-                        }`}
+                          }`}
                       />
                     </div>
 

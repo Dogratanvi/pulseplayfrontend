@@ -16,6 +16,7 @@ import { ServiceContentBlocks } from "@/components/services/ServiceContentBlocks
 import { Team3DCard } from "@/components/team/TeamListingClient";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { FaArrowRight } from "@/components/shared/FaArrow";
+import { TrustedBrandsSlider } from "@/components/shared/TrustedBrandsSlider";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
 import { matchClientsForServiceCard, resolveMatchedExperts } from "@/lib/services";
 
@@ -34,7 +35,7 @@ export function ServiceDetailClient({
   const allServicesList = useMemo(
     () =>
       allServicesData?.getAllServices &&
-      allServicesData.getAllServices.length > 0
+        allServicesData.getAllServices.length > 0
         ? allServicesData.getAllServices
         : initialAllServices,
     [allServicesData, initialAllServices]
@@ -88,17 +89,18 @@ export function ServiceDetailClient({
             brand.label.trim().toLowerCase())
       );
       const logoUrl = buildCdnUrl(
-        brand.logo ||
-        matchedClient?.projectLogo ||
         matchedClient?.projectLogoTransparent ||
-        matchedClient?.sliderImage
+          matchedClient?.projectLogo ||
+          brand.logo ||
+          matchedClient?.sliderImage ||
+          matchedClient?.blackAndWhiteLogo?.logo
       );
       return {
         key: brand.value || brand.label || String(idx),
         label: brand.label?.trim() || matchedClient?.projectName || "Brand",
         logoUrl,
-        bgColor: matchedClient?.clientColorTheme?.trim() || "#ffffff",
         slug: matchedClient?.slug?.trim() || null,
+        bgColor: matchedClient?.clientColorTheme || null,
       };
     });
   }, [service, allClientsData]);
@@ -395,62 +397,12 @@ export function ServiceDetailClient({
         <ServiceContentBlocks blocks={service.contentBlocks} hideSidebar />
       )}
 
-      {/* 3. Trusted By Brands */}
-      {trustedBrands.length > 0 && (
-        <section
-          id="trusted-brands"
-          className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 py-16 md:px-10 md:py-20"
-        >
-          <div className="mb-10 text-center">
-            <h2 className="text-[#111111]">
-              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[40px]">
-                {service.brandsHeading?.trim() || "Trusted By Brands,"}
-              </span>
-              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
-                {service.brandsSubHeading?.trim() || "Chosen for Performance."}
-              </span>
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {trustedBrands.map((brand) => {
-              const cardInner = (
-                <div
-                  style={{ backgroundColor: brand.bgColor }}
-                  className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[12px] border border-black/[0.06] p-4 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(0,0,0,0.08)]"
-                >
-                  {brand.logoUrl ? (
-                    <img
-                      src={brand.logoUrl}
-                      alt={brand.label}
-                      loading="lazy"
-                      className="max-h-[75%] max-w-[82%] object-contain"
-                    />
-                  ) : (
-                    <span className="text-center text-[13px] font-semibold text-[#111111]">
-                      {brand.label}
-                    </span>
-                  )}
-                </div>
-              );
-
-              return brand.slug ? (
-                <Link
-                  key={brand.key}
-                  href={`/case-studies/${brand.slug}`}
-                  title={brand.label}
-                >
-                  {cardInner}
-                </Link>
-              ) : (
-                <div key={brand.key} title={brand.label}>
-                  {cardInner}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      {/* 3. Trusted By Brands Slider */}
+      <TrustedBrandsSlider
+        brands={trustedBrands}
+        heading={service.brandsHeading?.trim() || "Trusted By Brands,"}
+        subHeading={service.brandsSubHeading?.trim() || "Chosen for Performance."}
+      />
 
       {/* 4. The People Behind / Team Experts */}
       {experts.length > 0 && (

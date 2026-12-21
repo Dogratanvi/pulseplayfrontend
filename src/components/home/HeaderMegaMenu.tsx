@@ -330,7 +330,9 @@ export function ServicesMegaMenu({
   const colClass =
     categories.length <= 2
       ? "grid-cols-1 sm:grid-cols-2"
-      : "grid-cols-2 lg:grid-cols-3";
+      : categories.length === 3
+        ? "grid-cols-2 lg:grid-cols-3"
+        : "grid-cols-2 lg:grid-cols-4";
 
   return (
     <AnimatePresence>
@@ -364,18 +366,18 @@ export function ServicesMegaMenu({
           <div
             role="region"
             aria-label="Services menu"
-            className="pointer-events-auto w-full max-w-[980px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
+            className="pointer-events-auto w-full max-w-[1220px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
           >
             <div
               onMouseLeave={() => setHoveredKey(null)}
               className={`grid max-h-[70vh] overflow-y-auto ${
                 categories.length === 0 && loading
-                  ? "grid-cols-2 lg:grid-cols-3"
+                  ? "grid-cols-2 lg:grid-cols-4"
                   : colClass
-              } gap-x-6 gap-y-4 bg-white px-6 py-5`}
+              } gap-x-6 gap-y-5 bg-white px-6 py-5`}
             >
               {categories.length === 0 && loading ? (
-                Array.from({ length: 3 }).map((_, idx) => (
+                Array.from({ length: 4 }).map((_, idx) => (
                   <div key={idx} className="flex animate-pulse flex-col gap-2.5">
                     <div className="h-4 w-36 rounded bg-black/[0.08]" />
                     <div className="h-px w-full bg-black/[0.06]" />
@@ -403,14 +405,14 @@ export function ServicesMegaMenu({
                   <Link
                     href={cat.href}
                     onClick={onClose}
-                    className="group flex items-start justify-between gap-2 border-b border-black/[0.08] pb-2 text-[14px] font-bold leading-[19px] tracking-[-0.01em] text-[#111111] transition-colors hover:text-[#3f3568]"
+                    className="group flex min-h-[46px] items-end justify-between gap-2 border-b border-black/[0.08] pb-2.5 text-[14px] font-bold leading-[19px] tracking-[-0.01em] text-[#111111] transition-colors hover:text-[#3f3568]"
                   >
-                    <span>{cat.title}</span>
+                    <span className="line-clamp-2">{cat.title}</span>
                     <HoverArrow />
                   </Link>
 
                   {cat.items.length > 0 ? (
-                    <ul className="mt-1.5 flex flex-col gap-0">
+                    <ul className="mt-2 flex flex-col gap-0">
                       {cat.items.map((item) => {
                         const itemKey = `${cat.id}:${item.href}`;
                         const isHovered = hoveredKey === itemKey;

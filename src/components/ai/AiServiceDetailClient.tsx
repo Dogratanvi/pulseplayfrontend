@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { useSingleAiServiceBySlug } from "@/apollo/actions";
 import {
   DEFAULT_AI_TECH_TABS,
@@ -56,6 +57,7 @@ function groupByDescriptionLength<T>(
 
 export function AiServiceDetailClient({ slug }: { slug: string }) {
   const { data, loading } = useSingleAiServiceBySlug(slug);
+  const reduceMotion = useReducedMotion();
   const service = data?.getSingleAiService ?? null;
 
   const [activeNav, setActiveNav] = useState<NavSectionId>("services-solutions");
@@ -438,7 +440,7 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
                   }}
                   className="scroll-mt-[110px]"
                 >
-                  <h2 className="mb-4 text-[22px] font-bold tracking-[-0.015em] text-[#111111] md:text-[24px]">
+                  <h2 className="mb-5 text-[22px] font-bold tracking-[-0.015em] text-[#111111] md:text-[26px]">
                     {service.processHeading?.trim() || "Our Process"}
                   </h2>
 
@@ -450,37 +452,92 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
                             key={`proc-cards-${runIdx}`}
                             className="grid grid-cols-1 gap-4 sm:grid-cols-2"
                           >
-                            {run.items.map(({ item: step, cardNumber }, idx) => (
-                              <div
-                                key={`${step.title}-${idx}`}
-                                className="flex flex-col rounded-[18px] border border-black/[0.06] bg-white/95 p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-black/[0.12] hover:shadow-[0_12px_28px_rgba(0,0,0,0.06)]"
-                              >
-                                <span className="mb-3.5 inline-flex size-8 items-center justify-center rounded-full bg-[#111111] text-[11px] font-semibold text-white">
-                                  {String(cardNumber).padStart(2, "0")}
-                                </span>
-                                {step.title && (
-                                  <h3 className="text-[16px] font-bold leading-[1.35] text-[#111218]">
-                                    {step.title}
-                                  </h3>
-                                )}
-                                {step.description && (
-                                  <p className="mt-2 text-[13.5px] leading-[22px] text-[#6f6f6f]">
-                                    {step.description}
-                                  </p>
-                                )}
-                              </div>
-                            ))}
+                            {run.items.map(({ item: step, cardNumber }, idx) => {
+                              const gradients = [
+                                "from-[#f4f7f9] via-[#eef3f8] to-[#e9eef7]",
+                                "from-[#f3f6f4] via-[#eef4f1] to-[#e8f0ec]",
+                                "from-[#f5f7f3] via-[#f1f5ec] to-[#eaf0e5]",
+                                "from-[#faf6f1] via-[#f8f1e9] to-[#f4ebe1]",
+                                "from-[#fdf5f7] via-[#fbeff2] to-[#f8e7ec]",
+                                "from-[#f7f5fb] via-[#f2eff9] to-[#ebe6f6]",
+                              ];
+                              const gradient =
+                                gradients[(cardNumber - 1) % gradients.length];
+                              const numStr = String(cardNumber).padStart(
+                                2,
+                                "0"
+                              );
+                              return (
+                                <motion.div
+                                  key={`${step.title}-${idx}`}
+                                  initial={
+                                    reduceMotion
+                                      ? undefined
+                                      : { opacity: 0, y: 20 }
+                                  }
+                                  whileInView={
+                                    reduceMotion
+                                      ? undefined
+                                      : { opacity: 1, y: 0 }
+                                  }
+                                  viewport={{ once: true, amount: 0.2 }}
+                                  transition={{
+                                    duration: 0.45,
+                                    delay: Math.min(idx * 0.06, 0.24),
+                                    ease: [0.22, 1, 0.36, 1],
+                                  }}
+                                  whileHover={
+                                    reduceMotion ? undefined : { y: -3 }
+                                  }
+                                  className={`flex flex-col rounded-[20px] border border-[rgba(17,17,17,0.06)] bg-gradient-to-br ${gradient} p-6 transition-all duration-200 hover:border-[rgba(17,17,17,0.14)] hover:shadow-[0_14px_32px_-14px_rgba(17,17,17,0.1)]`}
+                                >
+                                  <span className="mb-3.5 inline-flex size-8 items-center justify-center rounded-full bg-[#111111] text-[11px] font-bold tabular-nums text-white">
+                                    {numStr}
+                                  </span>
+
+                                  {step.title && (
+                                    <h3 className="text-[17px] font-semibold leading-[1.35] text-[#111111]">
+                                      {step.title}
+                                    </h3>
+                                  )}
+                                  {step.description && (
+                                    <p className="mt-2 text-[13.5px] leading-[22.5px] text-[#494c52]">
+                                      {step.description}
+                                    </p>
+                                  )}
+                                </motion.div>
+                              );
+                            })}
                           </div>
                         ) : (
                           <div
                             key={`proc-prose-${runIdx}`}
-                            className="space-y-6 pt-2"
+                            className="relative space-y-5 border-l-2 border-black/[0.08] pl-6 pt-1"
                           >
                             {run.items.map((step, idx) => (
-                              <div
+                              <motion.div
                                 key={`${step.title}-${idx}`}
-                                className="border-t border-black/[0.06] pt-6 first:border-t-0 first:pt-0"
+                                initial={
+                                  reduceMotion
+                                    ? undefined
+                                    : { opacity: 0, x: -12 }
+                                }
+                                whileInView={
+                                  reduceMotion
+                                    ? undefined
+                                    : { opacity: 1, x: 0 }
+                                }
+                                viewport={{ once: true, amount: 0.25 }}
+                                transition={{
+                                  duration: 0.4,
+                                  delay: Math.min(idx * 0.06, 0.24),
+                                }}
+                                className="group relative rounded-[18px] border border-black/[0.06] bg-white/95 p-5 shadow-[0_4px_16px_-10px_rgba(15,23,42,0.06)] transition-all duration-200 hover:border-black/[0.13] hover:shadow-[0_12px_28px_-12px_rgba(15,23,42,0.1)]"
                               >
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -left-[31px] top-6 size-3 rounded-full border-2 border-white bg-[#111111] shadow-xs"
+                                />
                                 {step.title && (
                                   <h3 className="text-[18px] font-bold leading-[1.35] text-[#111218]">
                                     {step.title}
@@ -491,7 +548,7 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
                                     {step.description}
                                   </p>
                                 )}
-                              </div>
+                              </motion.div>
                             ))}
                           </div>
                         )

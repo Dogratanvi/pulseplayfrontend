@@ -282,6 +282,10 @@ export interface CaseStudyClient {
   slug?: string | null;
   projectLogo?: string | null;
   projectLogoTransparent?: string | null;
+  blackAndWhiteLogo?: {
+    isVisible?: boolean | null;
+    logo?: string | null;
+  } | null;
   sliderImage?: string | null;
   location?: string | null;
   year?: string | null;
@@ -331,6 +335,10 @@ export const ALL_CLIENTS_WEB = gql`
       slug
       projectLogo
       projectLogoTransparent
+      blackAndWhiteLogo {
+        isVisible
+        logo
+      }
       sliderImage
       location
       year
@@ -1079,6 +1087,10 @@ export const SERVICES_WORK = gql`
       projectName
       projectLogo
       projectLogoTransparent
+      blackAndWhiteLogo {
+        isVisible
+        logo
+      }
       sliderImage
       clientColorTheme
       landingDescription
@@ -1270,6 +1282,10 @@ const PRODUCT_FIELDS = `
       projectName
       projectLogo
       projectLogoTransparent
+      blackAndWhiteLogo {
+        isVisible
+        logo
+      }
       sliderImage
       clientColorTheme
       slug

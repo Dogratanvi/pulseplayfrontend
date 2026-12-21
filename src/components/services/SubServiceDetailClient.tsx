@@ -15,8 +15,10 @@ import { ActionPill } from "@/components/home/ActionPill";
 import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { TiltCard } from "@/components/home/PremiumMotion";
 import { ServiceContentBlocks } from "@/components/services/ServiceContentBlocks";
+import { AnimatedProcessSection } from "@/components/services/AnimatedProcessSection";
 import { Team3DCard } from "@/components/team/TeamListingClient";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { TrustedBrandsSlider } from "@/components/shared/TrustedBrandsSlider";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
 import {
   resolveMatchedClients,
@@ -228,17 +230,18 @@ export function SubServiceDetailClient({
               brand.label.trim().toLowerCase())
         );
         const logoUrl = buildCdnUrl(
-          brand.logo ||
           matchedClient?.projectLogoTransparent ||
-          matchedClient?.projectLogo ||
-          matchedClient?.sliderImage
+            matchedClient?.projectLogo ||
+            brand.logo ||
+            matchedClient?.sliderImage ||
+            matchedClient?.blackAndWhiteLogo?.logo
         );
         return {
           key: brand.value || brand.label || String(idx),
           label: brand.label?.trim() || matchedClient?.projectName || "Brand",
           logoUrl,
-          bgColor: matchedClient?.clientColorTheme?.trim() || "#ffffff",
           slug: matchedClient?.slug?.trim() || null,
+          bgColor: matchedClient?.clientColorTheme || null,
         };
       });
     }
@@ -248,11 +251,12 @@ export function SubServiceDetailClient({
       label: client.projectName?.trim() || "Brand",
       logoUrl: buildCdnUrl(
         client.projectLogoTransparent ||
-        client.projectLogo ||
-        client.sliderImage
+          client.projectLogo ||
+          client.sliderImage ||
+          client.blackAndWhiteLogo?.logo
       ),
-      bgColor: client.clientColorTheme?.trim() || "#ffffff",
       slug: client.slug?.trim() || null,
+      bgColor: client.clientColorTheme || null,
     }));
   }, [service, allClientsData, brandClients]);
 
@@ -616,65 +620,13 @@ export function SubServiceDetailClient({
         </section>
       )}
 
-      {/* 4. Platforms Section (2-col detailed cards with bullet points) */}
+      {/* 4. Process / Platforms Section (Animated Framer Motion Timeline — supports any number of steps) */}
       {showPlatforms && (
-        <section className="relative z-10 w-full bg-white py-16 md:py-20">
-          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
-            <div className="mx-auto max-w-[1040px]">
-              {platformsSection?.heading?.trim() && (
-                <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111] md:text-[34px]">
-                  {platformsSection.heading.trim()}
-                </h2>
-              )}
-              {platformsSection?.description?.trim() && (
-                <p className="mt-3 max-w-[740px] text-[15px] leading-[25px] text-[#5c5f66]">
-                  {stripHtml(platformsSection.description)}
-                </p>
-              )}
-
-              {platformsItems.length > 0 && (
-                <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-                  {platformsItems.map((item, idx) => {
-                    const points = (item.points ?? []).filter((p) => p?.trim());
-                    return (
-                      <div
-                        key={`${item.title}-${idx}`}
-                        className="flex flex-col rounded-[16px] border border-black/[0.08] bg-white p-7 shadow-[0_4px_18px_-12px_rgba(0,0,0,0.06)] transition-shadow hover:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.1)]"
-                      >
-                        {item.title?.trim() && (
-                          <h3 className="text-[17px] font-bold leading-[1.35] text-[#111111]">
-                            {item.title.trim()}
-                          </h3>
-                        )}
-                        {item.description?.trim() && (
-                          <p className="mt-2 text-[14px] leading-[22px] text-[#5c5f66]">
-                            {stripHtml(item.description)}
-                          </p>
-                        )}
-                        {points.length > 0 && (
-                          <ul className="mt-4 flex flex-col gap-2 text-[13.5px] leading-[21px] text-[#6f6f6f]">
-                            {points.map((point, ptIdx) => (
-                              <li
-                                key={ptIdx}
-                                className="flex items-start gap-2.5"
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className="mt-2 size-1 shrink-0 rounded-full bg-[#6f6f6f]"
-                                />
-                                <span>{point!.trim()}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
+        <AnimatedProcessSection
+          heading={platformsSection?.heading}
+          description={platformsSection?.description}
+          items={platformsItems}
+        />
       )}
 
       {/* 5. AI-Enhanced Section (4-col cards on warm beige band) */}
@@ -996,61 +948,13 @@ export function SubServiceDetailClient({
         </section>
       )}
 
-      {/* 11. Trusted By Brands */}
+      {/* 11. Trusted By Brands Slider */}
       {showBrands && (
-        <section
-          id="trusted-brands"
-          className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 py-16 md:px-10 md:py-20"
-        >
-          <div className="mb-10 text-center">
-            <h2 className="text-[#111111]">
-              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[40px]">
-                {service.brandsHeading?.trim() || "Trusted By Brands,"}
-              </span>
-              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
-                {service.brandsSubHeading?.trim() || "Chosen for Performance."}
-              </span>
-            </h2>
-          </div>
-
-          <div className="mx-auto grid max-w-[1280px] grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {trustedBrands.map((brand) => {
-              const cardInner = (
-                <div
-                  style={{ backgroundColor: brand.bgColor }}
-                  className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[14px] border border-black/[0.06] p-4 shadow-[0_4px_14px_rgba(0,0,0,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(0,0,0,0.08)]"
-                >
-                  {brand.logoUrl ? (
-                    <img
-                      src={brand.logoUrl}
-                      alt={brand.label}
-                      loading="lazy"
-                      className="max-h-[75%] max-w-[82%] object-contain"
-                    />
-                  ) : (
-                    <span className="text-center text-[13px] font-semibold text-[#111111]">
-                      {brand.label}
-                    </span>
-                  )}
-                </div>
-              );
-
-              return brand.slug ? (
-                <Link
-                  key={brand.key}
-                  href={`/case-studies/${brand.slug}`}
-                  title={brand.label}
-                >
-                  {cardInner}
-                </Link>
-              ) : (
-                <div key={brand.key} title={brand.label}>
-                  {cardInner}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <TrustedBrandsSlider
+          brands={trustedBrands}
+          heading={service.brandsHeading?.trim() || "Trusted By Brands,"}
+          subHeading={service.brandsSubHeading?.trim() || "Chosen for Performance."}
+        />
       )}
 
       {/* 12. The People Behind / Team Experts */}

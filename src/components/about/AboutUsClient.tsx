@@ -45,7 +45,7 @@ const VALUES: ValueItem[] = [
     title: "People",
     description:
       "PulsePlay Digital is a people-first company. Our company is established to advance people-first principles to grow people- our teams, our customers, our communities",
-    image: "/images/about/team-group.png",
+    image: "/images/people.png",
     activeBg: "bg-gradient-to-r from-[#efeafd] via-[#f6f2fe] to-[#eae4fc]",
     activeBorder: "border-[#d8cff8]",
     accentDot: "#7C3AED",
@@ -55,7 +55,7 @@ const VALUES: ValueItem[] = [
     title: "Purpose",
     description:
       "PulsePlay Digital's purpose is to advance overall development of the Himalayan region in a sustainable and scalable way by empowering people, brands and communities",
-    image: "/images/about/team-journey.png",
+    image: "/images/Purpose.png",
     activeBg: "bg-gradient-to-r from-[#eef7f2] via-[#f4fbf7] to-[#e4f2eb]",
     activeBorder: "border-[#c7e4d4]",
     accentDot: "#059669",
@@ -65,7 +65,7 @@ const VALUES: ValueItem[] = [
     title: "Principles",
     description:
       "PulsePlay Digital's principles focus on character, capabilities, capacity, creativity, content, conversations compassion, communities and meaning commerce",
-    image: "/images/about/team-group.png",
+    image: "/images/Principle.png",
     activeBg: "bg-gradient-to-r from-[#eef4fb] via-[#f5f9fe] to-[#e5effa]",
     activeBorder: "border-[#c9ddf4]",
     accentDot: "#2563EB",
@@ -75,7 +75,7 @@ const VALUES: ValueItem[] = [
     title: "Promise",
     description:
       "PulsePlay Digital's promise is to consistently iterate, optimize and be focused on positive outcomes for our teams, customers and communities",
-    image: "/images/about/team-journey.png",
+    image: "/images/Promise.png",
     activeBg: "bg-gradient-to-r from-[#fdf4ec] via-[#fef9f4] to-[#fae8d7]",
     activeBorder: "border-[#f1d5b9]",
     accentDot: "#D97706",
@@ -85,7 +85,7 @@ const VALUES: ValueItem[] = [
     title: "Performance",
     description:
       "PulsePlay Digital endeavours to learn and perform on an ongoing basis to deliver results driven growth for our teams, customers and communities",
-    image: "/images/about/team-group.png",
+    image: "/images/Performance.png",
     activeBg: "bg-gradient-to-r from-[#f3f6f4] via-[#f7f3fb] to-[#efeafd]",
     activeBorder: "border-[#dad2f2]",
     accentDot: "#111111",
@@ -922,7 +922,7 @@ function ValuesScrollSection() {
                             <img
                               src={val.image}
                               alt={val.title}
-                              className={`h-[155px] w-full rounded-[14px] object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isActive ? "scale-100" : "scale-95"
+                              className={`aspect-[774/400] w-full rounded-[14px] object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isActive ? "scale-100" : "scale-95"
                                 }`}
                             />
                           </div>
@@ -1568,11 +1568,10 @@ function HistoryTimelineSlider() {
               type="button"
               aria-label={`Go to ${item.title} (${item.year})`}
               onClick={() => handleGoToMilestone(idx)}
-              className={`h-[6px] cursor-pointer rounded-full transition-all duration-300 ${
-                idx === activeDot
-                  ? "w-[22px] bg-[#111111]"
-                  : "w-[6px] bg-[#111111]/25 hover:bg-[#111111]/55"
-              }`}
+              className={`h-[6px] cursor-pointer rounded-full transition-all duration-300 ${idx === activeDot
+                ? "w-[22px] bg-[#111111]"
+                : "w-[6px] bg-[#111111]/25 hover:bg-[#111111]/55"
+                }`}
             />
           ))}
         </div>
@@ -1718,11 +1717,11 @@ export function AboutUsClient() {
               </ActionPill>
             </div>
 
-            <div className="mt-10 w-full overflow-hidden rounded-[20px] border border-black/[0.06] bg-[#f4f5f7] shadow-[0_14px_40px_-18px_rgba(15,23,42,0.12)]">
+            <div className="mt-10 w-full overflow-hidden rounded-[20px] border border-black/[0.06] bg-white shadow-[0_14px_40px_-18px_rgba(15,23,42,0.12)]">
               <img
-                src="/images/family.png"
-                alt="PulsePlay Digital founders and culture"
-                className="aspect-[4/4.3] w-full object-cover"
+                src="/images/about-team-2nd-image.png"
+                alt="PulsePlay Digital team and culture"
+                className="block h-auto w-full object-cover"
               />
             </div>
           </motion.div>
