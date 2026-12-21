@@ -154,7 +154,7 @@ export function AiPageClient() {
           </span>
         </h1>
 
-        <p className="mt-5 max-w-[700px] text-[15px] font-normal leading-[26px] text-[#6f6f6f] md:text-[16.5px] md:leading-[28px]">
+        <p className="mt-5 max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
           We design and build intelligent AI solutions that help businesses
           automate workflows, unlock valuable insights and create smarter
           digital experiences. From custom AI development to generative AI and

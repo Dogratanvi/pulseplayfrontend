@@ -248,7 +248,7 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
         </h1>
 
         {heroDescription && (
-          <p className="mt-5 max-w-[660px] text-[15px] font-normal leading-[26px] text-[#6f6f6f] md:text-[16.5px] md:leading-[28px]">
+          <p className="mt-5 max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
             {heroDescription}
           </p>
         )}

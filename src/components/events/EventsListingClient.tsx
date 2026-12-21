@@ -84,7 +84,7 @@ export function EventsListingClient() {
           </span>
         </h1>
 
-        <p className="mt-4 max-w-[680px] text-[15px] font-normal leading-[26px] text-[#6f6f6f] md:text-[16.5px] md:leading-[28px]">
+        <p className="mt-4 max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
           From annual celebrations and team gatherings to global exhibitions and
           industry events, discover the moments, milestones, and experiences
           that define our journey.

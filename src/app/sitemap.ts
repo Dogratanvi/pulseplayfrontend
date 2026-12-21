@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GEO_SERVICES } from "@/lib/geoLocations";
 import { fetchSeoGraphQL, SITE_URL } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -26,6 +27,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: route === "" ? "daily" : "weekly",
     priority: route === "" ? 1.0 : 0.8,
   }));
+
+  for (const svc of GEO_SERVICES) {
+    const rootSlug = svc.slugPrefix.replace(/-in$/, "");
+    entries.push({
+      url: `${SITE_URL}/${rootSlug}`,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    });
+  }
 
   const dynamicData = await fetchSeoGraphQL<{
     getAllClientsWeb?: { slug?: string | null }[] | null;

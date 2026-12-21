@@ -282,7 +282,7 @@ export function BlogsListingClient() {
             Into What&apos;s Next.
           </span>
         </h1>
-        <p className="max-w-[780px] text-[15.5px] font-normal leading-[27px] text-[#6f6f6f] md:text-[17px] md:leading-[29px]">
+        <p className="max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
           Ideas, insights, and perspectives on strategy, creativity, technology,
           and AI — exploring what&apos;s changing, what matters, and what comes
           next.

@@ -131,8 +131,8 @@ function extractServiceTokens(text?: string | null): Set<string> {
  * 3. Domain-keyword overlap between the service/sub-services and `client.services[].label`
  */
 export function matchClientsForServiceCard(
-  service: ServiceItemData,
-  childServices: ServiceItemData[],
+  service: Partial<ServiceItemData>,
+  childServices: Partial<ServiceItemData>[],
   allClients: CaseStudyClient[]
 ): CaseStudyClient[] {
   const targets = [service, ...childServices];

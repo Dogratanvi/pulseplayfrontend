@@ -52,7 +52,7 @@ export function ProductsListingClient() {
         <Reveal
           variant="up"
           immediate
-          className="mx-auto mb-12 flex max-w-[820px] flex-col items-center gap-[15px] text-center"
+          className="mx-auto mb-12 flex max-w-[960px] flex-col items-center gap-[15px] text-center"
         >
           <h1 className="text-[#111111]">
             <AnimatedSplitText
@@ -67,7 +67,7 @@ export function ProductsListingClient() {
               Built to Move the World Forward.
             </InteractiveItalicText>
           </h1>
-          <p className="max-w-[680px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
+          <p className="max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
             From intelligent AI agents to powerful business platforms, we build
             products that simplify complexity, empower people, and transform the
             way businesses and communities work.

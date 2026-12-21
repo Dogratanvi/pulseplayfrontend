@@ -17,7 +17,7 @@ import { Team3DCard } from "@/components/team/TeamListingClient";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { FaArrowRight } from "@/components/shared/FaArrow";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
-import { resolveMatchedExperts } from "@/lib/services";
+import { matchClientsForServiceCard, resolveMatchedExperts } from "@/lib/services";
 
 export function ServiceDetailClient({
   slug,
@@ -195,13 +195,6 @@ export function ServiceDetailClient({
           <span className="font-semibold text-[#111111]">{badgeText}</span>
         </nav>
 
-        {badgeText && (
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white/95 px-4 py-1.5 text-[12px] font-medium tracking-[0.02em] text-[#222222] shadow-[0_4px_16px_rgba(15,23,42,0.05)] backdrop-blur-sm">
-            <span className="size-1.5 rounded-full bg-[#111111]" />
-            <span>{badgeText}</span>
-          </span>
-        )}
-
         <h1 className="max-w-[960px] text-[#111111]">
           <span className="block text-[38px] font-bold leading-[1.14] tracking-[-0.02em] md:text-[52px] xl:text-[62px] xl:leading-[1.12]">
             {heroHeading}
@@ -214,7 +207,7 @@ export function ServiceDetailClient({
         </h1>
 
         {heroDescription && (
-          <p className="mt-5 max-w-[740px] text-[15px] font-normal leading-[26px] text-[#5c5f66] md:text-[16.5px] md:leading-[28px]">
+          <p className="mt-5 max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
             {heroDescription}
           </p>
         )}
@@ -257,53 +250,140 @@ export function ServiceDetailClient({
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-[20px] md:grid-cols-2 lg:grid-cols-3">
             {subServices.map((sub, idx) => {
               const subDesc =
                 sub.heroDescription?.trim() ||
                 stripHtml(sub.servicesPara1) ||
                 sub.servicesHeading?.trim() ||
+                sub.capabilitiesDescription?.trim() ||
                 "";
               const subImg = buildCdnUrl(
                 sub.servicesAvatar || sub.servicesCover || sub.servicesImg1
               );
-              const tints = [
-                "from-[#f5f8ff] to-[#eef3fc]",
-                "from-[#f4f9f6] to-[#eaf4ee]",
-                "from-[#fff8f1] to-[#faf0e4]",
-                "from-[#f9f5fd] to-[#f1eaf9]",
+              const capabilityTags = (sub.capabilities ?? [])
+                .map((c) => c.label?.trim())
+                .filter((label): label is string => Boolean(label));
+              const allClients = (allClientsData?.getAllClientsWeb ?? []).filter(
+                (c) => c.slug
+              );
+              const directMatches = matchClientsForServiceCard(
+                sub,
+                [],
+                allClients
+              );
+              const matchedClients =
+                directMatches.length > 0
+                  ? directMatches
+                  : matchClientsForServiceCard(service, subServices, allClients);
+              const cardGradients = [
+                "from-[#f4f7f9] via-[#eef3f8] to-[#e9eef7]",
+                "from-[#f3f6f4] via-[#eef4f1] to-[#e8f0ec]",
+                "from-[#f5f7f3] via-[#f1f5ec] to-[#eaf0e5]",
+                "from-[#faf6f1] via-[#f8f1e9] to-[#f4ebe1]",
+                "from-[#fdf5f7] via-[#fbeff2] to-[#f8e7ec]",
+                "from-[#f7f5fb] via-[#f2eff9] to-[#ebe6f6]",
               ];
               return (
-                <Link
+                <div
                   key={sub.id}
-                  href={`/services/${service.slug}/${sub.slug}`}
-                  className={`group flex flex-col justify-between rounded-[20px] border border-black/[0.06] bg-gradient-to-br p-6 shadow-[0_6px_24px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:border-black/15 hover:shadow-[0_18px_40px_rgba(0,0,0,0.08)] ${tints[idx % tints.length]}`}
+                  className={`group flex flex-col justify-between rounded-[20px] border border-[#e2dcd0] bg-gradient-to-br p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(0,0,0,0.07)] md:p-7 ${cardGradients[idx % cardGradients.length]}`}
                 >
                   <div>
                     {subImg && (
-                      <div className="mb-4 aspect-[16/9] w-full overflow-hidden rounded-[14px] bg-white/80">
+                      <Link
+                        href={`/services/${service.slug}/${sub.slug}`}
+                        className="mb-5 block h-[180px] w-full overflow-hidden rounded-[14px] bg-white/70"
+                      >
                         <img
                           src={subImg}
                           alt={sub.servicesName || "Sub-service"}
                           loading="lazy"
-                          className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
-                      </div>
+                      </Link>
                     )}
-                    <h3 className="text-[19px] font-bold leading-[1.3] text-[#111111]">
-                      {sub.servicesName}
-                    </h3>
+
+                    <Link href={`/services/${service.slug}/${sub.slug}`}>
+                      <h3 className="text-[22px] font-bold leading-[1.3] text-[#111218] transition-colors group-hover:text-black/75">
+                        {sub.servicesName}
+                      </h3>
+                    </Link>
+
                     {subDesc && (
-                      <p className="mt-2 line-clamp-3 text-[14px] leading-[22px] text-[#555555]">
+                      <p className="mt-2.5 line-clamp-3 text-[15px] leading-[24px] text-[#494c52]">
                         {subDesc}
                       </p>
                     )}
+
+                    {capabilityTags.length > 0 && (
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {capabilityTags.slice(0, 4).map((tag, tIdx) => (
+                          <span
+                            key={`${tag}-${tIdx}`}
+                            className="rounded-full border border-black/[0.08] bg-white/75 px-3 py-1 text-[12px] font-medium text-[#111218]"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="mt-5 flex items-center justify-between border-t border-black/[0.06] pt-4 text-[13.5px] font-semibold text-[#111111]">
-                    <span>View Details</span>
-                    <FaArrowRight className="size-3.5" />
+
+                  <div className="mt-6 flex items-center justify-between border-t border-black/[0.06] pt-4">
+                    <Link
+                      href={`/services/${service.slug}/${sub.slug}`}
+                      className="group/link inline-flex items-center gap-2 text-[14px] font-semibold text-[#111218] transition hover:opacity-70"
+                    >
+                      <span>View Service</span>
+                      <FaArrowRight className="size-3.5" />
+                    </Link>
+
+                    {matchedClients.length > 0 && (
+                      <Link
+                        href="/case-studies"
+                        className="flex items-center gap-2 transition-opacity hover:opacity-80"
+                      >
+                        <div className="flex -space-x-2">
+                          {matchedClients.slice(0, 3).map((cl, cIdx) => {
+                            const logo = buildCdnUrl(
+                              cl.projectLogoTransparent || cl.projectLogo
+                            );
+                            return (
+                              <span
+                                key={cl.id}
+                                className="flex size-[24px] items-center justify-center overflow-hidden rounded-full border border-white bg-white shadow-2xs"
+                                style={{
+                                  zIndex: 3 - cIdx,
+                                  backgroundColor:
+                                    cl.clientColorTheme || "#ffffff",
+                                }}
+                              >
+                                {logo ? (
+                                  <img
+                                    src={logo}
+                                    alt={cl.projectName || ""}
+                                    className="size-full object-contain p-0.5"
+                                  />
+                                ) : (
+                                  <span className="text-[9px] font-bold text-[#111111]">
+                                    {cl.projectName?.charAt(0)}
+                                  </span>
+                                )}
+                              </span>
+                            );
+                          })}
+                        </div>
+                        <span className="text-[12px] font-medium text-[#555555]">
+                          {matchedClients.length}{" "}
+                          {matchedClients.length === 1
+                            ? "Case Study"
+                            : "Case Studies"}
+                        </span>
+                      </Link>
+                    )}
                   </div>
-                </Link>
+                </div>
               );
             })}
           </div>

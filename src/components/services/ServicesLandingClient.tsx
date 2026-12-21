@@ -98,7 +98,7 @@ export function ServicesLandingClient({
             Designed to Scale.
           </span>
         </h1>
-        <p className="max-w-[900px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
+        <p className="max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
           We bring strategy, creativity, technology, and AI together to solve
           complex business challenges, create meaningful digital experiences,
           and build scalable solutions that drive lasting growth.

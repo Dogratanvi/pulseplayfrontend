@@ -434,7 +434,7 @@ export function TestimonialsListingClient() {
             Hear It From Our Clients.
           </span>
         </h1>
-        <p className="max-w-[780px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
+        <p className="max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
           Every partnership has a story. Discover how trust, collaboration, and
           shared ambition translate into lasting relationships and meaningful
           outcomes.

@@ -3,7 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAllEventsWeb, useSingleEventBySlug } from "@/apollo/actions";
 import type { EventVideoItem } from "@/apollo/queries";
-import { EventCard, formatEventDate } from "@/components/events/EventCard";
+import {
+  EventCard,
+  formatEventDateRange,
+} from "@/components/events/EventCard";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { buildCdnUrl, extractYouTubeId } from "@/lib/media";
@@ -183,7 +186,7 @@ export function EventDetailClient({ slug }: { slug: string }) {
   const coverSrc = buildCdnUrl(
     event.featuredImage || event.galleryImages?.[0]?.url
   );
-  const dateLabel = formatEventDate(event.eventDate || event.createdAt);
+  const dateLabel = formatEventDateRange(event);
   const location = event.location?.trim();
   const bodyContent =
     event.description?.trim() || event.shortDescription?.trim() || "";

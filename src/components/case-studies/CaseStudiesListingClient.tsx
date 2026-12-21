@@ -117,7 +117,7 @@ export function CaseStudiesListingClient() {
             Measurable Impact.
           </span>
         </h1>
-        <p className="max-w-[760px] text-[15.5px] font-normal leading-[27px] text-[#6f6f6f] md:text-[17px] md:leading-[29px]">
+        <p className="max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
           Every partnership starts with a challenge and creates an opportunity.
           Explore the stories, strategies, and outcomes behind the brands
           we&apos;ve helped move forward.

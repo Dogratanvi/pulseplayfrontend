@@ -489,15 +489,6 @@ export function SubServiceDetailClient({
         </nav>
 
         <div className="mx-auto flex max-w-[980px] flex-col items-center text-center">
-          {/* Service Badge Pill */}
-          <Link
-            href={parentHref}
-            className="mb-5 inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white/95 px-4 py-1.5 text-[12px] font-medium tracking-[0.02em] text-[#222222] shadow-[0_4px_16px_rgba(15,23,42,0.05)] backdrop-blur-sm transition hover:border-black/20"
-          >
-            <span className="size-1.5 rounded-full bg-[#111111]" />
-            <span>{service.servicesName}</span>
-          </Link>
-
           <h1 className="text-[#111111]">
             <span className="block text-[38px] font-bold leading-[1.12] tracking-[-0.025em] md:text-[54px] xl:text-[64px]">
               {heroTitle1}
@@ -510,7 +501,7 @@ export function SubServiceDetailClient({
           </h1>
 
           {heroDescription && (
-            <p className="mt-5 max-w-[740px] text-[15.5px] leading-[28px] text-[#5c5f66] md:text-[17.5px] md:leading-[30px]">
+            <p className="mt-5 max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
               {heroDescription}
             </p>
           )}

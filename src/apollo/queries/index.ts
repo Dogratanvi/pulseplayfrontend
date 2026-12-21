@@ -1353,6 +1353,8 @@ export interface EventItemData {
   slug: string;
   category?: string | null;
   eventDate?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
   location?: string | null;
   shortDescription?: string | null;
   description?: string | null;
@@ -1371,6 +1373,8 @@ const EVENT_FIELDS = `
   slug
   category
   eventDate
+  startDate
+  endDate
   location
   shortDescription
   description

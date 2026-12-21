@@ -205,14 +205,14 @@ export const useBlogsByMember = (id?: string | null) =>
 export const useAllEventsWeb = (variables?: GetAllEventsWebVars) =>
   useQuery<GetAllEventsWebData, GetAllEventsWebVars>(ALL_EVENTS_WEB, {
     variables,
-    fetchPolicy: "cache-first",
+    fetchPolicy: "cache-and-network",
   });
 
 export const useSingleEventBySlug = (slug: string) =>
   useQuery<GetSingleEventData, GetSingleEventVars>(SINGLE_EVENT_BY_SLUG, {
     variables: { slug },
     skip: !slug,
-    fetchPolicy: "cache-first",
+    fetchPolicy: "cache-and-network",
   });
 
 export const useAllAiServicesWeb = () =>

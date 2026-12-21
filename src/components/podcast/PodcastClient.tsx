@@ -42,7 +42,7 @@ export function PodcastClient() {
             Stories Worth Listening To.
           </span>
         </h1>
-        <p className="max-w-[900px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
+        <p className="max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
           Discover conversations with founders, creators, and industry leaders
           sharing their journeys, insights, and perspectives on business,
           technology, and the ideas shaping tomorrow.

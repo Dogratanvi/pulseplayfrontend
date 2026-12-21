@@ -18,11 +18,61 @@ export function formatEventDate(raw?: string | null): string {
   });
 }
 
+export function formatEventDateRange(event: {
+  startDate?: string | null;
+  endDate?: string | null;
+  eventDate?: string | null;
+  createdAt?: string | null;
+}): string {
+  const startRaw = (event.startDate || event.eventDate || "").trim();
+  const endRaw = (event.endDate || "").trim();
+
+  if (!startRaw && !endRaw) {
+    return formatEventDate(event.createdAt);
+  }
+  if (!endRaw || startRaw === endRaw) {
+    return formatEventDate(startRaw || endRaw);
+  }
+  if (!startRaw) {
+    return formatEventDate(endRaw);
+  }
+
+  const startObj = new Date(startRaw);
+  const endObj = new Date(endRaw);
+  if (Number.isNaN(startObj.getTime()) || Number.isNaN(endObj.getTime())) {
+    return `${startRaw} – ${endRaw}`;
+  }
+
+  const sameYear = startObj.getFullYear() === endObj.getFullYear();
+  const sameMonth = sameYear && startObj.getMonth() === endObj.getMonth();
+
+  if (sameMonth) {
+    const month = startObj.toLocaleDateString("en-US", { month: "short" });
+    const startDay = startObj.toLocaleDateString("en-US", { day: "2-digit" });
+    const endDay = endObj.toLocaleDateString("en-US", { day: "2-digit" });
+    return `${month} ${startDay} – ${endDay}, ${startObj.getFullYear()}`;
+  }
+
+  if (sameYear) {
+    const startPart = startObj.toLocaleDateString("en-US", {
+      month: "short",
+      day: "2-digit",
+    });
+    const endPart = endObj.toLocaleDateString("en-US", {
+      month: "short",
+      day: "2-digit",
+    });
+    return `${startPart} – ${endPart}, ${startObj.getFullYear()}`;
+  }
+
+  return `${formatEventDate(startRaw)} – ${formatEventDate(endRaw)}`;
+}
+
 export function EventCard({ event }: { event: EventItemData }) {
   const coverSrc = buildCdnUrl(
     event.featuredImage || event.galleryImages?.[0]?.url
   );
-  const dateLabel = formatEventDate(event.eventDate || event.createdAt);
+  const dateLabel = formatEventDateRange(event);
   const category = event.category?.trim();
   const location = event.location?.trim();
 

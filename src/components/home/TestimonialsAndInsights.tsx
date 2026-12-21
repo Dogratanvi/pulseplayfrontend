@@ -209,9 +209,8 @@ function VideoSliderRow({
     <div className="group flex w-full overflow-hidden">
       <div
         style={isVideoPlaying ? { animationPlayState: "paused" } : undefined}
-        className={`flex w-max shrink-0 gap-[16px] pr-[16px] group-hover:[animation-play-state:paused] ${
-          direction === "right" ? "animate-marquee-reverse" : "animate-marquee"
-        }`}
+        className={`flex w-max shrink-0 gap-[16px] pr-[16px] group-hover:[animation-play-state:paused] ${direction === "right" ? "animate-marquee-reverse" : "animate-marquee"
+          }`}
       >
         {trackItems.map((person, idx) => {
           const cardId = `${rowId}-${idx}`;
@@ -612,11 +611,10 @@ export function TestimonialsAndInsights() {
                     setIsVideoPlaying(false);
                     setActiveWritten(null);
                   }}
-                  className={`relative cursor-pointer rounded-full px-6 py-2 text-[14px] font-semibold transition-colors ${
-                    active
-                      ? "text-white"
-                      : "text-[#555555] hover:text-[#111111]"
-                  }`}
+                  className={`relative cursor-pointer rounded-full px-6 py-2 text-[14px] font-semibold transition-colors ${active
+                    ? "text-white"
+                    : "text-[#555555] hover:text-[#111111]"
+                    }`}
                 >
                   {active && (
                     <motion.span
@@ -649,15 +647,15 @@ export function TestimonialsAndInsights() {
                 />
                 {videoRow2.length > 0 && (
                   <VideoSliderRow
-                  rowId="row2"
-                  items={videoRow2}
-                  direction="right"
-                  playingCardId={playingCardId}
-                  isVideoPlaying={isVideoPlaying}
-                  onSelectCard={handleSelectCard}
-                  onVideoStateChange={setIsVideoPlaying}
-                  onStop={handleStopVideo}
-                />
+                    rowId="row2"
+                    items={videoRow2}
+                    direction="right"
+                    playingCardId={playingCardId}
+                    isVideoPlaying={isVideoPlaying}
+                    onSelectCard={handleSelectCard}
+                    onVideoStateChange={setIsVideoPlaying}
+                    onStop={handleStopVideo}
+                  />
                 )}
               </div>
             ) : (
@@ -824,7 +822,7 @@ export function TestimonialsAndInsights() {
             ))}
           </Reveal>
 
-          <ActionPill href="/blogs">View Blog</ActionPill>
+          <ActionPill href="/blogs">View All </ActionPill>
         </div>
       </section>
     </>

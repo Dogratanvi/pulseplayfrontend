@@ -460,25 +460,6 @@ export function ServicesMegaMenu({
                 ))
               )}
             </div>
-
-            <div className="flex items-center justify-between border-t border-black/[0.06] bg-[#faf7f2] px-6 py-3">
-              <p className="text-[13px] text-[#5c5f66]">
-                <span className="font-semibold text-[#111111]">
-                  Built to Solve.
-                </span>{" "}
-                <span className="font-serif-italic text-[14.5px] text-[#222222]">
-                  Designed to Scale.
-                </span>
-              </p>
-              <Link
-                href="/services"
-                onClick={onClose}
-                className="group inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-black/85"
-              >
-                <span>Explore All Services</span>
-                <FaArrowRight className="size-3" />
-              </Link>
-            </div>
           </div>
         </motion.div>
       )}
