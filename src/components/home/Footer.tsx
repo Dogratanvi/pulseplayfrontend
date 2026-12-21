@@ -56,6 +56,10 @@ const OFFICE_LOCATIONS: FooterOfficeLocation[] = [
   {
     city: "Dubai",
     accentColor: "#EC008C",
+    image: "/images/dubai.webp",
+    imageAlt: "Dubai skyline with Burj Khalifa and palm trees",
+    timeZone: "Asia/Dubai",
+    timeZoneLabel: "GST",
     addressLines: [
       "BCB2 511-SD01, Fifth Floor",
       "Business Cluster, Building 2",
@@ -68,6 +72,10 @@ const OFFICE_LOCATIONS: FooterOfficeLocation[] = [
     city: "Dharamshala",
     accentColor: "#e8432e",
     isHeadOffice: true,
+    image: "/images/pulseplay-website-footer.png",
+    imageAlt: "The Dhauladhar mountain range above Dharamshala",
+    timeZone: "Asia/Kolkata",
+    timeZoneLabel: "IST",
     addressLines: [
       "Sushma Cottage, Ram Nagar",
       "Dharamshala 176215",
@@ -80,6 +88,10 @@ const OFFICE_LOCATIONS: FooterOfficeLocation[] = [
   {
     city: "Pune",
     accentColor: "#C88A00",
+    image: "/images/pune.webp",
+    imageAlt: "Pune cityscape with Shaniwar Wada and Sahyadri hills",
+    timeZone: "Asia/Kolkata",
+    timeZoneLabel: "IST",
     addressLines: [
       "9 Yugm Advent, Lulla Nagar",
       "Pune 411 040, Maharashtra",
@@ -91,6 +103,10 @@ const OFFICE_LOCATIONS: FooterOfficeLocation[] = [
   {
     city: "New Jersey",
     accentColor: "#184898",
+    image: "/images/new_jersey.webp",
+    imageAlt: "New Jersey waterfront skyline along the Hudson River",
+    timeZone: "America/New_York",
+    timeZoneLabel: "ET",
     addressLines: [
       "1100 Cornwall Road, Suite 114",
       "Monmouth Junction",
