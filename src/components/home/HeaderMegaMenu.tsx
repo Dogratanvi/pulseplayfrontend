@@ -370,11 +370,10 @@ export function ServicesMegaMenu({
           >
             <div
               onMouseLeave={() => setHoveredKey(null)}
-              className={`grid max-h-[70vh] overflow-y-auto ${
-                categories.length === 0 && loading
+              className={`grid max-h-[70vh] overflow-y-auto ${categories.length === 0 && loading
                   ? "grid-cols-2 lg:grid-cols-4"
                   : colClass
-              } gap-x-6 gap-y-5 bg-white px-6 py-5`}
+                } gap-x-6 gap-y-5 bg-white px-6 py-5`}
             >
               {categories.length === 0 && loading ? (
                 Array.from({ length: 4 }).map((_, idx) => (
@@ -391,76 +390,87 @@ export function ServicesMegaMenu({
                 </p>
               ) : (
                 categories.map((cat, colIdx) => (
-                <motion.div
-                  key={cat.id}
-                  initial={reduceMotion ? undefined : { opacity: 0, y: -6 }}
-                  animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.22,
-                    delay: reduceMotion ? 0 : Math.min(colIdx, 7) * 0.03,
-                    ease: SMOOTH_EASE,
-                  }}
-                  className="flex flex-col"
-                >
-                  <Link
-                    href={cat.href}
-                    onClick={onClose}
-                    className="group flex min-h-[46px] items-start justify-between gap-2 border-b border-black/[0.08] pb-2.5 text-[14px] font-bold leading-[19px] tracking-[-0.01em] text-[#111111] transition-colors hover:text-[#3f3568]"
+                  <motion.div
+                    key={cat.id}
+                    initial={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                    animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.22,
+                      delay: reduceMotion ? 0 : Math.min(colIdx, 7) * 0.03,
+                      ease: SMOOTH_EASE,
+                    }}
+                    className="flex flex-col"
                   >
-                    <span className="line-clamp-2">{cat.title}</span>
-                    <HoverArrow />
-                  </Link>
-
-                  {cat.items.length > 0 ? (
-                    <ul className="mt-2 flex flex-col gap-0">
-                      {cat.items.map((item) => {
-                        const itemKey = `${cat.id}:${item.href}`;
-                        const isHovered = hoveredKey === itemKey;
-                        return (
-                          <li
-                            key={item.href}
-                            onMouseEnter={() => setHoveredKey(itemKey)}
-                            className="relative -mx-2"
-                          >
-                            {isHovered && (
-                              <motion.span
-                                layoutId="services-hover-pill"
-                                transition={
-                                  reduceMotion
-                                    ? { duration: 0 }
-                                    : HOVER_SPRING
-                                }
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-0 rounded-[8px] bg-[#f6f3ee]"
-                              />
-                            )}
-                            <Link
-                              href={item.href}
-                              onClick={onClose}
-                              className="group relative z-10 flex items-center justify-between gap-1.5 px-2 py-[4.5px] text-[13px] font-medium leading-[18px] text-[#555860] transition-colors duration-150 hover:text-[#111111]"
-                            >
-                              <span className="transition-transform duration-200 ease-out group-hover:translate-x-0.5">
-                                {item.label}
-                              </span>
-                              <HoverArrow />
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : (
                     <Link
                       href={cat.href}
                       onClick={onClose}
-                      className="group mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#757882] transition-colors hover:text-[#111111]"
+                      className="group flex min-h-[46px] items-start justify-between gap-2 border-b border-black/[0.08] pb-2.5 text-[14px] font-bold leading-[19px] tracking-[-0.01em] text-[#111111] transition-colors hover:text-[#3f3568]"
                     >
-                      <span>View overview</span>
-                      <FaArrowRight className="size-3" />
+                      <span className="line-clamp-2">{cat.title}</span>
+                      <HoverArrow />
                     </Link>
-                  )}
-                </motion.div>
+
+                    {cat.items.length > 0 ? (
+                      <ul className="mt-2 flex flex-col gap-0">
+                        {cat.items.map((item) => {
+                          const itemKey = `${cat.id}:${item.href}`;
+                          const isHovered = hoveredKey === itemKey;
+                          return (
+                            <li
+                              key={item.href}
+                              onMouseEnter={() => setHoveredKey(itemKey)}
+                              className="relative -mx-2"
+                            >
+                              {isHovered && (
+                                <motion.span
+                                  layoutId="services-hover-pill"
+                                  transition={
+                                    reduceMotion
+                                      ? { duration: 0 }
+                                      : HOVER_SPRING
+                                  }
+                                  aria-hidden="true"
+                                  className="pointer-events-none absolute inset-0 rounded-[8px] bg-[#f6f3ee]"
+                                />
+                              )}
+                              <Link
+                                href={item.href}
+                                onClick={onClose}
+                                className="group relative z-10 flex items-center justify-between gap-1.5 px-2 py-[4.5px] text-[13px] font-medium leading-[18px] text-[#555860] transition-colors duration-150 hover:text-[#111111]"
+                              >
+                                <span className="transition-transform duration-200 ease-out group-hover:translate-x-0.5">
+                                  {item.label}
+                                </span>
+                                <HoverArrow />
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      <Link
+                        href={cat.href}
+                        onClick={onClose}
+                        className="group mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#757882] transition-colors hover:text-[#111111]"
+                      >
+                        <span>View overview</span>
+                        <FaArrowRight className="size-3" />
+                      </Link>
+                    )}
+                  </motion.div>
                 ))
               )}
+            </div>
+
+            <div className="flex items-center justify-end border-t border-black/[0.06] bg-[#faf7f2] px-6 py-3.5">
+              <Link
+                href="/services"
+                onClick={onClose}
+                className="group inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-black/85"
+              >
+                <span>Explore All Services</span>
+                <FaArrowRight className="size-3" />
+              </Link>
             </div>
           </div>
         </motion.div>
@@ -735,64 +745,64 @@ export function ProductsMegaMenu({
                   </p>
                 ) : (
                   products.map((product, idx) => {
-                  const isHovered = hoveredTitle === product.title;
-                  return (
-                    <motion.div
-                      key={`${product.href}-${idx}`}
-                      initial={reduceMotion ? undefined : { opacity: 0, y: -6 }}
-                      animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.22,
-                        delay: reduceMotion ? 0 : Math.min(idx, 7) * 0.03,
-                        ease: SMOOTH_EASE,
-                      }}
-                      onMouseEnter={() => setHoveredTitle(product.title)}
-                      className="relative"
-                    >
-                      {isHovered && (
-                        <motion.span
-                          layoutId="products-hover-card"
-                          transition={
-                            reduceMotion ? { duration: 0 } : HOVER_SPRING
-                          }
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 rounded-[14px] bg-[#f6f3ee]"
-                        />
-                      )}
-                      <Link
-                        href={product.href}
-                        onClick={onClose}
-                        className="group relative z-10 flex items-start gap-3.5 rounded-[14px] p-3.5"
+                    const isHovered = hoveredTitle === product.title;
+                    return (
+                      <motion.div
+                        key={`${product.href}-${idx}`}
+                        initial={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                        animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                        transition={{
+                          duration: 0.22,
+                          delay: reduceMotion ? 0 : Math.min(idx, 7) * 0.03,
+                          ease: SMOOTH_EASE,
+                        }}
+                        onMouseEnter={() => setHoveredTitle(product.title)}
+                        className="relative"
                       >
-                        {product.image && (
-                          <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-black/[0.06] bg-white shadow-2xs">
-                            <img
-                              src={product.image}
-                              alt={product.title}
-                              className="size-full object-cover"
-                            />
-                          </div>
+                        {isHovered && (
+                          <motion.span
+                            layoutId="products-hover-card"
+                            transition={
+                              reduceMotion ? { duration: 0 } : HOVER_SPRING
+                            }
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 rounded-[14px] bg-[#f6f3ee]"
+                          />
                         )}
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="truncate text-[14px] font-bold leading-[19px] text-[#111111]">
-                              {product.title}
-                            </span>
-                            <HoverArrow />
-                          </div>
-                          <p className="mt-1 line-clamp-2 text-[12.5px] leading-[18px] text-[#666970]">
-                            {product.subtitle}
-                          </p>
-                          {product.tag && (
-                            <span className="mt-2 inline-block rounded-full border border-black/[0.07] bg-white px-2 py-0.5 text-[10.5px] font-medium text-[#555555]">
-                              {product.tag}
-                            </span>
+                        <Link
+                          href={product.href}
+                          onClick={onClose}
+                          className="group relative z-10 flex items-start gap-3.5 rounded-[14px] p-3.5"
+                        >
+                          {product.image && (
+                            <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-black/[0.06] bg-white shadow-2xs">
+                              <img
+                                src={product.image}
+                                alt={product.title}
+                                className="size-full object-cover"
+                              />
+                            </div>
                           )}
-                        </div>
-                      </Link>
-                    </motion.div>
-                  );
-                })
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="truncate text-[14px] font-bold leading-[19px] text-[#111111]">
+                                {product.title}
+                              </span>
+                              <HoverArrow />
+                            </div>
+                            <p className="mt-1 line-clamp-2 text-[12.5px] leading-[18px] text-[#666970]">
+                              {product.subtitle}
+                            </p>
+                            {product.tag && (
+                              <span className="mt-2 inline-block rounded-full border border-black/[0.07] bg-white px-2 py-0.5 text-[10.5px] font-medium text-[#555555]">
+                                {product.tag}
+                              </span>
+                            )}
+                          </div>
+                        </Link>
+                      </motion.div>
+                    );
+                  })
                 )}
               </div>
             </div>
@@ -925,9 +935,8 @@ export function MobileNavDrawer({
                       viewBox="0 0 14 14"
                       fill="none"
                       aria-hidden="true"
-                      className={`size-4 text-[#555555] transition-transform duration-300 ease-out ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
+                      className={`size-4 text-[#555555] transition-transform duration-300 ease-out ${isOpen ? "rotate-180" : ""
+                        }`}
                     >
                       <path
                         d="M3.5 5.25L7 8.75l3.5-3.5"
