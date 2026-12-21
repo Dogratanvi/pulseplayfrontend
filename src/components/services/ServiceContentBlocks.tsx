@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import type { ServiceContentBlock } from "@/apollo/queries";
 import { buildCdnUrl, extractYouTubeId } from "@/lib/media";
 
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const HEADER_OFFSET = 112;
 
 const LIST_ITEM_TINTS = [
@@ -283,7 +281,6 @@ export function ServiceContentBlocks({
   extraSections = [],
   hideSidebar = false,
 }: ServiceContentBlocksProps) {
-  const reduceMotion = useReducedMotion();
 
   const validBlocks = useMemo(
     () =>
@@ -474,14 +471,10 @@ export function ServiceContentBlocks({
           const sectionNum = String(titleCounter).padStart(2, "0");
 
           return (
-            <motion.div
+            <div
               key={key}
               id={anchorId}
-              initial={reduceMotion ? undefined : { opacity: 0, y: 20 }}
-              whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, ease: EASE_OUT }}
-              className="scroll-mt-[112px] pt-5 first:pt-0"
+              className="scroll-mt-[148px] pt-5 first:pt-0 lg:scroll-mt-[112px]"
             >
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center rounded-full border border-[#e2dcd0] bg-white px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.08em] text-[#666666]">
@@ -501,7 +494,7 @@ export function ServiceContentBlocks({
                   {block.subTitle.trim()}
                 </p>
               )}
-            </motion.div>
+            </div>
           );
         }
 
@@ -510,14 +503,10 @@ export function ServiceContentBlocks({
           const desc = block.description?.trim() || "";
           const hasDesc = Boolean(desc && !isRichEmpty(desc));
           return (
-            <motion.div
+            <div
               key={key}
               id={anchorId}
-              initial={reduceMotion ? undefined : { opacity: 0, y: 18 }}
-              whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.45, ease: EASE_OUT }}
-              className="scroll-mt-[112px] relative overflow-hidden rounded-[22px] border border-black/[0.06] bg-white/92 px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8"
+              className="scroll-mt-[148px] relative overflow-hidden rounded-[22px] border border-black/[0.06] bg-white/92 px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8 lg:scroll-mt-[112px]"
             >
               <div
                 aria-hidden="true"
@@ -548,7 +537,7 @@ export function ServiceContentBlocks({
                 hasTopContent={Boolean(block.title?.trim() || hasDesc)}
                 fallbackTitle={block.title?.trim()}
               />
-            </motion.div>
+            </div>
           );
         }
 
@@ -562,14 +551,10 @@ export function ServiceContentBlocks({
             items.length >= 2 && items.every((item) => item.length <= 95);
 
           return (
-            <motion.div
+            <div
               key={key}
               id={anchorId}
-              initial={reduceMotion ? undefined : { opacity: 0, y: 18 }}
-              whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.45, ease: EASE_OUT }}
-              className="scroll-mt-[112px] rounded-[22px] border border-black/[0.06] bg-white/92 px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8"
+              className="scroll-mt-[148px] rounded-[22px] border border-black/[0.06] bg-white/92 px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8 lg:scroll-mt-[112px]"
             >
               {block.title?.trim() && (
                 <div className="mb-5 flex items-center justify-between gap-4 border-b border-black/[0.06] pb-4">
@@ -647,7 +632,7 @@ export function ServiceContentBlocks({
                 hasTopContent={Boolean(block.title?.trim() || items.length > 0)}
                 fallbackTitle={block.title?.trim()}
               />
-            </motion.div>
+            </div>
           );
         }
 
@@ -667,14 +652,10 @@ export function ServiceContentBlocks({
           );
 
           return (
-            <motion.div
+            <div
               key={key}
               id={anchorId}
-              initial={reduceMotion ? undefined : { opacity: 0, y: 18 }}
-              whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.45, ease: EASE_OUT }}
-              className="scroll-mt-[112px] overflow-hidden rounded-[22px] border border-black/[0.07] bg-white p-5 shadow-[0_12px_36px_rgba(15,23,42,0.045)] md:p-8"
+              className="scroll-mt-[148px] overflow-hidden rounded-[22px] border border-black/[0.07] bg-white p-5 shadow-[0_12px_36px_rgba(15,23,42,0.045)] md:p-8 lg:scroll-mt-[112px]"
             >
               {block.title?.trim() && (
                 <h3 className="mb-5 text-[19px] font-bold leading-[1.3] tracking-[-0.01em] text-[#111111] md:text-[22px]">
@@ -737,7 +718,7 @@ export function ServiceContentBlocks({
                 )}
                 fallbackTitle={block.title?.trim()}
               />
-            </motion.div>
+            </div>
           );
         }
 
@@ -746,18 +727,10 @@ export function ServiceContentBlocks({
           const imgUrl = buildCdnUrl(block.image);
           if (!imgUrl && blockMedia.total === 0) return null;
           return (
-            <motion.figure
+            <figure
               key={key}
               id={anchorId}
-              initial={
-                reduceMotion ? undefined : { opacity: 0, y: 20, scale: 0.985 }
-              }
-              whileInView={
-                reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }
-              }
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.5, ease: EASE_OUT }}
-              className="scroll-mt-[112px] group overflow-hidden rounded-[24px] border border-black/[0.07] bg-gradient-to-b from-white to-[#f7f7f9] p-3 shadow-[0_18px_48px_rgba(15,23,42,0.07)]"
+              className="scroll-mt-[148px] group overflow-hidden rounded-[24px] border border-black/[0.07] bg-gradient-to-b from-white to-[#f7f7f9] p-3 shadow-[0_18px_48px_rgba(15,23,42,0.07)] lg:scroll-mt-[112px]"
             >
               {imgUrl && (
                 <div className="overflow-hidden rounded-[16px] bg-[#f4f5f7]">
@@ -784,7 +757,7 @@ export function ServiceContentBlocks({
                   />
                 </div>
               )}
-            </motion.figure>
+            </figure>
           );
         }
 
@@ -792,14 +765,10 @@ export function ServiceContentBlocks({
         if (block.type === "video" || block.type === "shorts") {
           if (blockMedia.total === 0) return null;
           return (
-            <motion.div
+            <div
               key={key}
               id={anchorId}
-              initial={reduceMotion ? undefined : { opacity: 0, y: 18 }}
-              whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.45, ease: EASE_OUT }}
-              className="scroll-mt-[112px] rounded-[22px] border border-black/[0.06] bg-white/92 px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8"
+              className="scroll-mt-[148px] rounded-[22px] border border-black/[0.06] bg-white/92 px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8 lg:scroll-mt-[112px]"
             >
               {block.title?.trim() && (
                 <h3 className="mb-5 text-[20px] font-bold leading-[1.3] tracking-[-0.015em] text-[#111111] md:text-[23px]">
@@ -819,7 +788,7 @@ export function ServiceContentBlocks({
                   {block.caption.trim()}
                 </p>
               )}
-            </motion.div>
+            </div>
           );
         }
 

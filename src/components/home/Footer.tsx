@@ -10,6 +10,7 @@ import {
 } from "@/apollo/actions";
 import { ActionPill } from "./ActionPill";
 import { openCookieSettings } from "@/lib/cookies";
+import { sortMainServices } from "@/lib/services";
 import { FooterShapeMatrixText } from "./FooterShapeMatrixText";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
@@ -49,17 +50,60 @@ const RESOURCES_SECTION: FooterSection = {
   ],
 };
 
-const CONTACT_SECTION: FooterSection = {
-  title: "Contact",
-  isContact: true,
-  items: [
-    {
-      label:
-        "Sushma Cottage, Ram Nagar Dharamshala 176215\nHimachal Pradesh, INDIA",
-    },
-    { label: "Tel: +91 91751 00108", href: "tel:+919175100108" },
-  ],
-};
+interface FooterOfficeLocation {
+  city: string;
+  accentColor: string;
+  addressLines: string[];
+  phone: string;
+  phoneHref: string;
+}
+
+const OFFICE_LOCATIONS: FooterOfficeLocation[] = [
+  {
+    city: "Dubai",
+    accentColor: "#EC008C",
+    addressLines: [
+      "BCB2 511-SD01, Fifth Floor",
+      "Business Cluster, Building 2",
+      "Dubai CommerCity, UAE",
+    ],
+    phone: "+971 54 379 6055",
+    phoneHref: "tel:+971543796055",
+  },
+  {
+    city: "Dharamshala",
+    accentColor: "#00A651",
+    addressLines: [
+      "Sushma Cottage, Ram Nagar",
+      "Dharamshala 176215",
+      "Himachal Pradesh, INDIA",
+    ],
+    phone: "+91 91751 00108",
+    phoneHref: "tel:+919175100108",
+  },
+  {
+    city: "Pune",
+    accentColor: "#C88A00",
+    addressLines: [
+      "9 Yugm Advent, Lulla Nagar",
+      "Pune 411 040 Maharashtra,",
+      "INDIA",
+    ],
+    phone: "+91 98346 62720",
+    phoneHref: "tel:+919834662720",
+  },
+  {
+    city: "New Jersey",
+    accentColor: "#184898",
+    addressLines: [
+      "1100 Cornwall Road, Suite",
+      "114, Monmouth Junction",
+      "NJ 08852, USA",
+    ],
+    phone: "+1 732 645 1250",
+    phoneHref: "tel:+17326451250",
+  },
+];
 
 function sortByOrder<T extends { sort?: string | number | null }>(
   items: T[]
@@ -121,13 +165,15 @@ export function Footer() {
       });
     }
 
-    // 3. Services & Sub-Services (dynamic from backend, preserving backend sort order)
+    // 3. Services & Sub-Services (dynamic from backend, ordered by canonical service hierarchy)
     const activeServices = sortByOrder(
       (servicesData?.getAllServices ?? []).filter(
         (s) => s.status !== false && s.slug && s.servicesName?.trim()
       )
     );
-    const parentServices = activeServices.filter((s) => !s.parentCategory?.id);
+    const parentServices = sortMainServices(
+      activeServices.filter((s) => !s.parentCategory?.id)
+    );
     for (const parent of parentServices) {
       const children = activeServices.filter(
         (s) => s.parentCategory?.id === parent.id
@@ -145,8 +191,8 @@ export function Footer() {
       });
     }
 
-    // 4. Company, Resources, Contact
-    sections.push(COMPANY_SECTION, RESOURCES_SECTION, CONTACT_SECTION);
+    // 4. Company & Resources
+    sections.push(COMPANY_SECTION, RESOURCES_SECTION);
 
     // Pack into 4-column rows (Contact occupies 2 columns)
     const rows: FooterSection[][] = [];
@@ -244,8 +290,8 @@ export function Footer() {
         </Reveal>
 
         {/* Glassmorphic footer card */}
-        <div className="w-full rounded-[24px] border border-white/95 bg-white/92 px-4 py-5 shadow-[0_12px_40px_rgba(0,0,0,0.03)] backdrop-blur-[12px] sm:rounded-[28px] sm:p-6 md:px-[60px] md:pb-[32px] md:pt-[40px]">
-          <div className="flex flex-col gap-[36px] md:gap-[44px]">
+        <div className="w-full rounded-[24px] border border-white/95 bg-white/92 px-4 py-5 shadow-[0_12px_40px_rgba(0,0,0,0.03)] backdrop-blur-[12px] sm:rounded-[28px] sm:p-6 md:px-[48px] md:pb-[28px] md:pt-[34px]">
+          <div className="flex flex-col gap-[28px] md:gap-[32px]">
             {/* Centered Newsletter banner matching Figma */}
             <div className="mx-auto flex w-full max-w-[960px] flex-col items-stretch justify-between gap-[18px] rounded-[20px] border border-black/[0.06] bg-white px-5 py-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] sm:px-6 lg:flex-row lg:items-center lg:gap-[32px] lg:px-7">
               <div className="flex flex-1 flex-col gap-[6px] text-center lg:text-left">
@@ -310,34 +356,34 @@ export function Footer() {
               </div>
             </div>
 
-            {/* Directory rows (4-column aligned grid matching Figma) */}
-            <div className="flex flex-col gap-11">
+            {/* Directory rows (4-column aligned grid) */}
+            <div className="flex flex-col gap-6">
               {resolvedRows.map((row, rowIdx) => (
                 <div
                   key={rowIdx}
-                  className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-10"
+                  className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-8"
                 >
                   {row.map((sec) => (
                     <div
                       key={sec.title}
-                      className={`flex flex-col gap-[12px] ${
+                      className={`flex flex-col gap-[8px] ${
                         sec.isContact ? "sm:col-span-2 lg:col-span-2" : ""
                       }`}
                     >
                       {sec.href ? (
                         <Link
                           href={sec.href}
-                          className="w-fit text-[14.5px] font-semibold leading-[21px] text-[#1f1f1f] transition-opacity hover:opacity-75"
+                          className="w-fit text-[14px] font-semibold leading-[20px] text-[#1f1f1f] transition-opacity hover:opacity-75"
                         >
                           {sec.title}
                         </Link>
                       ) : (
-                        <h3 className="text-[14.5px] font-semibold leading-[21px] text-[#1f1f1f]">
+                        <h3 className="text-[14px] font-semibold leading-[20px] text-[#1f1f1f]">
                           {sec.title}
                         </h3>
                       )}
 
-                      <ul className="flex flex-col gap-[9px] text-[13px] font-normal leading-[20px] text-[#858585]">
+                      <ul className="flex flex-col gap-[5px] text-[12.5px] font-normal leading-[18px] text-[#7a7a7a]">
                         {sec.items.map((item) => (
                           <li key={item.label}>
                             {item.href ? (
@@ -366,6 +412,59 @@ export function Footer() {
                       </ul>
                     </div>
                   ))}
+                </div>
+              ))}
+            </div>
+
+            {/* Global Offices / Locations Row */}
+            <div className="grid grid-cols-1 gap-6 border-t border-black/[0.06] pt-6 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr_1fr] lg:gap-6">
+              {/* Brand summary */}
+              <div className="flex flex-col gap-2">
+                <h3 className="text-[14.5px] font-bold leading-[20px] text-[#00A2CE]">
+                  PulsePlay Digital
+                </h3>
+                <p className="text-[12.5px] font-normal leading-[19px] text-[#6f6f6f]">
+                  Performance Marketing, Branding, Creative Production, Story
+                  Telling company helping brands and businesses to scale and
+                  grow across the digital &amp; social ecosystems.
+                </p>
+                <div className="mt-1 flex flex-col gap-1 text-[12.5px] font-medium text-[#1f1f1f]">
+                  <a
+                    href="tel:+919175100108"
+                    className="w-fit transition-colors hover:text-[#00A2CE]"
+                  >
+                    +91 91751 00108
+                  </a>
+                  <a
+                    href="mailto:info@pulseplaydigital.com"
+                    className="w-fit transition-colors hover:text-[#00A2CE]"
+                  >
+                    info@pulseplaydigital.com
+                  </a>
+                </div>
+              </div>
+
+              {OFFICE_LOCATIONS.map((office) => (
+                <div key={office.city} className="flex flex-col gap-1.5">
+                  <h3
+                    className="text-[14.5px] font-bold leading-[20px]"
+                    style={{ color: office.accentColor }}
+                  >
+                    {office.city}
+                  </h3>
+                  <address className="not-italic text-[12.5px] font-normal leading-[19px] text-[#6f6f6f]">
+                    {office.addressLines.map((line) => (
+                      <span key={line} className="block">
+                        {line}
+                      </span>
+                    ))}
+                  </address>
+                  <a
+                    href={office.phoneHref}
+                    className="mt-0.5 w-fit text-[12.5px] font-medium text-[#1f1f1f] transition-colors hover:underline underline-offset-4"
+                  >
+                    Tel: {office.phone}
+                  </a>
                 </div>
               ))}
             </div>

@@ -6,7 +6,7 @@ import { useAllClientsWeb, useAllServices } from "@/apollo/actions";
 import type { ServiceItemData } from "@/apollo/queries";
 import { FaArrowRight } from "@/components/shared/FaArrow";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
-import { matchClientsForServiceCard } from "@/lib/services";
+import { matchClientsForServiceCard, sortMainServices } from "@/lib/services";
 import { ActionPill } from "./ActionPill";
 import { Reveal } from "./Reveal";
 import {
@@ -167,7 +167,9 @@ export function ServicesSection() {
     const allServices = (servicesData?.getAllServices ?? []).filter(
       (s) => s.status !== false && s.slug
     );
-    const mains = allServices.filter((s) => !s.parentCategory?.id);
+    const mains = sortMainServices(
+      allServices.filter((s) => !s.parentCategory?.id)
+    );
     if (mains.length === 0) return FALLBACK_SERVICES;
 
     const subByParent = new Map<string, ServiceItemData[]>();

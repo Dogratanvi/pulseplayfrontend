@@ -330,9 +330,7 @@ export function ServicesMegaMenu({
   const colClass =
     categories.length <= 2
       ? "grid-cols-1 sm:grid-cols-2"
-      : categories.length === 3
-        ? "grid-cols-1 sm:grid-cols-3"
-        : "grid-cols-2 lg:grid-cols-4";
+      : "grid-cols-2 lg:grid-cols-3";
 
   return (
     <AnimatePresence>
@@ -366,23 +364,23 @@ export function ServicesMegaMenu({
           <div
             role="region"
             aria-label="Services menu"
-            className="pointer-events-auto w-full max-w-[1140px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
+            className="pointer-events-auto w-full max-w-[980px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
           >
             <div
               onMouseLeave={() => setHoveredKey(null)}
               className={`grid max-h-[70vh] overflow-y-auto ${
                 categories.length === 0 && loading
-                  ? "grid-cols-2 lg:grid-cols-4"
+                  ? "grid-cols-2 lg:grid-cols-3"
                   : colClass
-              } gap-x-8 gap-y-8 bg-white px-8 py-7`}
+              } gap-x-6 gap-y-4 bg-white px-6 py-5`}
             >
               {categories.length === 0 && loading ? (
-                Array.from({ length: 4 }).map((_, idx) => (
-                  <div key={idx} className="flex animate-pulse flex-col gap-3">
-                    <div className="h-5 w-36 rounded bg-black/[0.08]" />
+                Array.from({ length: 3 }).map((_, idx) => (
+                  <div key={idx} className="flex animate-pulse flex-col gap-2.5">
+                    <div className="h-4 w-36 rounded bg-black/[0.08]" />
                     <div className="h-px w-full bg-black/[0.06]" />
-                    <div className="h-4 w-28 rounded bg-black/[0.05]" />
-                    <div className="h-4 w-24 rounded bg-black/[0.05]" />
+                    <div className="h-3.5 w-28 rounded bg-black/[0.05]" />
+                    <div className="h-3.5 w-24 rounded bg-black/[0.05]" />
                   </div>
                 ))
               ) : categories.length === 0 ? (
@@ -405,14 +403,14 @@ export function ServicesMegaMenu({
                   <Link
                     href={cat.href}
                     onClick={onClose}
-                    className="group flex min-h-[48px] items-start justify-between gap-2 border-b border-black/[0.08] pb-2.5 text-[14.5px] font-bold leading-[20px] tracking-[-0.01em] text-[#111111] transition-colors hover:text-[#3f3568]"
+                    className="group flex items-start justify-between gap-2 border-b border-black/[0.08] pb-2 text-[14px] font-bold leading-[19px] tracking-[-0.01em] text-[#111111] transition-colors hover:text-[#3f3568]"
                   >
                     <span>{cat.title}</span>
                     <HoverArrow />
                   </Link>
 
                   {cat.items.length > 0 ? (
-                    <ul className="mt-2.5 flex flex-col gap-0.5">
+                    <ul className="mt-1.5 flex flex-col gap-0">
                       {cat.items.map((item) => {
                         const itemKey = `${cat.id}:${item.href}`;
                         const isHovered = hoveredKey === itemKey;
@@ -420,7 +418,7 @@ export function ServicesMegaMenu({
                           <li
                             key={item.href}
                             onMouseEnter={() => setHoveredKey(itemKey)}
-                            className="relative -mx-2.5"
+                            className="relative -mx-2"
                           >
                             {isHovered && (
                               <motion.span
@@ -437,7 +435,7 @@ export function ServicesMegaMenu({
                             <Link
                               href={item.href}
                               onClick={onClose}
-                              className="group relative z-10 flex items-center justify-between gap-1.5 px-2.5 py-[6.5px] text-[13.5px] font-medium leading-[19px] text-[#555860] transition-colors duration-150 hover:text-[#111111]"
+                              className="group relative z-10 flex items-center justify-between gap-1.5 px-2 py-[4.5px] text-[13px] font-medium leading-[18px] text-[#555860] transition-colors duration-150 hover:text-[#111111]"
                             >
                               <span className="transition-transform duration-200 ease-out group-hover:translate-x-0.5">
                                 {item.label}
@@ -452,7 +450,7 @@ export function ServicesMegaMenu({
                     <Link
                       href={cat.href}
                       onClick={onClose}
-                      className="group mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#757882] transition-colors hover:text-[#111111]"
+                      className="group mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#757882] transition-colors hover:text-[#111111]"
                     >
                       <span>View overview</span>
                       <FaArrowRight className="size-3" />
@@ -463,7 +461,7 @@ export function ServicesMegaMenu({
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-black/[0.06] bg-[#faf7f2] px-8 py-3.5">
+            <div className="flex items-center justify-between border-t border-black/[0.06] bg-[#faf7f2] px-6 py-3">
               <p className="text-[13px] text-[#5c5f66]">
                 <span className="font-semibold text-[#111111]">
                   Built to Solve.

@@ -1,4 +1,5 @@
 import { buildCdnUrl } from "@/lib/media";
+import { sortMainServices } from "@/lib/services";
 import type {
   AiServiceItemData,
   ProductItemData,
@@ -359,7 +360,9 @@ export function resolveServiceCategories(
   );
   if (activeServices.length === 0) return [];
 
-  const mains = activeServices.filter((s) => !s.parentCategory?.id);
+  const mains = sortMainServices(
+    activeServices.filter((s) => !s.parentCategory?.id)
+  );
   if (mains.length === 0) return [];
 
   return mains.map((parent) => {
@@ -386,7 +389,9 @@ export function resolveServiceMenuItems(
       (s) => s.status !== false && s.slug && s.servicesName?.trim()
     )
   );
-  const mains = activeServices.filter((s) => !s.parentCategory?.id);
+  const mains = sortMainServices(
+    activeServices.filter((s) => !s.parentCategory?.id)
+  );
 
   return mains.map((s) => ({
     label: s.servicesName!.trim(),

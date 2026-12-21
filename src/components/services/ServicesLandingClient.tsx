@@ -10,7 +10,7 @@ import { FaArrowRight } from "@/components/shared/FaArrow";
 import { FaqSection } from "@/components/shared/FaqSection";
 import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
-import { matchClientsForServiceCard } from "@/lib/services";
+import { matchClientsForServiceCard, sortMainServices } from "@/lib/services";
 
 const CARD_GRADIENTS = [
   "from-[#f4f7f9] via-[#eef3f8] to-[#e9eef7]",
@@ -67,7 +67,7 @@ export function ServicesLandingClient({
   const mainServices = useMemo(() => {
     const all = rawServices.filter((s) => s.status !== false && s.slug);
     const mains = all.filter((svc) => !svc.parentCategory?.id);
-    return mains.length > 0 ? mains : all;
+    return sortMainServices(mains.length > 0 ? mains : all);
   }, [rawServices]);
 
   const allClients = useMemo(

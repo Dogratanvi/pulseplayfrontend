@@ -4,6 +4,57 @@ import type {
   ServiceItemData,
 } from "@/apollo/queries";
 
+/**
+ * Canonical display order for main services matching the brand hierarchy:
+ * 1. Strategy & Data
+ * 2. SEO / AEO / GEO (or SEO / ASO / GEO)
+ * 3. Social Media Marketing
+ * 4. Creative & Branding (or Creative Design, Story Telling & Video Production)
+ * 5. Performance Marketing
+ * 6. Content Marketing
+ * 7. Website Design & Development / Digital, Technology & Growth / Website Maintenance
+ * 8. AI / Video Production
+ */
+const CANONICAL_SERVICE_PATTERNS: RegExp[] = [
+  /strategy/i,
+  /\bseo\b|\baeo\b|\baso\b|\bgeo\b/i,
+  /social\s*media/i,
+  /creative|branding/i,
+  /performance/i,
+  /content\s*marketing/i,
+  /digital.*technology|website\s*design|web\s*development/i,
+  /website\s*maintenance|security/i,
+  /video\s*production/i,
+];
+
+function getCanonicalServiceRank(
+  service: Pick<ServiceItemData, "servicesName" | "slug">
+): number {
+  const haystack = `${service.servicesName ?? ""} ${service.slug ?? ""}`;
+  for (let i = 0; i < CANONICAL_SERVICE_PATTERNS.length; i++) {
+    if (CANONICAL_SERVICE_PATTERNS[i].test(haystack)) {
+      return i;
+    }
+  }
+  return CANONICAL_SERVICE_PATTERNS.length;
+}
+
+export function sortMainServices<
+  T extends Pick<ServiceItemData, "servicesName" | "slug" | "sort">
+>(services: T[]): T[] {
+  return [...services].sort((a, b) => {
+    const rankDiff = getCanonicalServiceRank(a) - getCanonicalServiceRank(b);
+    if (rankDiff !== 0) return rankDiff;
+
+    const aNum = Number(a.sort);
+    const bNum = Number(b.sort);
+    const aValid = a.sort !== null && a.sort !== undefined && !Number.isNaN(aNum);
+    const bValid = b.sort !== null && b.sort !== undefined && !Number.isNaN(bNum);
+    if (aValid && bValid && aNum !== bNum) return aNum - bNum;
+    return 0;
+  });
+}
+
 export function clientMatchesService(
   client: CaseStudyClient,
   serviceId?: string | null,

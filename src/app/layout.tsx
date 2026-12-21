@@ -65,6 +65,11 @@ export const metadata: Metadata = {
   verification: {
     google: "Z1KS_P8gc76Efi5-5Lcr5DOwchOCVfbOeT_sbT8KdWY",
   },
+  icons: {
+    icon: [{ url: "/images/favicon.png", type: "image/png" }],
+    shortcut: "/images/favicon.png",
+    apple: "/images/favicon.png",
+  },
   openGraph: {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,

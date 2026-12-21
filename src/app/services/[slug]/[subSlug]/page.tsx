@@ -30,6 +30,7 @@ async function SubServiceDetailContent({
   ]);
   return (
     <SubServiceDetailClient
+      key={`${slug}/${subSlug}`}
       parentSlug={slug}
       subSlug={subSlug}
       initialService={initialService}
