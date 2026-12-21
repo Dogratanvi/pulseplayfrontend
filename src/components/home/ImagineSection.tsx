@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ActionPill } from "./ActionPill";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
 
@@ -9,6 +15,8 @@ interface PillarItem {
   title: string;
   images: string[];
   gradient: string;
+  pigment: string;
+  pigmentSecondary: string;
   columns: string[][];
 }
 
@@ -17,6 +25,8 @@ const PILLARS: PillarItem[] = [
     title: "Imagine",
     images: ["/images/home/6f336.png", "/images/home/50609.png"],
     gradient: "from-[#0b6ea8] to-[#114e82]",
+    pigment: "rgba(56, 189, 248, 0.42)",
+    pigmentSecondary: "rgba(37, 99, 235, 0.28)",
     columns: [
       [
         "Blue Sky Thinking",
@@ -32,6 +42,8 @@ const PILLARS: PillarItem[] = [
     title: "Design",
     images: ["/images/home/4f469.png"],
     gradient: "from-[#fde7ea] to-[#f9b8d3]",
+    pigment: "rgba(244, 114, 182, 0.42)",
+    pigmentSecondary: "rgba(192, 132, 252, 0.3)",
     columns: [
       [
         "Brand Identity",
@@ -48,6 +60,8 @@ const PILLARS: PillarItem[] = [
     title: "Build",
     images: ["/images/home/3ba1b.png"],
     gradient: "from-[#cfe8da] to-[#42ff9e]",
+    pigment: "rgba(52, 211, 153, 0.42)",
+    pigmentSecondary: "rgba(16, 185, 129, 0.26)",
     columns: [
       [
         "Custom Products",
@@ -67,6 +81,8 @@ const PILLARS: PillarItem[] = [
     title: "Perform",
     images: ["/images/home/80bd6.png"],
     gradient: "from-[#d3e7f2] to-[#b3ceff]",
+    pigment: "rgba(96, 165, 250, 0.42)",
+    pigmentSecondary: "rgba(99, 102, 241, 0.32)",
     columns: [
       [
         "Performance Marketing",
@@ -90,9 +106,253 @@ const PILLARS: PillarItem[] = [
   },
 ];
 
+function PillarWatercolorCard({
+  pillar,
+  isOpen,
+  filterId,
+  onActivate,
+}: {
+  pillar: PillarItem;
+  isOpen: boolean;
+  filterId: string;
+  onActivate: () => void;
+}) {
+  const cardRef = useRef<HTMLButtonElement>(null);
+  const reduceMotion = useReducedMotion();
+  const [isHovered, setIsHovered] = useState(false);
+
+  // Normalized pointer coordinates (-0.5..0.5) for multi-plane parallax
+  const pointerNormX = useMotionValue(0);
+  const pointerNormY = useMotionValue(0);
+
+  // Pixel-like percentage coordinates (0..100) for spring-driven watercolor brush center
+  const brushXPct = useMotionValue(50);
+  const brushYPct = useMotionValue(55);
+
+  // Brush reveal radius in % — opens wide on active card, blooms on hover, recedes when idle
+  const brushRadiusTarget = useMotionValue(isOpen ? 130 : 0);
+
+  const springParallax = { stiffness: 120, damping: 22, mass: 0.55 };
+  const springBrush = { stiffness: 95, damping: 20, mass: 0.7 };
+
+  const parallaxBgX = useSpring(pointerNormX, springParallax);
+  const parallaxBgY = useSpring(pointerNormY, springParallax);
+  const smoothBrushX = useSpring(brushXPct, springBrush);
+  const smoothBrushY = useSpring(brushYPct, springBrush);
+  const smoothRadius = useSpring(brushRadiusTarget, {
+    stiffness: 70,
+    damping: 18,
+    mass: 0.85,
+  });
+
+  useEffect(() => {
+    if (reduceMotion) {
+      brushRadiusTarget.set(isOpen ? 140 : 0);
+      return;
+    }
+    if (isOpen) {
+      brushRadiusTarget.set(isHovered ? 145 : 122);
+    } else {
+      brushRadiusTarget.set(isHovered ? 72 : 0);
+    }
+  }, [isOpen, isHovered, brushRadiusTarget, reduceMotion]);
+
+  const bgTransform = useMotionTemplate`translate3d(${parallaxBgX}px, ${parallaxBgY}px, 0) scale(${
+    isOpen || isHovered ? 1.09 : 1.04
+  })`;
+
+  const maskGradient = useMotionTemplate`radial-gradient(circle ${smoothRadius}% at ${smoothBrushX}% ${smoothBrushY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 44%, rgba(0,0,0,0.35) 72%, rgba(0,0,0,0) 100%)`;
+
+  const pigmentGlow = useMotionTemplate`radial-gradient(circle at ${smoothBrushX}% ${smoothBrushY}%, ${pillar.pigment} 0%, ${pillar.pigmentSecondary} 34%, rgba(0,0,0,0) 70%)`;
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (reduceMotion || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const relX = (e.clientX - rect.left) / rect.width;
+    const relY = (e.clientY - rect.top) / rect.height;
+
+    brushXPct.set(relX * 100);
+    brushYPct.set(relY * 100);
+
+    // Parallax offset scaled to subtle diorama drift
+    pointerNormX.set((0.5 - relX) * 26);
+    pointerNormY.set((0.5 - relY) * 18);
+  };
+
+  const handlePointerEnter = (e: React.PointerEvent<HTMLButtonElement>) => {
+    setIsHovered(true);
+    handlePointerMove(e);
+    onActivate();
+  };
+
+  const handlePointerLeave = () => {
+    setIsHovered(false);
+    pointerNormX.set(0);
+    pointerNormY.set(0);
+    brushXPct.set(50);
+    brushYPct.set(55);
+  };
+
+  return (
+    <button
+      ref={cardRef}
+      type="button"
+      aria-expanded={isOpen}
+      onPointerEnter={handlePointerEnter}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      onClick={onActivate}
+      style={{
+        flexGrow: isOpen ? 5.6 : 1,
+        flexBasis: 0,
+      }}
+      className={`group relative flex min-w-0 cursor-pointer flex-col justify-end overflow-hidden rounded-[12px] text-left transition-[flex-grow,height,min-height,box-shadow] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[flex-grow] ${
+        isOpen
+          ? "min-h-[380px] shadow-[0_24px_60px_-24px_rgba(17,24,39,0.45)] lg:min-h-0"
+          : "h-[92px] lg:h-full"
+      }`}
+    >
+      {/* Gradient underpainting */}
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 bg-gradient-to-b ${pillar.gradient}`}
+      />
+
+      {/* Layer 1: Soft washed under-layer with pointer parallax */}
+      <motion.div
+        aria-hidden="true"
+        style={reduceMotion ? undefined : { transform: bgTransform }}
+        className="pointer-events-none absolute inset-[-6%] transition-[filter] duration-700 ease-out"
+      >
+        {pillar.images.map((imgSrc, i) => (
+          <img
+            key={`base-${imgSrc}`}
+            src={imgSrc}
+            alt={i === 0 ? pillar.title : ""}
+            aria-hidden={i > 0}
+            className="absolute inset-0 size-full object-cover [filter:saturate(0.62)_brightness(0.84)_contrast(0.95)]"
+          />
+        ))}
+      </motion.div>
+
+      {/* Layer 2: Organic watercolor brush-revealed vibrant layer (displaced edges) */}
+      <motion.div
+        aria-hidden="true"
+        style={
+          reduceMotion
+            ? { opacity: isOpen ? 1 : 0 }
+            : {
+                WebkitMaskImage: maskGradient,
+                maskImage: maskGradient,
+                filter: `url(#${filterId})`,
+              }
+        }
+        className="pointer-events-none absolute inset-[-8%] transition-opacity duration-500"
+      >
+        <motion.div
+          style={reduceMotion ? undefined : { transform: bgTransform }}
+          className="absolute inset-0"
+        >
+          {pillar.images.map((imgSrc) => (
+            <img
+              key={`wet-${imgSrc}`}
+              src={imgSrc}
+              alt=""
+              className="absolute inset-0 size-full object-cover [filter:saturate(1.26)_contrast(1.07)_brightness(1.05)]"
+            />
+          ))}
+        </motion.div>
+      </motion.div>
+
+      {/* Layer 3: Pointer-following watercolor pigment bloom */}
+      {!reduceMotion && (
+        <motion.div
+          aria-hidden="true"
+          style={{
+            background: pigmentGlow,
+            opacity: isHovered ? 0.9 : isOpen ? 0.35 : 0,
+          }}
+          className="pointer-events-none absolute inset-0 mix-blend-screen transition-opacity duration-500"
+        />
+      )}
+
+      {/* Layer 4: Subtle cold-press watercolor paper grain */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-overlay"
+        style={{
+          backgroundImage:
+            "radial-gradient(rgba(255,255,255,0.6) 0.6px, transparent 0.6px), radial-gradient(rgba(0,0,0,0.5) 0.6px, transparent 0.6px)",
+          backgroundSize: "6px 6px",
+          backgroundPosition: "0 0, 3px 3px",
+        }}
+      />
+
+      {/* Contrast vignette for readable typography */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+          isOpen
+            ? "bg-gradient-to-t from-black/78 via-black/30 to-black/10"
+            : "bg-gradient-to-t from-black/58 via-black/18 to-transparent"
+        }`}
+      />
+
+      {/* Expanded content — always mounted so there is zero layout/DOM snap */}
+      <div
+        aria-hidden={!isOpen}
+        className={`relative z-10 flex flex-col gap-[12px] px-[28px] py-[26px] text-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:px-[34px] ${
+          pillar.columns.length > 1 ? "lg:min-w-[560px]" : "lg:min-w-[360px]"
+        } ${
+          isOpen
+            ? "translate-y-0 opacity-100 delay-150"
+            : "pointer-events-none translate-y-4 opacity-0 delay-0"
+        }`}
+      >
+        <h3 className="text-[30px] font-semibold uppercase leading-[normal] md:text-[36px]">
+          {pillar.title}
+        </h3>
+        <div
+          className={`grid gap-x-10 gap-y-1 text-[15px] font-medium leading-[25px] text-white/95 md:text-[16px] md:leading-[26px] ${
+            pillar.columns.length > 1
+              ? "grid-cols-1 sm:grid-cols-2"
+              : "grid-cols-1"
+          }`}
+        >
+          {pillar.columns.map((col, colIdx) => (
+            <ul key={colIdx} className="space-y-0.5">
+              {col.map((item) => (
+                <li key={item}>• {item}</li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+
+      {/* Collapsed vertical title — always mounted & cross-faded */}
+      <div
+        aria-hidden={isOpen}
+        className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-4 transition-opacity duration-300 lg:items-end lg:pb-[26px] ${
+          isOpen ? "opacity-0" : "opacity-100 delay-150"
+        }`}
+      >
+        <div className="flex items-center justify-center lg:h-[124px] lg:w-[34px]">
+          <span className="text-[20px] font-semibold uppercase leading-[normal] text-[#f3f3f3] lg:-rotate-90 lg:whitespace-nowrap lg:text-[24px]">
+            {pillar.title}
+          </span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
 export function ImagineSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const touchStartXRef = useRef<number | null>(null);
+  const rawFilterId = useId().replace(/:/g, "");
+  const watercolorFilterId = `pp-watercolor-${rawFilterId}`;
   // Start with all cards closed; first card opens smoothly when section reaches viewport
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const hasAutoOpened = useRef(false);
@@ -142,6 +402,40 @@ export function ImagineSection() {
       aria-labelledby="imagine-heading"
       className="relative w-full overflow-hidden bg-white pb-[80px] pt-[50px] xl:pb-[120px]"
     >
+      {/* Hidden SVG fractal displacement filter for organic watercolor brush edges */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none fixed h-0 w-0 overflow-hidden"
+        width="0"
+        height="0"
+      >
+        <defs>
+          <filter
+            id={watercolorFilterId}
+            x="-12%"
+            y="-12%"
+            width="124%"
+            height="124%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.018 0.024"
+              numOctaves="3"
+              seed="7"
+              result="noise"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="noise"
+              scale="18"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
+
       {/* Ambient glows */}
       <div
         aria-hidden="true"
@@ -261,97 +555,19 @@ export function ImagineSection() {
           </div>
         </Reveal>
 
-        {/* Desktop 4-Pillar smooth flex-grow accordion (hover & click) */}
+        {/* Desktop 4-Pillar watercolor brush-reveal accordion (hover & click) */}
         <Reveal variant="card" delay={100} className="hidden w-full lg:block">
-        <div className="flex w-full flex-col gap-[14px] lg:h-[470px] lg:flex-row">
-          {PILLARS.map((pillar, idx) => {
-            const isOpen = activeIndex === idx;
-
-            return (
-              <button
+          <div className="flex w-full flex-col gap-[14px] lg:h-[470px] lg:flex-row">
+            {PILLARS.map((pillar, idx) => (
+              <PillarWatercolorCard
                 key={pillar.title}
-                type="button"
-                aria-expanded={isOpen}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onClick={() => setActiveIndex(idx)}
-                style={{
-                  flexGrow: isOpen ? 5.6 : 1,
-                  flexBasis: 0,
-                }}
-                className={`group relative flex min-w-0 cursor-pointer flex-col justify-end overflow-hidden rounded-[12px] text-left transition-[flex-grow,height,min-height] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[flex-grow] ${
-                  isOpen ? "min-h-[380px] lg:min-h-0" : "h-[92px] lg:h-full"
-                }`}
-              >
-                <div
-                  aria-hidden="true"
-                  className={`absolute inset-0 bg-gradient-to-b ${pillar.gradient}`}
-                />
-                {pillar.images.map((imgSrc, i) => (
-                  <img
-                    key={imgSrc}
-                    src={imgSrc}
-                    alt={i === 0 ? pillar.title : ""}
-                    aria-hidden={i > 0}
-                    className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
-                  />
-                ))}
-                <div
-                  aria-hidden="true"
-                  className={`absolute inset-0 transition-opacity duration-500 ${
-                    isOpen
-                      ? "bg-gradient-to-t from-black/75 via-black/30 to-black/10"
-                      : "bg-gradient-to-t from-black/55 via-black/15 to-transparent"
-                  }`}
-                />
-
-                {/* Expanded content — always mounted so there is zero layout/DOM snap */}
-                <div
-                  aria-hidden={!isOpen}
-                  className={`relative z-10 flex flex-col gap-[12px] px-[28px] py-[26px] text-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:px-[34px] ${
-                    pillar.columns.length > 1 ? "lg:min-w-[560px]" : "lg:min-w-[360px]"
-                  } ${
-                    isOpen
-                      ? "translate-y-0 opacity-100 delay-150"
-                      : "pointer-events-none translate-y-4 opacity-0 delay-0"
-                  }`}
-                >
-                  <h3 className="text-[30px] font-semibold uppercase leading-[normal] md:text-[36px]">
-                    {pillar.title}
-                  </h3>
-                  <div
-                    className={`grid gap-x-10 gap-y-1 text-[15px] font-medium leading-[25px] text-white/95 md:text-[16px] md:leading-[26px] ${
-                      pillar.columns.length > 1
-                        ? "grid-cols-1 sm:grid-cols-2"
-                        : "grid-cols-1"
-                    }`}
-                  >
-                    {pillar.columns.map((col, colIdx) => (
-                      <ul key={colIdx} className="space-y-0.5">
-                        {col.map((item) => (
-                          <li key={item}>• {item}</li>
-                        ))}
-                      </ul>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Collapsed vertical title — always mounted & cross-faded */}
-                <div
-                  aria-hidden={isOpen}
-                  className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-4 transition-opacity duration-300 lg:items-end lg:pb-[26px] ${
-                    isOpen ? "opacity-0" : "opacity-100 delay-150"
-                  }`}
-                >
-                  <div className="flex items-center justify-center lg:h-[124px] lg:w-[34px]">
-                    <span className="text-[20px] font-semibold uppercase leading-[normal] text-[#f3f3f3] lg:-rotate-90 lg:whitespace-nowrap lg:text-[24px]">
-                      {pillar.title}
-                    </span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                pillar={pillar}
+                isOpen={activeIndex === idx}
+                filterId={watercolorFilterId}
+                onActivate={() => setActiveIndex(idx)}
+              />
+            ))}
+          </div>
         </Reveal>
       </div>
     </section>

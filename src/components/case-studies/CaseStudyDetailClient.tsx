@@ -888,7 +888,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
           </div>
 
           <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {workedTeam.slice(0, 4).map((member, index) => (
+            {workedTeam.map((member, index) => (
               <Team3DCard
                 key={member.id}
                 slug={member.slug}
