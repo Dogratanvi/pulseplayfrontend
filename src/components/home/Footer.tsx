@@ -441,7 +441,7 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Full-Width Dhauladhar Mountain Scene + Rising Wordmark + Bouncing Pin + 4 Overlapping Office Cards */}
+      {/* Full-Width Dhauladhar Mountain Scene + Rising Wordmark + 4 Overlapping Office Cards */}
       <FooterMountainScene offices={OFFICE_LOCATIONS} />
 
       {/* Bottom Legal + Circular Social Icons + Back to Top Bar matching screenshot */}

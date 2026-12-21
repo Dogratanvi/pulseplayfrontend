@@ -22,21 +22,6 @@ export interface FooterOfficeLocation {
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-// Exact GSAP bounce.out(x) easing curve for authentic gravity pin drop
-function bounceOut(t: number): number {
-  const n1 = 7.5625;
-  const d1 = 2.75;
-  if (t < 1 / d1) {
-    return n1 * t * t;
-  } else if (t < 2 / d1) {
-    return n1 * (t -= 1.5 / d1) * t + 0.75;
-  } else if (t < 2.5 / d1) {
-    return n1 * (t -= 2.25 / d1) * t + 0.9375;
-  } else {
-    return n1 * (t -= 2.625 / d1) * t + 0.984375;
-  }
-}
-
 export function FooterMountainScene({
   offices,
 }: {
@@ -71,7 +56,7 @@ export function FooterMountainScene({
 
   return (
     <div ref={sceneRef} className="relative w-full overflow-x-clip">
-      {/* Compact Wordmark + Mountain + Bouncing Pin (fits in a single laptop viewport) */}
+      {/* Compact Wordmark + Mountain (fits in a single laptop viewport) */}
       <div className="relative w-full pt-4 sm:pt-6 md:pt-8">
         {/* Giant white wordmark rising behind the Dhauladhar peak */}
         <motion.p
@@ -95,9 +80,9 @@ export function FooterMountainScene({
           className="relative left-1/2 z-10 -mt-[1.4vw] w-[max(100%,780px)] -translate-x-1/2 md:-mb-[9vw] lg:-mb-[10vw]"
         >
           <img
-            src="/images/dhauladhar.webp"
-            width={1080}
-            height={499}
+            src="/images/pulseplay-website-footer.png"
+            width={1920}
+            height={887}
             alt="The Dhauladhar mountain range above Dharamshala"
             loading="lazy"
             className="block h-auto w-full select-none object-cover [filter:saturate(1.08)_contrast(1.05)]"
@@ -108,60 +93,6 @@ export function FooterMountainScene({
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-[9vw] h-[16%] bg-gradient-to-b from-transparent via-white/40 to-white lg:bottom-[10vw]"
           />
-
-          {/* Exact HTML Pin Position: left 48.1%, top 5.6% with bounce.out drop -> tag pop */}
-          <motion.div
-            initial={false}
-            animate={
-              active
-                ? { y: 0, opacity: 1 }
-                : { y: -220, opacity: 0 }
-            }
-            transition={
-              active
-                ? {
-                    y: { duration: 0.9, ease: bounceOut },
-                    opacity: { duration: 0.2 },
-                  }
-                : { duration: 0.25, ease: "easeIn" }
-            }
-            className="pointer-events-none absolute left-[48.1%] top-[5.6%] z-20 -ml-[20px] -mt-[52px] w-[40px]"
-          >
-            {/* Dark pill label popping in right after pin lands (delay 0.85s like HTML timeline) */}
-            <motion.span
-              initial={false}
-              animate={
-                active
-                  ? { scale: 1, opacity: 1 }
-                  : { scale: 0.6, opacity: 0 }
-              }
-              transition={
-                active
-                  ? {
-                      delay: 0.82,
-                      duration: 0.35,
-                      ease: [0.34, 1.56, 0.64, 1],
-                    }
-                  : { duration: 0.15 }
-              }
-              className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#111827] px-3.5 py-1.5 text-[11.5px] font-semibold tracking-[0.01em] text-white shadow-[0_8px_20px_rgba(0,0,0,0.28)] sm:text-[12px]"
-            >
-              We are here, Dharamshala
-            </motion.span>
-
-            {/* Red map pin SVG */}
-            <svg
-              viewBox="0 0 24 32"
-              aria-hidden="true"
-              className="block h-[52px] w-[40px] drop-shadow-[0_6px_6px_rgba(0,0,0,0.35)]"
-            >
-              <path
-                d="M12 0C5.4 0 0 5.2 0 11.7 0 20.5 12 32 12 32s12-11.5 12-20.3C24 5.2 18.6 0 12 0Z"
-                fill="#e8432e"
-              />
-              <circle cx="12" cy="11.5" r="4.5" fill="#fff" />
-            </svg>
-          </motion.div>
 
           {/* 4 Office Cards sitting DIRECTLY ON TOP of the lower mountain slope (matches screenshot) */}
           <div className="pointer-events-none relative z-20 hidden w-full px-6 md:absolute md:inset-x-0 md:bottom-[calc(9vw+20px)] md:block lg:bottom-[calc(10vw+22px)]">
