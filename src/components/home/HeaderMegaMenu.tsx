@@ -98,7 +98,7 @@ function VerticalProductsList({
                 <span className="block text-[14.5px] font-semibold leading-[20px] text-[#111111]">
                   {product.title}
                 </span>
-                <span className="mt-0.5 line-clamp-1 block text-[12.5px] font-normal leading-[18px] text-[#6f6f6f]">
+                <span className="mt-0.5 line-clamp-1 text-[12.5px] font-normal leading-[18px] text-[#6f6f6f]">
                   {product.subtitle}
                 </span>
               </div>
@@ -405,7 +405,7 @@ export function ServicesMegaMenu({
                   <Link
                     href={cat.href}
                     onClick={onClose}
-                    className="group flex min-h-[46px] items-end justify-between gap-2 border-b border-black/[0.08] pb-2.5 text-[14px] font-bold leading-[19px] tracking-[-0.01em] text-[#111111] transition-colors hover:text-[#3f3568]"
+                    className="group flex min-h-[46px] items-start justify-between gap-2 border-b border-black/[0.08] pb-2.5 text-[14px] font-bold leading-[19px] tracking-[-0.01em] text-[#111111] transition-colors hover:text-[#3f3568]"
                   >
                     <span className="line-clamp-2">{cat.title}</span>
                     <HoverArrow />
@@ -461,6 +461,168 @@ export function ServicesMegaMenu({
                 </motion.div>
                 ))
               )}
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export function AiMegaMenu({
+  open,
+  items,
+  loading = false,
+  onMouseEnter,
+  onMouseLeave,
+  onClose,
+}: {
+  open: boolean;
+  items: SimpleMenuItem[];
+  loading?: boolean;
+  onMouseEnter: () => void;
+  onMouseLeave: () => void;
+  onClose: () => void;
+}) {
+  const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="ai-mega-menu"
+          style={{ transformOrigin: "top center" }}
+          initial={
+            reduceMotion
+              ? { opacity: 0 }
+              : { opacity: 0, y: -12, scale: 0.985, filter: "blur(4px)" }
+          }
+          animate={
+            reduceMotion
+              ? { opacity: 1 }
+              : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+          }
+          exit={
+            reduceMotion
+              ? { opacity: 0 }
+              : { opacity: 0, y: -6, scale: 0.99, filter: "blur(2px)" }
+          }
+          transition={reduceMotion ? { duration: 0.1 } : PANEL_SPRING}
+          onMouseEnter={onMouseEnter}
+          onMouseLeave={() => {
+            setHoveredLabel(null);
+            onMouseLeave();
+          }}
+          className="pointer-events-none absolute inset-x-0 top-full z-50 hidden justify-center px-6 pt-3 md:flex"
+        >
+          <div
+            role="region"
+            aria-label="AI Services menu"
+            className="pointer-events-auto w-full max-w-[980px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-[270px_1fr]">
+              {/* Left Editorial Panel matching ProductsMegaMenu */}
+              <div className="flex flex-col justify-between border-b border-black/[0.06] bg-[#faf7f2] p-7 lg:border-b-0 lg:border-r">
+                <div>
+                  <h3 className="text-[22px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111]">
+                    AI Services
+                    <span className="font-serif-italic mt-0.5 block text-[23px] font-normal text-[#222222]">
+                      Built for the Agentic Era.
+                    </span>
+                  </h3>
+                  <p className="mt-3 text-[13px] leading-[20px] text-[#5c5f66]">
+                    Intelligent automation, AI agents, and custom copilots
+                    designed to transform workflows and scale your business.
+                  </p>
+                </div>
+
+                <div className="mt-6">
+                  <Link
+                    href="/ai"
+                    onClick={onClose}
+                    className="group inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-black/85"
+                  >
+                    <span>Explore All AI Services</span>
+                    <FaArrowRight className="size-3" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Right Dynamic AI Services Grid */}
+              <div
+                onMouseLeave={() => setHoveredLabel(null)}
+                className="grid max-h-[66vh] grid-cols-1 gap-2 overflow-y-auto bg-white p-5 sm:grid-cols-2"
+              >
+                {items.length === 0 && loading ? (
+                  Array.from({ length: 4 }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className="flex animate-pulse items-start gap-3.5 rounded-[14px] p-3.5"
+                    >
+                      <div className="flex-1 space-y-2">
+                        <div className="h-4 w-36 rounded bg-black/[0.08]" />
+                        <div className="h-3 w-full rounded bg-black/[0.05]" />
+                      </div>
+                    </div>
+                  ))
+                ) : items.length === 0 ? (
+                  <p className="col-span-full py-6 text-center text-[13.5px] text-[#6f6f6f]">
+                    No AI services available right now.
+                  </p>
+                ) : (
+                  items.map((item, idx) => {
+                    const isHovered = hoveredLabel === item.label;
+                    return (
+                      <motion.div
+                        key={`${item.href}-${idx}`}
+                        initial={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                        animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                        transition={{
+                          duration: 0.22,
+                          delay: reduceMotion ? 0 : Math.min(idx, 7) * 0.03,
+                          ease: SMOOTH_EASE,
+                        }}
+                        onMouseEnter={() => setHoveredLabel(item.label)}
+                        className="relative"
+                      >
+                        {isHovered && (
+                          <motion.span
+                            layoutId="ai-hover-card"
+                            transition={
+                              reduceMotion ? { duration: 0 } : HOVER_SPRING
+                            }
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 rounded-[14px] bg-[#f6f3ee]"
+                          />
+                        )}
+                        <Link
+                          href={item.href}
+                          onClick={onClose}
+                          className="group relative z-10 flex items-start gap-3.5 rounded-[14px] p-3.5"
+                        >
+                          <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-black/[0.06] bg-[#faf7f2] text-[12px] font-bold text-[#111111] shadow-2xs">
+                            {String(idx + 1).padStart(2, "0")}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="truncate text-[14px] font-bold leading-[19px] text-[#111111]">
+                                {item.label}
+                              </span>
+                              <HoverArrow />
+                            </div>
+                            {item.description && (
+                              <span className="mt-1 line-clamp-2 text-[12px] leading-[17px] text-[#6f6f6f]">
+                                {item.description}
+                              </span>
+                            )}
+                          </div>
+                        </Link>
+                      </motion.div>
+                    );
+                  })
+                )}
+              </div>
             </div>
           </div>
         </motion.div>

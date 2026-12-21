@@ -11,6 +11,7 @@ import {
 } from "@/apollo/actions";
 import { ActionPill } from "./ActionPill";
 import {
+  AiMegaMenu,
   AnchoredDropdown,
   MobileNavDrawer,
   ProductsMegaMenu,
@@ -67,7 +68,7 @@ export function Header() {
   const { data: servicesData, loading: loadingServices } = useAllServices();
   const { data: productsData, loading: loadingProducts } =
     useAllActiveProducts();
-  const { data: aiServicesData } = useAllAiServicesWeb();
+  const { data: aiServicesData, loading: loadingAi } = useAllAiServicesWeb();
 
   const aiMenuItems = useMemo(
     () => resolveAiMenuItems(aiServicesData?.getAllAiServicesWeb),
@@ -245,6 +246,7 @@ export function Header() {
 
                   <AnimatePresence>
                     {isActive &&
+                      item.key !== "ai" &&
                       item.key !== "services" &&
                       item.key !== "products" && (
                         <AnchoredDropdown
@@ -284,6 +286,14 @@ export function Header() {
             </button>
           </div>
         </div>
+        <AiMegaMenu
+          open={activeMenu === "ai"}
+          items={aiMenuItems}
+          loading={loadingAi}
+          onMouseEnter={() => openMenu("ai")}
+          onMouseLeave={scheduleClose}
+          onClose={() => setActiveMenu(null)}
+        />
         <ServicesMegaMenu
           open={activeMenu === "services"}
           categories={serviceCategories}

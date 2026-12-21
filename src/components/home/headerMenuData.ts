@@ -25,6 +25,7 @@ export const TOP_NAV_ITEMS: TopNavItem[] = [
 export interface SimpleMenuItem {
   label: string;
   href: string;
+  description?: string;
   external?: boolean;
 }
 
@@ -347,6 +348,10 @@ export function resolveAiMenuItems(
   return active.map((item) => ({
     label: item.badge?.trim() || item.title.trim(),
     href: `/ai/${item.slug}`,
+    description:
+      item.shortDescription?.trim() ||
+      item.heroDescription?.trim() ||
+      undefined,
   }));
 }
 

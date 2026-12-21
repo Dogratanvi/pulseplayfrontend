@@ -461,8 +461,8 @@ export function LineOfBusinessClient() {
                       </span>
                       <span
                         className={`relative flex size-[12px] shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${isReached
-                            ? "scale-110 border-[#111111] bg-[#111111] shadow-[0_0_0_5px_rgba(17,17,17,0.09)]"
-                            : "border-black/25 bg-white"
+                          ? "scale-110 border-[#111111] bg-[#111111] shadow-[0_0_0_5px_rgba(17,17,17,0.09)]"
+                          : "border-black/25 bg-white"
                           }`}
                       />
                     </div>
