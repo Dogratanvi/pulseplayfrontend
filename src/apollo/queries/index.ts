@@ -308,6 +308,7 @@ export interface CaseStudyClient {
   social?: ClientSocialWork | null;
   kpi?: {
     kpi?: boolean | null;
+    showOnHome?: boolean | null;
     list?: ClientKpiItem[] | null;
   } | null;
   caseStudySections?: {
@@ -344,6 +345,7 @@ export const ALL_CLIENTS_WEB = gql`
       year
       clientColorTheme
       landingDescription
+      projectDescription
       areas
       projectIndustry {
         value
@@ -359,6 +361,7 @@ export const ALL_CLIENTS_WEB = gql`
       }
       kpi {
         kpi
+        showOnHome
         list {
           heading
           number
@@ -391,6 +394,7 @@ export const SINGLE_CLIENT_BY_SLUG = gql`
       sliderImage
       projectDescription
       landingDescription
+      projectDescription
       areas
       location
       year
@@ -443,6 +447,7 @@ export const SINGLE_CLIENT_BY_SLUG = gql`
       }
       kpi {
         kpi
+        showOnHome
         list {
           heading
           number
@@ -1094,6 +1099,7 @@ export const SERVICES_WORK = gql`
       sliderImage
       clientColorTheme
       landingDescription
+      projectDescription
       areas
       projectIndustry {
         label
@@ -1103,6 +1109,7 @@ export const SERVICES_WORK = gql`
       }
       kpi {
         kpi
+        showOnHome
         list {
           heading
           number

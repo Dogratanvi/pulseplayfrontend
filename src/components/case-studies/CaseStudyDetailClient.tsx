@@ -225,11 +225,9 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
     stripHtml(client.landingDescription);
 
   const heroShowcaseImg = buildCdnUrl(
-    client.social?.mobile ||
-    client.website?.websiteImgLeft ||
-    client.website?.websiteImgRight ||
-    client.projectLogoTransparent ||
-    client.projectLogo
+    client.projectLogo ||
+    client.sliderImage ||
+    client.projectLogoTransparent
   );
 
   const kpis = client.kpi?.kpi !== false ? client.kpi?.list ?? [] : [];
@@ -428,34 +426,19 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
               aria-hidden="true"
               className="pointer-events-none absolute size-[340px] rounded-full bg-gradient-to-tr from-[#dff2ea]/70 via-[#eef5fb]/60 to-[#f7efe7]/70 blur-3xl"
             />
-            {client.social?.mobile ? (
-              <div className="relative z-10 w-[260px] overflow-hidden rounded-[40px] border-[8px] border-[#1a1a1a] bg-black shadow-2xl md:w-[280px]">
+            <div className="relative z-10 flex w-full max-w-[440px] items-center justify-center overflow-hidden rounded-[24px]">
+              {heroShowcaseImg ? (
                 <img
-                  src={buildCdnUrl(client.social.mobile)}
-                  alt={`${client.projectName} showcase`}
-                  className="aspect-[9/19] w-full object-cover"
+                  src={heroShowcaseImg}
+                  alt={`${client.projectName} feature image`}
+                  className="max-h-[420px] w-full rounded-[24px] object-contain"
                 />
-              </div>
-            ) : (
-              <div
-                className="relative z-10 flex aspect-[4/3] w-full max-w-[440px] items-center justify-center overflow-hidden rounded-[24px] border border-black/[0.06] bg-white p-10 shadow-[0_18px_50px_rgba(0,0,0,0.06)]"
-                style={{
-                  backgroundColor: client.clientColorTheme || "#ffffff",
-                }}
-              >
-                {heroShowcaseImg ? (
-                  <img
-                    src={heroShowcaseImg}
-                    alt={`${client.projectName} showcase`}
-                    className="max-h-full max-w-full object-contain"
-                  />
-                ) : (
-                  <span className="text-[24px] font-bold text-[#111111]">
-                    {client.projectName}
-                  </span>
-                )}
-              </div>
-            )}
+              ) : (
+                <span className="text-[24px] font-bold text-[#111111]">
+                  {client.projectName}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </section>

@@ -343,16 +343,13 @@ export function CaseStudiesListingClient() {
         ) : viewMode === "grid" ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredClients.map((client) => {
-              const hasBanner = Boolean(client.sliderImage?.trim());
               const cardImg = buildCdnUrl(
-                client.sliderImage ||
-                client.projectLogo ||
-                client.projectLogoTransparent
+                client.projectLogoTransparent || client.projectLogo
               );
               const industry = getClientIndustries(client)[0] || "Case Study";
               const desc =
-                stripHtml(client.landingDescription) ||
-                stripHtml(client.projectDescription);
+                stripHtml(client.projectDescription) ||
+                stripHtml(client.landingDescription);
 
               return (
                 <TiltCard
@@ -364,20 +361,12 @@ export function CaseStudiesListingClient() {
                     className="group flex h-full flex-col justify-between gap-4"
                   >
                     <div>
-                      <div
-                        className="relative flex aspect-[16/9.5] w-full items-center justify-center overflow-hidden rounded-[12px] bg-[#eae4d8]"
-                        style={{
-                          backgroundColor: client.clientColorTheme || "#eae4d8",
-                        }}
-                      >
+                      <div className="relative flex aspect-[16/9.5] w-full items-center justify-center overflow-hidden rounded-[12px] border border-black/[0.05] bg-white">
                         {cardImg ? (
                           <img
                             src={cardImg}
                             alt={client.projectName || "Case study"}
-                            className={`size-full transition-transform duration-500 group-hover:scale-105 ${hasBanner
-                              ? "object-cover"
-                              : "object-contain p-7"
-                              }`}
+                            className="size-full object-contain p-7 transition-transform duration-500 group-hover:scale-105"
                           />
                         ) : (
                           <span className="text-[18px] font-bold text-[#111218]">
@@ -417,14 +406,12 @@ export function CaseStudiesListingClient() {
           <div className="flex flex-col gap-4">
             {filteredClients.map((client) => {
               const cardImg = buildCdnUrl(
-                client.sliderImage ||
-                client.projectLogo ||
-                client.projectLogoTransparent
+                client.projectLogoTransparent || client.projectLogo
               );
               const industry = getClientIndustries(client)[0] || "Case Study";
               const desc =
-                stripHtml(client.landingDescription) ||
-                stripHtml(client.projectDescription);
+                stripHtml(client.projectDescription) ||
+                stripHtml(client.landingDescription);
 
               return (
                 <Link
@@ -433,12 +420,7 @@ export function CaseStudiesListingClient() {
                   className="group flex flex-col items-start justify-between gap-4 rounded-[20px] border border-[#e2dcd0] bg-white p-5 transition-all hover:shadow-[0_10px_28px_rgba(0,0,0,0.06)] sm:flex-row sm:items-center"
                 >
                   <div className="flex items-center gap-5">
-                    <div
-                      className="flex h-[76px] w-[120px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-[#e2dcd0]/60 p-2"
-                      style={{
-                        backgroundColor: client.clientColorTheme || "#eae4d8",
-                      }}
-                    >
+                    <div className="flex h-[76px] w-[120px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-[#e2dcd0]/60 bg-white p-2">
                       {cardImg ? (
                         <img
                           src={cardImg}

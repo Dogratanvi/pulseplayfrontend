@@ -129,19 +129,11 @@ function getColorLuminance(raw?: string | null): number | null {
   return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 }
 
-/** Pick an optimal plaque background so both white logos and dark/colored logos have crisp contrast. */
-function resolveLogoPlaqueBg(clientColorTheme?: string | null): {
+/** Default to a clean white plaque; pure-white logos are handled separately via pixel detection. */
+function resolveLogoPlaqueBg(_clientColorTheme?: string | null): {
   logoBgColor: string;
   isDarkLogoBg: boolean;
 } {
-  const lum = getColorLuminance(clientColorTheme);
-  // If clientColorTheme is dark/medium-dark in CMS, their transparent logo was designed for that dark background
-  if (lum !== null && lum < 0.48 && clientColorTheme?.trim()) {
-    return {
-      logoBgColor: clientColorTheme.trim(),
-      isDarkLogoBg: true,
-    };
-  }
   return {
     logoBgColor: "#ffffff",
     isDarkLogoBg: false,
@@ -290,7 +282,10 @@ export function CaseStudiesSection() {
 
   const caseStudies = useMemo<CaseStudyCard[]>(() => {
     const apiClients = (data?.getAllClientsWeb ?? []).filter(
-      (c) => c.status !== false && Boolean(c.slug?.trim())
+      (c) =>
+        c.status !== false &&
+        Boolean(c.slug?.trim()) &&
+        c.kpi?.showOnHome === true
     );
 
     if (apiClients.length === 0) {
@@ -317,8 +312,8 @@ export function CaseStudiesSection() {
       );
 
       const description =
-        stripHtml(client.landingDescription) ||
         stripHtml(client.projectDescription) ||
+        stripHtml(client.landingDescription) ||
         `Explore how PulsePlay Digital partnered with ${brand} to build scalable digital experiences and drive measurable business impact.`;
 
       return {
