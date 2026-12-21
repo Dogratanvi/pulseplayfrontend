@@ -64,7 +64,7 @@ export function FooterMountainScene({
     restDelta: 0.001,
   });
 
-  const wordY = useTransform(smoothProgress, [0, 1], ["85%", "0%"]);
+  const wordY = useTransform(smoothProgress, [0, 1], ["55%", "-8%"]);
   const wordOpacity = useTransform(smoothProgress, [0, 0.3, 1], [0.45, 0.92, 1]);
 
   const active = Boolean(reduceMotion || isMountInView);
@@ -92,7 +92,7 @@ export function FooterMountainScene({
         {/* Dhauladhar Mountain Range overlapping the lower wordmark (excess bottom tucked under z-30 bottom bar) */}
         <div
           ref={mountRef}
-          className="relative left-1/2 z-10 -mt-[4.6vw] w-[max(100%,780px)] -translate-x-1/2 md:-mb-[9vw] lg:-mb-[10vw]"
+          className="relative left-1/2 z-10 -mt-[1.4vw] w-[max(100%,780px)] -translate-x-1/2 md:-mb-[9vw] lg:-mb-[10vw]"
         >
           <img
             src="/images/dhauladhar.webp"
