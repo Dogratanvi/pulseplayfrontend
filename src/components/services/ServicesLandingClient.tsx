@@ -214,8 +214,8 @@ export function ServicesLandingClient({
                 "";
               const coverImg = buildCdnUrl(
                 service.servicesAvatar ||
-                  service.servicesCover ||
-                  service.servicesImg1
+                service.servicesCover ||
+                service.servicesImg1
               );
               const capabilityTags = (service.capabilities ?? [])
                 .map((c) => c.label?.trim())
@@ -374,7 +374,7 @@ export function ServicesLandingClient({
           >
             <h2 className="text-[#111111]">
               <span className="block text-[34px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[48px]">
-                From Strategy to Scale,
+                From Strategy to Scale.
               </span>
               <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
                 Every Move Matters.
@@ -414,20 +414,18 @@ export function ServicesLandingClient({
                     setActiveStep(idx);
                   }}
                   onMouseLeave={() => setIsProcessPaused(false)}
-                  className={`relative z-10 flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-all duration-200 hover:scale-105 ${
-                    isCurrent
+                  className={`relative z-10 flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-all duration-200 hover:scale-105 ${isCurrent
                       ? "border-[#111111] bg-[#111111] text-white shadow-[0_8px_20px_rgba(17,17,17,0.18)]"
                       : "border-black/[0.09] bg-white text-[#555860] shadow-[0_4px_12px_rgba(0,0,0,0.04)]"
-                  }`}
+                    }`}
                 >
                   <span
-                    className={`size-1.5 rounded-full transition-colors ${
-                      isCurrent
+                    className={`size-1.5 rounded-full transition-colors ${isCurrent
                         ? "bg-white"
                         : isReached
                           ? "bg-[#111111]"
                           : "bg-black/25"
-                    }`}
+                      }`}
                   />
                   <span>
                     {step.num} · {step.title}
@@ -460,11 +458,10 @@ export function ServicesLandingClient({
                   whileHover={reduceMotion ? undefined : { y: -5 }}
                   onMouseEnter={() => setActiveStep(idx)}
                   onClick={() => setActiveStep(idx)}
-                  className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[20px] border bg-gradient-to-br ${step.gradient} p-6 transition-all duration-300 md:p-7 ${
-                    isActive
+                  className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[20px] border bg-gradient-to-br ${step.gradient} p-6 transition-all duration-300 md:p-7 ${isActive
                       ? "border-[rgba(17,17,17,0.18)] shadow-[0_20px_44px_-16px_rgba(17,17,17,0.13)]"
                       : "border-[rgba(17,17,17,0.06)] hover:border-[rgba(17,17,17,0.14)] hover:shadow-[0_14px_32px_-14px_rgba(17,17,17,0.09)]"
-                  }`}
+                    }`}
                 >
                   <div>
                     <div className="flex items-center justify-between">
@@ -475,11 +472,10 @@ export function ServicesLandingClient({
                             : { scale: isActive ? 1.06 : 1 }
                         }
                         transition={{ duration: 0.3 }}
-                        className={`flex size-10 items-center justify-center rounded-full border transition-colors duration-300 ${
-                          isActive
+                        className={`flex size-10 items-center justify-center rounded-full border transition-colors duration-300 ${isActive
                             ? "border-[#111111] bg-[#111111] text-white shadow-[0_8px_18px_rgba(17,17,17,0.18)]"
                             : "border-black/[0.08] bg-white/85 text-[#111218]"
-                        }`}
+                          }`}
                       >
                         <ProcessStageIcon index={idx} />
                       </motion.div>

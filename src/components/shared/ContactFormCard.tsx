@@ -1,18 +1,43 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
 import {
   useAddContactusForm,
   useAllAiServicesWeb,
   useAllServices,
 } from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
+import { sortMainServices } from "@/lib/services";
+
+interface SubOption {
+  id: string;
+  label: string;
+  slug?: string;
+}
+
+interface CategoryOption {
+  key: string;
+  label: string;
+  slug?: string;
+  isAi?: boolean;
+  children: SubOption[];
+}
+
+const INPUT_CLASS =
+  "h-[44px] w-full rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] px-3.5 text-[14px] text-[#111111] placeholder:text-[#9a9da6] outline-none transition focus:border-[#111111] focus:bg-white";
 
 export function ContactFormCard() {
+  const pathname = usePathname();
+  const hasAutoSelectedRef = useRef(false);
+
   const [name, setName] = useState("");
+  const [website, setWebsite] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [enquiryFor, setEnquiryFor] = useState("");
+  const [subject, setSubject] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedInnerService, setSelectedInnerService] = useState("");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -25,25 +50,12 @@ export function ContactFormCard() {
   const { data: servicesData } = useAllServices();
   const { data: aiServicesData } = useAllAiServicesWeb();
 
-  const serviceOptions = useMemo(() => {
-    const seen = new Set<string>();
-    return (servicesData?.getAllServices ?? [])
-      .filter((s) => s.status !== false && s.servicesName?.trim())
-      .map((s) => ({
-        id: s.id,
-        label: s.servicesName!.trim(),
-      }))
-      .filter((item) => {
-        const key = item.label.toLowerCase();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-  }, [servicesData]);
+  const categoryOptions = useMemo<CategoryOption[]>(() => {
+    const categories: CategoryOption[] = [];
 
-  const aiServiceOptions = useMemo(() => {
-    const seen = new Set<string>();
-    return (aiServicesData?.getAllAiServicesWeb ?? [])
+    // 1. AI Services + its inner services
+    const aiSeen = new Set<string>();
+    const aiChildren: SubOption[] = (aiServicesData?.getAllAiServicesWeb ?? [])
       .filter(
         (item) =>
           item.status !== false && (item.badge?.trim() || item.title?.trim())
@@ -51,14 +63,126 @@ export function ContactFormCard() {
       .map((item) => ({
         id: item.id,
         label: item.badge?.trim() || item.title.trim(),
+        slug: item.slug?.trim().toLowerCase(),
       }))
       .filter((item) => {
         const key = item.label.toLowerCase();
-        if (seen.has(key)) return false;
-        seen.add(key);
+        if (aiSeen.has(key)) return false;
+        aiSeen.add(key);
         return true;
       });
-  }, [aiServicesData]);
+
+    if (aiChildren.length > 0) {
+      categories.push({
+        key: "ai",
+        label: "AI Services",
+        slug: "ai",
+        isAi: true,
+        children: aiChildren,
+      });
+    }
+
+    // 2. Parent services + their inner sub-services
+    const activeServices = (servicesData?.getAllServices ?? []).filter(
+      (s) => s.status !== false && s.servicesName?.trim()
+    );
+    const parentServices = sortMainServices(
+      activeServices.filter((s) => !s.parentCategory?.id)
+    );
+
+    parentServices.forEach((parent) => {
+      const seenChild = new Set<string>();
+      const children: SubOption[] = activeServices
+        .filter((s) => s.parentCategory?.id === parent.id)
+        .map((child) => ({
+          id: child.id,
+          label: child.servicesName!.trim(),
+          slug: child.slug?.trim().toLowerCase(),
+        }))
+        .filter((item) => {
+          const key = item.label.toLowerCase();
+          if (seenChild.has(key)) return false;
+          seenChild.add(key);
+          return true;
+        });
+
+      categories.push({
+        key: `service:${parent.id}`,
+        label: parent.servicesName!.trim(),
+        slug: parent.slug?.trim().toLowerCase(),
+        children,
+      });
+    });
+
+    return categories;
+  }, [servicesData, aiServicesData]);
+
+  // Reset auto-select guard when navigating between pages
+  useEffect(() => {
+    hasAutoSelectedRef.current = false;
+  }, [pathname]);
+
+  // Auto-select matching AI Service / Service / Sub-Service based on current URL
+  useEffect(() => {
+    if (!pathname || hasAutoSelectedRef.current || categoryOptions.length === 0) {
+      return;
+    }
+
+    const segments = pathname
+      .split("?")[0]
+      .split("/")
+      .filter(Boolean)
+      .map((s) => decodeURIComponent(s).toLowerCase());
+
+    if (segments[0] === "ai") {
+      const aiCat = categoryOptions.find((c) => c.isAi);
+      if (!aiCat) return;
+      const aiSlug = segments[1];
+      const matchedChild = aiSlug
+        ? aiCat.children.find((ch) => ch.slug === aiSlug)
+        : undefined;
+      setSelectedCategory(aiCat.key);
+      setSelectedInnerService(
+        matchedChild ? matchedChild.label : "All AI Services"
+      );
+      hasAutoSelectedRef.current = true;
+      return;
+    }
+
+    if (segments[0] === "services" && segments[1]) {
+      const parentSlug = segments[1];
+      const childSlug = segments[2];
+      const matchedParent = categoryOptions.find(
+        (c) => !c.isAi && c.slug === parentSlug
+      );
+      if (matchedParent) {
+        setSelectedCategory(matchedParent.key);
+        if (childSlug) {
+          const matchedChild = matchedParent.children.find(
+            (ch) => ch.slug === childSlug
+          );
+          setSelectedInnerService(
+            matchedChild
+              ? matchedChild.label
+              : `All ${matchedParent.label} Services`
+          );
+        } else {
+          setSelectedInnerService(`All ${matchedParent.label} Services`);
+        }
+        hasAutoSelectedRef.current = true;
+      }
+    }
+  }, [pathname, categoryOptions]);
+
+  const activeCategory = useMemo(
+    () => categoryOptions.find((cat) => cat.key === selectedCategory) ?? null,
+    [categoryOptions, selectedCategory]
+  );
+
+  const handleCategoryChange = (nextKey: string) => {
+    setSelectedCategory(nextKey);
+    setSelectedInnerService("");
+  };
 
   const handleContactSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -69,25 +193,30 @@ export function ContactFormCard() {
           ? window.localStorage.getItem("amxId") || undefined
           : undefined;
 
-      const isAi = enquiryFor.startsWith("ai:");
-      const selectedLabel = enquiryFor.replace(/^(ai|service):/, "").trim();
+      const composedMessage = subject.trim()
+        ? `Subject: ${subject.trim()}\n\n${message.trim()}`
+        : message.trim();
 
       await submitContact({
         variables: {
           name: name.trim(),
+          organization: website.trim() || undefined,
           email: email.trim(),
           phone: phone.trim(),
-          services: selectedLabel || undefined,
-          solutions: isAi ? selectedLabel : undefined,
-          message: message.trim(),
+          services: activeCategory?.label || undefined,
+          solutions: selectedInnerService.trim() || undefined,
+          message: composedMessage,
           amxId,
         },
       });
       setSubmitted(true);
       setName("");
+      setWebsite("");
       setEmail("");
       setPhone("");
-      setEnquiryFor("");
+      setSubject("");
+      setSelectedCategory("");
+      setSelectedInnerService("");
       setMessage("");
     } catch {
       // Handled via Apollo error state
@@ -100,6 +229,7 @@ export function ContactFormCard() {
         Get In Touch
       </h3>
       <form onSubmit={handleContactSubmit} className="flex flex-col gap-4">
+        {/* Row 1: Your Name | Website */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
             Your Name
@@ -109,23 +239,34 @@ export function ContactFormCard() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter your name"
-              className="h-[44px] rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] px-3.5 text-[14px] text-[#111111] placeholder:text-[#9a9da6] outline-none transition focus:border-[#111111] focus:bg-white"
+              className={INPUT_CLASS}
             />
           </label>
           <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
-            Work email
+            Website
+            <input
+              type="text"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              placeholder="https://yourbrand.com"
+              className={INPUT_CLASS}
+            />
+          </label>
+        </div>
+
+        {/* Row 2: Work Email | Phone */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
+            Work Email
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@brand.com"
-              className="h-[44px] rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] px-3.5 text-[14px] text-[#111111] placeholder:text-[#9a9da6] outline-none transition focus:border-[#111111] focus:bg-white"
+              className={INPUT_CLASS}
             />
           </label>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
             Phone
             <input
@@ -133,42 +274,85 @@ export function ContactFormCard() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Enter number"
-              className="h-[44px] rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] px-3.5 text-[14px] text-[#111111] placeholder:text-[#9a9da6] outline-none transition focus:border-[#111111] focus:bg-white"
+              className={INPUT_CLASS}
             />
-          </label>
-          <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
-            Subject
-            <select
-              value={enquiryFor}
-              onChange={(e) => setEnquiryFor(e.target.value)}
-              className="h-[44px] cursor-pointer rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] px-3.5 text-[14px] text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
-            >
-              <option value="">Your query</option>
-              {mounted && aiServiceOptions.length > 0 && (
-                <optgroup label="AI Services">
-                  {aiServiceOptions.map((item) => (
-                    <option key={`ai-${item.id}`} value={`ai:${item.label}`}>
-                      {item.label}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {mounted && serviceOptions.length > 0 && (
-                <optgroup label="Services">
-                  {serviceOptions.map((item) => (
-                    <option
-                      key={`service-${item.id}`}
-                      value={`service:${item.label}`}
-                    >
-                      {item.label}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
           </label>
         </div>
 
+        {/* Row 3: Subject */}
+        <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
+          Subject
+          <input
+            type="text"
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            placeholder="Enter subject"
+            className={INPUT_CLASS}
+          />
+        </label>
+
+        {/* Row 4: Service / AI Service -> Dynamic Inner Service */}
+        <div
+          className={`grid grid-cols-1 gap-4 ${
+            activeCategory && activeCategory.children.length > 0
+              ? "sm:grid-cols-2"
+              : ""
+          }`}
+        >
+          <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
+            Service / AI Service
+            <select
+              value={selectedCategory}
+              onChange={(e) => handleCategoryChange(e.target.value)}
+              className={`${INPUT_CLASS} cursor-pointer`}
+            >
+              <option value="">Your Query</option>
+              {mounted &&
+                categoryOptions.map((cat) => (
+                  <option key={cat.key} value={cat.key}>
+                    {cat.label}
+                  </option>
+                ))}
+            </select>
+          </label>
+
+          {activeCategory && activeCategory.children.length > 0 && (
+            <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
+              {activeCategory.isAi
+                ? "AI Service Detail"
+                : `${activeCategory.label} Detail`}
+              <select
+                value={selectedInnerService}
+                onChange={(e) => setSelectedInnerService(e.target.value)}
+                className={`${INPUT_CLASS} cursor-pointer`}
+              >
+                <option value="">
+                  {activeCategory.isAi
+                    ? "Select AI Service"
+                    : `Select ${activeCategory.label} Service`}
+                </option>
+                <option
+                  value={
+                    activeCategory.isAi
+                      ? "All AI Services"
+                      : `All ${activeCategory.label} Services`
+                  }
+                >
+                  {activeCategory.isAi
+                    ? "All AI Services"
+                    : `All ${activeCategory.label} Services`}
+                </option>
+                {activeCategory.children.map((child) => (
+                  <option key={child.id} value={child.label}>
+                    {child.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+
+        {/* Row 5: Message */}
         <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
           Message
           <textarea

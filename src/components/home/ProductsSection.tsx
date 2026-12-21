@@ -142,9 +142,9 @@ export function ProductsSection() {
         image:
           buildCdnUrl(
             p.heroSection?.image ||
-              p.image?.mobile ||
-              p.image?.dashBoard ||
-              p.image?.laptop
+            p.image?.mobile ||
+            p.image?.dashBoard ||
+            p.image?.laptop
           ) || FALLBACK_PRODUCTS[idx % FALLBACK_PRODUCTS.length].image,
         imageFit: "cover",
         href: `/products/${p.slug}`,
@@ -325,11 +325,10 @@ export function ProductsSection() {
                 <ImageReveal
                   src={product.image}
                   alt={product.title}
-                  className={`size-full transition-transform duration-700 ${
-                    product.imageFit === "contain"
-                      ? "object-contain p-2"
-                      : "object-cover"
-                  }`}
+                  className={`size-full transition-transform duration-700 ${product.imageFit === "contain"
+                    ? "object-contain p-2"
+                    : "object-cover"
+                    }`}
                 />
               </div>
             </article>

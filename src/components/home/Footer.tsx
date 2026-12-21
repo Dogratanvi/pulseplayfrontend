@@ -8,15 +8,12 @@ import {
   useAllServices,
   useNewsLetter,
 } from "@/apollo/actions";
-import { ActionPill } from "./ActionPill";
 import { openCookieSettings } from "@/lib/cookies";
 import { sortMainServices } from "@/lib/services";
 import {
   FooterMountainScene,
   type FooterOfficeLocation,
 } from "./FooterLocationsPushpin";
-import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
-import { Reveal } from "./Reveal";
 import { SOCIAL_LINKS } from "./SocialIcons";
 
 interface FooterLinkItem {
@@ -36,7 +33,6 @@ const COMPANY_SECTION: FooterSection = {
     { label: "About Us", href: "/about-us" },
     { label: "Lines of Businesses", href: "/about/line-of-business" },
     { label: "Team", href: "/team" },
-    { label: "Events", href: "/events" },
     { label: "Careers", href: "/careers" },
   ],
 };
@@ -54,21 +50,6 @@ const RESOURCES_SECTION: FooterSection = {
 
 const OFFICE_LOCATIONS: FooterOfficeLocation[] = [
   {
-    city: "Dubai",
-    accentColor: "#EC008C",
-    image: "/images/dubai.webp",
-    imageAlt: "Dubai skyline with Burj Khalifa and palm trees",
-    timeZone: "Asia/Dubai",
-    timeZoneLabel: "GST",
-    addressLines: [
-      "BCB2 511-SD01, Fifth Floor",
-      "Business Cluster, Building 2",
-      "Dubai CommerCity, UAE",
-    ],
-    phone: "+971 54 379 6055",
-    phoneHref: "tel:+971543796055",
-  },
-  {
     city: "Dharamshala",
     accentColor: "#e8432e",
     isHeadOffice: true,
@@ -84,6 +65,21 @@ const OFFICE_LOCATIONS: FooterOfficeLocation[] = [
     phone: "+91 91751 00108",
     phoneHref: "tel:+919175100108",
     email: "info@pulseplaydigital.com",
+  },
+  {
+    city: "Dubai",
+    accentColor: "#EC008C",
+    image: "/images/dubai.webp",
+    imageAlt: "Dubai skyline with Burj Khalifa and palm trees",
+    timeZone: "Asia/Dubai",
+    timeZoneLabel: "GST",
+    addressLines: [
+      "BCB2 511-SD01, Fifth Floor",
+      "Business Cluster, Building 2",
+      "Dubai CommerCity, UAE",
+    ],
+    phone: "+971 54 379 6055",
+    phoneHref: "tel:+971543796055",
   },
   {
     city: "Pune",
@@ -136,13 +132,12 @@ function normalizeTitle(val?: string | null): string {
   return (val ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-/** Assign sections into the exact 5-column layout shown in the reference screenshot. */
-function packIntoFiveColumns(
+/** Assign sections into the exact 3-row footer directory layout. */
+function packIntoThreeRows(
   aiSection: FooterSection | null,
   productsSection: FooterSection | null,
   serviceSections: FooterSection[]
-): FooterSection[][] {
-  const cols: FooterSection[][] = [[], [], [], [], []];
+): [FooterSection[], FooterSection[], FooterSection[]] {
   const used = new Set<string>();
 
   const take = (matcher: (title: string) => boolean): FooterSection | undefined => {
@@ -153,59 +148,50 @@ function packIntoFiveColumns(
     return found;
   };
 
-  // Column 1: AI & Digital Services, Social Media Marketing, Creative Design / Video
-  if (aiSection) cols[0].push(aiSection);
-  const social = take((t) => t.includes("social media"));
-  if (social) cols[0].push(social);
-  const creative = take(
-    (t) => t.includes("creative") || t.includes("video") || t.includes("story telling")
-  );
-  if (creative) cols[0].push(creative);
-
-  // Column 2: SEO / ASO / GEO, Performance Marketing, Content Marketing
+  // Row 1: AI Services, SEO/ASO/GEO, Social Media Marketing, Performance Marketing, Products
+  const row1: FooterSection[] = [];
+  if (aiSection) row1.push(aiSection);
   const seo = take((t) => t.includes("seo") || t.includes("aso") || t.includes("geo"));
-  if (seo) cols[1].push(seo);
+  if (seo) row1.push(seo);
+  const social = take((t) => t.includes("social media"));
+  if (social) row1.push(social);
   const perf = take((t) => t.includes("performance marketing"));
-  if (perf) cols[1].push(perf);
-  const content = take((t) => t.includes("content marketing"));
-  if (content) cols[1].push(content);
+  if (perf) row1.push(perf);
+  if (productsSection) row1.push(productsSection);
 
-  // Column 3: Digital, Technology & Growth Services, Products
+  // Row 2: Digital Technology, Quality Assurance, Creative Design/Video, Content Marketing, CRM & MarTech
+  const row2: FooterSection[] = [];
   const digitalTech = take(
     (t) =>
       t.includes("digital technology") ||
       t.includes("website design") ||
       t.includes("growth services")
   );
-  if (digitalTech) cols[2].push(digitalTech);
-  if (productsSection) cols[2].push(productsSection);
-
-  // Column 4: QA / Security Testing, CRM & MarTech
+  if (digitalTech) row2.push(digitalTech);
   const qa = take(
     (t) =>
       t.includes("quality assurance") ||
       t.includes("security testing") ||
       t.includes("qa")
   );
-  if (qa) cols[3].push(qa);
+  if (qa) row2.push(qa);
+  const creative = take(
+    (t) => t.includes("creative") || t.includes("video") || t.includes("story telling")
+  );
+  if (creative) row2.push(creative);
+  const content = take((t) => t.includes("content marketing"));
+  if (content) row2.push(content);
   const crm = take((t) => t.includes("crm") || t.includes("martech"));
-  if (crm) cols[3].push(crm);
+  if (crm) row2.push(crm);
 
-  // Distribute any remaining dynamic services evenly across Columns 0..3
+  // Append any remaining dynamic services to Row 2
   const remaining = serviceSections.filter((s) => !used.has(s.title));
-  remaining.forEach((sec) => {
-    const colWeights = [0, 1, 2, 3].map((idx) => ({
-      idx,
-      weight: cols[idx].reduce((sum, s) => sum + s.items.length + 2, 0),
-    }));
-    colWeights.sort((a, b) => a.weight - b.weight);
-    cols[colWeights[0].idx].push(sec);
-  });
+  row2.push(...remaining);
 
-  // Column 5: Company & Resources
-  cols[4].push(COMPANY_SECTION, RESOURCES_SECTION);
+  // Row 3: Company & Resources (Events only in Resources)
+  const row3: FooterSection[] = [COMPANY_SECTION, RESOURCES_SECTION];
 
-  return cols;
+  return [row1, row2, row3];
 }
 
 export function Footer() {
@@ -216,7 +202,7 @@ export function Footer() {
   const { data: productsData } = useAllActiveProducts();
   const { data: aiServicesData } = useAllAiServicesWeb();
 
-  const columns = useMemo<FooterSection[][]>(() => {
+  const rows = useMemo<[FooterSection[], FooterSection[], FooterSection[]]>(() => {
     // 1. AI & Digital Services
     const activeAi = sortByOrder(
       (aiServicesData?.getAllAiServicesWeb ?? []).filter(
@@ -279,7 +265,7 @@ export function Footer() {
       };
     });
 
-    return packIntoFiveColumns(aiSection, productsSection, serviceSections);
+    return packIntoThreeRows(aiSection, productsSection, serviceSections);
   }, [servicesData, productsData, aiServicesData]);
 
   const handleSubscribe = async (e: FormEvent<HTMLFormElement>) => {
@@ -327,36 +313,9 @@ export function Footer() {
         />
       </div>
 
-      {/* Top Content: Pre-footer CTA + Newsletter Card + 5-Column Menu */}
+      {/* Top Content: Newsletter Card + 3-Row Menu */}
       <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center gap-[44px] px-6 md:px-10">
-        {/* Pre-footer CTA */}
-        <Reveal
-          variant="up"
-          className="flex max-w-[820px] flex-col items-center gap-[16px] px-2 text-center md:gap-[20px] md:px-0"
-        >
-          <h2 className="text-[#111111]">
-            <AnimatedSplitText
-              text="Ready to Make Your Next Move?"
-              className="block text-[28px] font-bold leading-[1.15] sm:inline sm:text-[34px] md:text-[42px] xl:text-[48px]"
-            />{" "}
-            <InteractiveItalicText
-              delay={0.2}
-              className="font-serif-italic mt-1 block text-[30px] font-normal leading-[1.15] sm:mt-0 sm:inline sm:text-[36px] md:text-[44px] xl:text-[48px]"
-            >
-              Let&apos;s make it meaningful.
-            </InteractiveItalicText>
-          </h2>
-          <p className="text-[15px] font-normal leading-[25px] text-[#6f6f6f] sm:text-[16.5px] sm:leading-[27px] md:text-[18px] md:leading-[30px]">
-            Have an ambitious idea, a business challenge, or a vision for
-            what&apos;s next? Let&apos;s bring the right strategy, creativity,
-            technology, and AI together to turn it into reality.
-          </p>
-          <div className="flex items-center justify-center pt-[4px]">
-            <ActionPill href="/contact">Book a Strategy Call</ActionPill>
-          </div>
-        </Reveal>
-
-        {/* Horizontal Newsletter Banner Card matching Screenshot 2 */}
+        {/* Horizontal Newsletter Banner Card */}
         <div className="flex w-full max-w-[1160px] flex-col items-stretch justify-between gap-5 rounded-[22px] border border-white/95 bg-white/95 px-6 py-6 shadow-[0_18px_46px_-22px_rgba(17,17,17,0.12)] backdrop-blur-md lg:flex-row lg:items-center lg:gap-10 lg:px-9 lg:py-7">
           <div className="flex flex-1 flex-col gap-1.5 text-center lg:text-left">
             <p className="text-[#111111]">
@@ -415,12 +374,21 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Clean 5-Column Directory Menu matching Screenshot 2 */}
-        <div className="grid w-full max-w-[1160px] grid-cols-1 gap-x-8 gap-y-8 pt-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          {columns.map((col, colIdx) => (
-            <div key={colIdx} className="flex flex-col gap-7">
-              {col.map((sec) => (
-                <nav key={sec.title} aria-label={sec.title} className="flex flex-col gap-2.5">
+        {/* 3-Row Directory Menu */}
+        <div className="flex w-full max-w-[1160px] flex-col gap-10 pt-2">
+          {rows.map((row, rowIdx) => (
+            <div
+              key={rowIdx}
+              className={`grid w-full grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 ${
+                rowIdx === 2 ? "border-t border-black/[0.06] pt-8" : ""
+              }`}
+            >
+              {row.map((sec) => (
+                <nav
+                  key={sec.title}
+                  aria-label={sec.title}
+                  className="flex flex-col gap-2.5"
+                >
                   {sec.href ? (
                     <Link
                       href={sec.href}

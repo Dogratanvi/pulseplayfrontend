@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ActionPill } from "./ActionPill";
@@ -182,6 +182,126 @@ const INSIGHTS = [
 
 const TOPICS = ["Strategy", "Filming", "Editing", "Captions & posting"];
 
+// Shared smooth speed for BOTH written & video testimonial sliders (px/sec)
+const TESTIMONIAL_MARQUEE_SPEED = 38;
+
+function useDraggableMarquee({
+  direction = "left",
+  paused = false,
+  speedPxPerSec = TESTIMONIAL_MARQUEE_SPEED,
+}: {
+  direction?: "left" | "right";
+  paused?: boolean;
+  speedPxPerSec?: number;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const offsetRef = useRef(0);
+  const isHoveredRef = useRef(false);
+  const isDraggingRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragStartOffsetRef = useRef(0);
+  const didDragRef = useRef(false);
+  const pausedRef = useRef(paused);
+  const [isDragging, setIsDragging] = useState(false);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
+
+  useEffect(() => {
+    let rafId: number;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const track = trackRef.current;
+      if (track) {
+        const halfWidth = track.scrollWidth / 2;
+        if (halfWidth > 0) {
+          if (!isHoveredRef.current && !isDraggingRef.current && !pausedRef.current) {
+            const delta = speedPxPerSec * dt;
+            offsetRef.current += direction === "right" ? delta : -delta;
+          }
+
+          // Seamless modulo wrap in both drag directions
+          let x = offsetRef.current % halfWidth;
+          if (x > 0) x -= halfWidth;
+          offsetRef.current = x;
+
+          track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+        }
+      }
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [direction, speedPxPerSec]);
+
+  const handlePointerEnter = () => {
+    isHoveredRef.current = true;
+  };
+
+  const handlePointerLeave = () => {
+    isHoveredRef.current = false;
+    if (isDraggingRef.current) {
+      isDraggingRef.current = false;
+      setIsDragging(false);
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Allow direct interactions inside iframes/video controls
+    const target = e.target as HTMLElement;
+    if (target.closest("video, iframe")) return;
+    isDraggingRef.current = true;
+    didDragRef.current = false;
+    dragStartXRef.current = e.clientX;
+    dragStartOffsetRef.current = offsetRef.current;
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return;
+    const dx = e.clientX - dragStartXRef.current;
+    if (Math.abs(dx) > 6) {
+      didDragRef.current = true;
+    }
+    offsetRef.current = dragStartOffsetRef.current + dx;
+  };
+
+  const endDrag = () => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    setIsDragging(false);
+  };
+
+  const handleClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (didDragRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      didDragRef.current = false;
+    }
+  };
+
+  return {
+    trackRef,
+    isDragging,
+    containerProps: {
+      onPointerEnter: handlePointerEnter,
+      onPointerLeave: handlePointerLeave,
+      onPointerDown: handlePointerDown,
+      onPointerMove: handlePointerMove,
+      onPointerUp: endDrag,
+      onPointerCancel: endDrag,
+      onClickCapture: handleClickCapture,
+    },
+  };
+}
+
 function VideoSliderRow({
   rowId,
   items,
@@ -205,12 +325,22 @@ function VideoSliderRow({
   const baseItems = Array.from({ length: repeatCount }, () => items).flat();
   const trackItems = [...baseItems, ...baseItems];
 
+  const { trackRef, isDragging, containerProps } = useDraggableMarquee({
+    direction,
+    paused: isVideoPlaying,
+    speedPxPerSec: TESTIMONIAL_MARQUEE_SPEED,
+  });
+
   return (
-    <div className="group flex w-full overflow-hidden">
+    <div
+      {...containerProps}
+      className={`flex w-full select-none overflow-hidden touch-pan-y ${
+        isDragging ? "cursor-grabbing" : "cursor-grab"
+      }`}
+    >
       <div
-        style={isVideoPlaying ? { animationPlayState: "paused" } : undefined}
-        className={`flex w-max shrink-0 gap-[16px] pr-[16px] group-hover:[animation-play-state:paused] ${direction === "right" ? "animate-marquee-reverse" : "animate-marquee"
-          }`}
+        ref={trackRef}
+        className="flex w-max shrink-0 gap-[16px] pr-[16px] will-change-transform"
       >
         {trackItems.map((person, idx) => {
           const cardId = `${rowId}-${idx}`;
@@ -319,16 +449,23 @@ function WrittenSlider({
   // Keep total track width under Chrome's GPU texture limit so text never blanks out during animation
   const visibleItems = items.slice(0, 12);
   const trackItems = [...visibleItems, ...visibleItems];
-  const durationSeconds = Math.max(90, visibleItems.length * 10);
+
+  const { trackRef, isDragging, containerProps } = useDraggableMarquee({
+    direction: "left",
+    paused: isPaused,
+    speedPxPerSec: TESTIMONIAL_MARQUEE_SPEED,
+  });
 
   return (
-    <div className="group flex w-full overflow-hidden py-7">
+    <div
+      {...containerProps}
+      className={`flex w-full select-none overflow-hidden py-7 touch-pan-y ${
+        isDragging ? "cursor-grabbing" : "cursor-grab"
+      }`}
+    >
       <div
-        style={{
-          animationDuration: `${durationSeconds}s`,
-          ...(isPaused ? { animationPlayState: "paused" } : {}),
-        }}
-        className="animate-marquee flex w-max shrink-0 gap-[26px] pr-[26px] group-hover:[animation-play-state:paused]"
+        ref={trackRef}
+        className="flex w-max shrink-0 gap-[26px] pr-[26px] will-change-transform"
       >
         {trackItems.map((item, idx) => {
           const note = HOME_STICKY_PALETTE[idx % HOME_STICKY_PALETTE.length];

@@ -4,6 +4,8 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { useLogoSlider } from "@/apollo/actions";
 import type { LogoSliderItem } from "@/apollo/queries";
+import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ActionPill } from "./ActionPill";
 import { Reveal } from "./Reveal";
 
@@ -71,6 +73,12 @@ function LogoRow({
               alt={logo.name}
               className="max-h-[48px] max-w-full object-contain opacity-75 grayscale transition-all duration-200 group-hover/logo:opacity-100 group-hover/logo:grayscale-0 md:max-h-[54px]"
             />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-1.5 -right-1.5 flex size-[24px] scale-75 items-center justify-center rounded-full bg-[#111111] text-white opacity-0 shadow-sm transition-all duration-200 group-hover/logo:scale-100 group-hover/logo:opacity-100"
+            >
+              <FontAwesomeIcon icon={faArrowRight} className="size-2.5" />
+            </span>
           </Link>
         ))}
       </div>

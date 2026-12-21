@@ -308,8 +308,8 @@ export function CaseStudiesSection() {
       // Prefer primary full-color / transparent brand logo over faint B&W marquee silhouette
       const logo = buildCdnUrl(
         client.projectLogoTransparent ||
-          client.projectLogo ||
-          client.blackAndWhiteLogo?.logo
+        client.projectLogo ||
+        client.blackAndWhiteLogo?.logo
       );
 
       const { logoBgColor, isDarkLogoBg } = resolveLogoPlaqueBg(
@@ -512,7 +512,7 @@ export function CaseStudiesSection() {
         >
           <h2 id="case-studies-heading" className="text-[#111111]">
             <AnimatedSplitText
-              text="Beyond the Brief,"
+              text="Beyond the Brief."
               className="block text-[34px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[46px]"
             />
             <InteractiveItalicText
@@ -665,11 +665,10 @@ export function CaseStudiesSection() {
                         {showLogo ? (
                           <div
                             style={{ backgroundColor: effectiveLogoBg }}
-                            className={`inline-flex min-h-[56px] max-w-[240px] items-center justify-center rounded-[14px] px-4 py-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.06)] sm:min-h-[62px] ${
-                              useDarkPlaque
-                                ? "border border-white/15"
-                                : "border border-black/[0.06]"
-                            }`}
+                            className={`inline-flex min-h-[56px] max-w-[240px] items-center justify-center rounded-[14px] px-4 py-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.06)] sm:min-h-[62px] ${useDarkPlaque
+                              ? "border border-white/15"
+                              : "border border-black/[0.06]"
+                              }`}
                           >
                             <img
                               src={cs.logo}
@@ -762,11 +761,10 @@ export function CaseStudiesSection() {
                     {showLogo ? (
                       <div
                         style={{ backgroundColor: effectiveLogoBg }}
-                        className={`inline-flex min-h-[48px] max-w-[195px] items-center justify-center rounded-[12px] px-3.5 py-2 shadow-[0_3px_10px_rgba(0,0,0,0.05)] ${
-                          useDarkPlaque
-                            ? "border border-white/15"
-                            : "border border-black/[0.06]"
-                        }`}
+                        className={`inline-flex min-h-[48px] max-w-[195px] items-center justify-center rounded-[12px] px-3.5 py-2 shadow-[0_3px_10px_rgba(0,0,0,0.05)] ${useDarkPlaque
+                          ? "border border-white/15"
+                          : "border border-black/[0.06]"
+                          }`}
                       >
                         <img
                           src={cs.logo}
@@ -849,11 +847,10 @@ export function CaseStudiesSection() {
                   type="button"
                   aria-label={`Highlight ${cs.brand} case study`}
                   onClick={() => setActiveIndex(dotIdx)}
-                  className={`h-[5px] cursor-pointer rounded-full transition-all duration-300 ${
-                    isCurrent
-                      ? "w-[26px] bg-[#1e1e1e]"
-                      : "w-[5px] bg-[#1e1e1e]/40 hover:bg-[#1e1e1e]/70"
-                  }`}
+                  className={`h-[5px] cursor-pointer rounded-full transition-all duration-300 ${isCurrent
+                    ? "w-[26px] bg-[#1e1e1e]"
+                    : "w-[5px] bg-[#1e1e1e]/40 hover:bg-[#1e1e1e]/70"
+                    }`}
                 />
               );
             })}

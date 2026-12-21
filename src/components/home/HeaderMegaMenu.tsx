@@ -371,8 +371,8 @@ export function ServicesMegaMenu({
             <div
               onMouseLeave={() => setHoveredKey(null)}
               className={`grid max-h-[70vh] overflow-y-auto ${categories.length === 0 && loading
-                  ? "grid-cols-2 lg:grid-cols-4"
-                  : colClass
+                ? "grid-cols-2 lg:grid-cols-4"
+                : colClass
                 } gap-x-6 gap-y-5 bg-white px-6 py-5`}
             >
               {categories.length === 0 && loading ? (
@@ -553,7 +553,7 @@ export function AiMegaMenu({
                     onClick={onClose}
                     className="group inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-black/85"
                   >
-                    <span>Explore All AI Services</span>
+                    <span>Explore AI Services</span>
                     <FaArrowRight className="size-3" />
                   </Link>
                 </div>
@@ -698,7 +698,7 @@ export function ProductsMegaMenu({
               <div className="flex flex-col justify-between border-b border-black/[0.06] bg-[#faf7f2] p-7 lg:border-b-0 lg:border-r">
                 <div>
                   <h3 className="text-[22px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111]">
-                    Products
+                    Products.
                     <span className="font-serif-italic mt-0.5 block text-[23px] font-normal text-[#222222]">
                       For an Intelligent World.
                     </span>

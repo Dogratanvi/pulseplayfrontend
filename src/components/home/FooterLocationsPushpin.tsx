@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useInView,
+  useMotionTemplate,
+  useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -79,95 +81,273 @@ function OfficeAnalogClock({
 
   return (
     <div
-      className="flex shrink-0 flex-col items-end gap-0.5"
+      className="flex shrink-0 flex-col items-center gap-1"
       title={parts ? `${parts.formatted} (${timeZoneLabel})` : timeZoneLabel}
     >
       <svg
-        width={40}
-        height={40}
-        viewBox="0 0 48 48"
+        width={52}
+        height={50}
+        viewBox="0 0 56 54"
         aria-label={
           parts
             ? `Local time ${parts.formatted} ${timeZoneLabel}`
             : `Local clock ${timeZoneLabel}`
         }
-        className="block rounded-full shadow-[0_2px_8px_-2px_rgba(17,24,39,0.16)]"
+        className="block drop-shadow-[0_4px_10px_rgba(17,24,39,0.18)]"
       >
+        {/* Minimal wristwatch crown on 3 o'clock side */}
+        <rect x="49.5" y="24" width="3.5" height="6" rx="1.2" fill="#1f2937" />
+        <rect x="48" y="25.2" width="2" height="3.6" fill="#4b5563" />
+
+        {/* Outer sculpted dark bezel */}
+        <circle cx="26" cy="27" r="23.5" fill="#111827" />
         <circle
-          cx="24"
-          cy="24"
-          r="22.5"
-          fill="#f8fafc"
-          stroke="rgba(17,24,39,0.12)"
-          strokeWidth="1.5"
+          cx="26"
+          cy="27"
+          r="21"
+          fill="#ffffff"
+          stroke="rgba(255,255,255,0.28)"
+          strokeWidth="1"
+        />
+        {/* Subtle inner chapter ring */}
+        <circle
+          cx="26"
+          cy="27"
+          r="19.2"
+          fill="none"
+          stroke="rgba(17,24,39,0.08)"
+          strokeWidth="0.75"
         />
 
-        {/* 12 hour tick marks */}
+        {/* 12 crisp hour markers (skip 12, 3, 6, 9 where bold numerals sit) */}
         {Array.from({ length: 12 }).map((_, i) => {
-          const isMajor = i % 3 === 0;
+          if (i % 3 === 0) return null;
           return (
             <line
               key={i}
-              x1="24"
-              y1={isMajor ? 4.5 : 5.5}
-              x2="24"
-              y2={isMajor ? 8.5 : 7.5}
-              stroke={isMajor ? "#111827" : "rgba(17,24,39,0.35)"}
-              strokeWidth={isMajor ? 1.7 : 1}
+              x1="26"
+              y1="9"
+              x2="26"
+              y2="11.6"
+              stroke="rgba(17,24,39,0.45)"
+              strokeWidth="1.2"
               strokeLinecap="round"
-              transform={`rotate(${i * 30} 24 24)`}
+              transform={`rotate(${i * 30} 26 27)`}
             />
           );
         })}
 
+        {/* Bold cardinal numerals */}
+        <text
+          x="26"
+          y="14.2"
+          textAnchor="middle"
+          fontSize="6.4"
+          fontWeight="800"
+          fill="#111827"
+          fontFamily="ui-sans-serif, system-ui, sans-serif"
+        >
+          12
+        </text>
+        <text
+          x="40.8"
+          y="29.3"
+          textAnchor="middle"
+          fontSize="6.4"
+          fontWeight="800"
+          fill="#111827"
+          fontFamily="ui-sans-serif, system-ui, sans-serif"
+        >
+          3
+        </text>
+        <text
+          x="26"
+          y="44.2"
+          textAnchor="middle"
+          fontSize="6.4"
+          fontWeight="800"
+          fill="#111827"
+          fontFamily="ui-sans-serif, system-ui, sans-serif"
+        >
+          6
+        </text>
+        <text
+          x="11.2"
+          y="29.3"
+          textAnchor="middle"
+          fontSize="6.4"
+          fontWeight="800"
+          fill="#111827"
+          fontFamily="ui-sans-serif, system-ui, sans-serif"
+        >
+          9
+        </text>
+
         {parts && (
           <>
-            {/* Hour hand */}
-            <line
-              x1="24"
-              y1="24"
-              x2="24"
-              y2="13.5"
-              stroke="#111827"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              transform={`rotate(${hourAngle} 24 24)`}
-            />
+            {/* Tapered hour hand */}
+            <g transform={`rotate(${hourAngle} 26 27)`}>
+              <path
+                d="M24.6 28.5 L25.3 16.5 L26 15.4 L26.7 16.5 L27.4 28.5 Z"
+                fill="#111827"
+              />
+            </g>
 
-            {/* Minute hand */}
-            <line
-              x1="24"
-              y1="24"
-              x2="24"
-              y2="9.5"
-              stroke="#111827"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              transform={`rotate(${minuteAngle} 24 24)`}
-            />
+            {/* Tapered minute hand */}
+            <g transform={`rotate(${minuteAngle} 26 27)`}>
+              <path
+                d="M25.1 29 L25.55 12.6 L26 11.4 L26.45 12.6 L26.9 29 Z"
+                fill="#111827"
+              />
+            </g>
 
-            {/* Second hand */}
-            <line
-              x1="24"
-              y1="27"
-              x2="24"
-              y2="8"
-              stroke="#e8432e"
-              strokeWidth="1"
-              strokeLinecap="round"
-              transform={`rotate(${secondAngle} 24 24)`}
-            />
+            {/* Coral-red sweeping second hand with counterweight */}
+            <g transform={`rotate(${secondAngle} 26 27)`}>
+              <line
+                x1="26"
+                y1="32"
+                x2="26"
+                y2="10.2"
+                stroke="#e8432e"
+                strokeWidth="1.05"
+                strokeLinecap="round"
+              />
+              <circle cx="26" cy="31.5" r="1.15" fill="#e8432e" />
+            </g>
           </>
         )}
 
-        <circle cx="24" cy="24" r="2" fill="#e8432e" />
-        <circle cx="24" cy="24" r="0.8" fill="#ffffff" />
+        {/* Center pinion cap */}
+        <circle cx="26" cy="27" r="2.2" fill="#e8432e" />
+        <circle cx="26" cy="27" r="0.9" fill="#ffffff" />
       </svg>
 
-      <span className="whitespace-nowrap text-[10px] font-semibold leading-none tracking-[0.02em] text-[#555860] tabular-nums">
-        {parts ? parts.formatted : `--:--`} {timeZoneLabel}
+      {/* High-contrast live time pill badge */}
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#111827] px-2 py-[3px] text-[10px] font-bold leading-none tracking-[0.02em] text-white shadow-[0_2px_6px_rgba(17,24,39,0.2)] tabular-nums">
+        {parts ? parts.formatted : "--:--"}
+        <span className="text-[8.5px] font-semibold text-white/75">
+          {timeZoneLabel}
+        </span>
       </span>
     </div>
+  );
+}
+
+const BRAND_GRADIENT =
+  "linear-gradient(100deg, #00BDF2 0%, #EC008C 22%, #9956A2 44%, #00A651 68%, #184898 86%, #00BDF2 100%)";
+
+function InteractiveFooterWordmark({
+  wordY,
+  wordOpacity,
+  reduceMotion,
+}: {
+  wordY: ReturnType<typeof useTransform<number, string>>;
+  wordOpacity: ReturnType<typeof useTransform<number, number>>;
+  reduceMotion: boolean | null;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const cursorX = useMotionValue(0);
+  const cursorY = useMotionValue(0);
+  const revealSize = useMotionValue(0);
+
+  const smoothX = useSpring(cursorX, { stiffness: 160, damping: 24, mass: 0.45 });
+  const smoothY = useSpring(cursorY, { stiffness: 160, damping: 24, mass: 0.45 });
+  const smoothSize = useSpring(revealSize, { stiffness: 110, damping: 20, mass: 0.55 });
+
+  // Tight glowing circle spotlight showing the brand gradient only around the cursor
+  const colorMask = useMotionTemplate`radial-gradient(circle ${smoothSize}px at ${smoothX}px ${smoothY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.95) 42%, rgba(0,0,0,0.4) 74%, rgba(0,0,0,0) 100%)`;
+  const circleHaloBg = useMotionTemplate`radial-gradient(circle at ${smoothX}px ${smoothY}px, rgba(236,0,140,0.18) 0%, rgba(0,189,242,0.14) 38%, rgba(0,166,81,0.08) 64%, rgba(0,0,0,0) 100%)`;
+
+  useEffect(() => {
+    revealSize.set(isHovered ? 240 : 0);
+  }, [isHovered, revealSize]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion || !wrapRef.current) return;
+    const rect = wrapRef.current.getBoundingClientRect();
+    cursorX.set(e.clientX - rect.left);
+    cursorY.set(e.clientY - rect.top);
+  };
+
+  const wordmarkTextClass =
+    "pb-[0.22em] text-center text-[8.8vw] font-extrabold leading-[1] tracking-[-0.055em] whitespace-nowrap";
+
+  return (
+    <motion.div
+      ref={wrapRef}
+      onPointerEnter={(e) => {
+        if (wrapRef.current) {
+          const rect = wrapRef.current.getBoundingClientRect();
+          cursorX.jump(e.clientX - rect.left);
+          cursorY.jump(e.clientY - rect.top);
+        }
+        setIsHovered(true);
+      }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => setIsHovered(false)}
+      style={
+        reduceMotion
+          ? undefined
+          : {
+              y: wordY,
+              opacity: wordOpacity,
+            }
+      }
+      className="relative z-0 mx-auto -mb-[0.22em] w-fit cursor-default select-none px-4"
+    >
+      {/* Subtle circular ambient halo/shadow following cursor behind the letters */}
+      {!reduceMotion && (
+        <motion.div
+          aria-hidden="true"
+          style={{
+            background: circleHaloBg,
+            opacity: isHovered ? 1 : 0,
+          }}
+          className="pointer-events-none absolute -inset-x-10 -inset-y-6 rounded-full blur-2xl transition-opacity duration-300"
+        />
+      )}
+
+      {/* Base crisp white wordmark (always visible) */}
+      <p
+        aria-hidden="true"
+        className={`${wordmarkTextClass} text-white [text-shadow:0_10px_42px_rgba(17,17,17,0.16)]`}
+      >
+        PulsePlay Digital
+      </p>
+
+      {/* Circle-masked PulsePlay Digital brand gradient reveal on hover */}
+      <motion.p
+        aria-hidden="true"
+        animate={
+          isHovered && !reduceMotion
+            ? { backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }
+            : { backgroundPosition: "0% 50%" }
+        }
+        transition={
+          isHovered && !reduceMotion
+            ? { duration: 4.5, ease: "easeInOut", repeat: Infinity }
+            : { duration: 0.4 }
+        }
+        style={{
+          backgroundImage: BRAND_GRADIENT,
+          backgroundSize: "200% 100%",
+          WebkitBackgroundClip: "text",
+          backgroundClip: "text",
+          color: "transparent",
+          ...(reduceMotion
+            ? { opacity: isHovered ? 1 : 0, transition: "opacity 350ms ease" }
+            : {
+                WebkitMaskImage: colorMask,
+                maskImage: colorMask,
+              }),
+        }}
+        className={`pointer-events-none absolute inset-0 px-4 ${wordmarkTextClass}`}
+      >
+        PulsePlay Digital
+      </motion.p>
+    </motion.div>
   );
 }
 
@@ -224,25 +404,16 @@ export function FooterMountainScene({
       {/* Compact Wordmark + Swappable Panoramic Location Scene */}
       <div className="relative w-full pt-4 sm:pt-6 md:pt-8">
         {/* Giant white wordmark rising behind the active location silhouette */}
-        <motion.p
-          aria-hidden="true"
-          style={
-            reduceMotion
-              ? undefined
-              : {
-                  y: wordY,
-                  opacity: wordOpacity,
-                }
-          }
-          className="pointer-events-none relative z-0 select-none text-center text-[8.8vw] font-extrabold leading-[1] tracking-[-0.055em] whitespace-nowrap text-white [text-shadow:0_10px_42px_rgba(17,17,17,0.16)]"
-        >
-          PulsePlay Digital
-        </motion.p>
+        <InteractiveFooterWordmark
+          wordY={wordY}
+          wordOpacity={wordOpacity}
+          reduceMotion={reduceMotion}
+        />
 
-        {/* Crossfading panoramic image stack — all preloaded in DOM for instant hover transitions */}
+        {/* Crossfading panoramic image stack — pointer-events-none lets upper wordmark stay hoverable through transparent sky */}
         <div
           ref={mountRef}
-          className="relative left-1/2 z-10 -mt-[1.4vw] w-[max(100%,780px)] -translate-x-1/2 md:-mb-[9vw] lg:-mb-[10vw]"
+          className="pointer-events-none relative left-1/2 z-10 -mt-[1.4vw] w-[max(100%,780px)] -translate-x-1/2 md:-mb-[9vw] lg:-mb-[10vw]"
         >
           <div className="relative aspect-[1920/887] w-full overflow-hidden">
             {offices.map((office) => {
@@ -276,7 +447,7 @@ export function FooterMountainScene({
           <div className="pointer-events-none relative z-20 hidden w-full px-6 md:absolute md:inset-x-0 md:bottom-[calc(9vw+20px)] md:block lg:bottom-[calc(10vw+22px)]">
             <div
               onMouseLeave={() => setHoveredCity(null)}
-              className="pointer-events-auto mx-auto grid max-w-[1160px] grid-cols-[1fr_1.28fr_1fr_1fr] items-end gap-3.5"
+              className="pointer-events-auto mx-auto grid max-w-[1160px] grid-cols-[1.28fr_1fr_1fr_1fr] items-end gap-3.5"
             >
               {offices.map((office, idx) => {
                 const isHq = Boolean(office.isHeadOffice);
