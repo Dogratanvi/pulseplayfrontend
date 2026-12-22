@@ -464,6 +464,13 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                         </p>
                       ))}
 
+                    {card.tableHtml?.trim() && (
+                      <div
+                        className="mt-5 overflow-x-auto rounded-[12px] border border-black/[0.08] bg-white [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-[13.5px] [&_tbody_tr]:border-t [&_tbody_tr]:border-black/[0.06] [&_tbody_tr:hover]:bg-[#faf8f4] [&_td]:px-4 [&_td]:py-3 [&_td]:align-top [&_td]:text-[#3a3c42] [&_th]:bg-[#f7f4ee] [&_th]:px-4 [&_th]:py-3 [&_th]:font-semibold [&_th]:text-[#111218] [&_thead_tr]:border-b [&_thead_tr]:border-black/[0.08]"
+                        dangerouslySetInnerHTML={{ __html: card.tableHtml }}
+                      />
+                    )}
+
                     {cardTags.length > 0 && (
                       <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
                         {cardTags.map((tag, tIdx) => (

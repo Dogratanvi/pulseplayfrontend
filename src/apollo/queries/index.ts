@@ -1134,6 +1134,7 @@ export interface ProductHeroSection {
 export interface ProductCardItem {
   title?: string | null;
   description?: string | null;
+  tableHtml?: string | null;
   tags?: (string | null)[] | null;
   link?: string | null;
   bgColor?: string | null;
@@ -1339,6 +1340,7 @@ const PRODUCT_FIELDS = `
     list {
       title
       description
+      tableHtml
       tags
       link
       bgColor
