@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLogoSlider } from "@/apollo/actions";
 import type { LogoSliderItem } from "@/apollo/queries";
@@ -33,19 +33,20 @@ function mapSliderItems(items?: LogoSliderItem[] | null): ResolvedLogo[] {
       id: item.clientId,
       name: item.projectName?.trim() || item.slug?.trim() || "Client",
       src: buildCdnUrl(item.logo!.trim()),
-      href:
-        item.status && item.slug
-          ? `/case-studies/${item.slug}`
-          : "/case-studies",
+      href: item.slug?.trim()
+        ? `/case-studies/${item.slug.trim()}`
+        : "/case-studies",
     }));
 }
 
 function LogoRow({
   logos,
   direction = "left",
+  isPaused = false,
 }: {
   logos: ResolvedLogo[];
   direction?: "left" | "right";
+  isPaused?: boolean;
 }) {
   // Repeat each half enough times so -50% loops seamlessly on wide 1920px+ screens
   const repeatPerHalf = Math.max(2, Math.ceil(10 / logos.length));
@@ -55,11 +56,15 @@ function LogoRow({
   const durationSeconds = Math.max(45, Math.round(halfTrack.length * 4.5));
 
   return (
-    <div className="group flex h-[96px] w-full items-center overflow-hidden md:h-[116px]">
+    <div className="flex h-[96px] w-full items-center overflow-hidden md:h-[116px]">
       <div
-        style={{ animationDuration: `${durationSeconds}s` }}
-        className={`flex w-max shrink-0 items-center gap-10 pr-10 group-hover:[animation-play-state:paused] md:gap-14 md:pr-14 ${direction === "right" ? "animate-marquee-reverse" : "animate-marquee"
-          }`}
+        style={{
+          animationDuration: `${durationSeconds}s`,
+          animationPlayState: isPaused ? "paused" : "running",
+        }}
+        className={`flex w-max shrink-0 items-center gap-10 pr-10 md:gap-14 md:pr-14 ${
+          direction === "right" ? "animate-marquee-reverse" : "animate-marquee"
+        }`}
       >
         {trackItems.map((logo, idx) => (
           <Link
@@ -88,6 +93,7 @@ function LogoRow({
 
 export function ClientsMarquee() {
   const { data } = useLogoSlider();
+  const [isPaused, setIsPaused] = useState(false);
 
   const configuredRows = useMemo(() => {
     const slider = data?.getLogoSlider;
@@ -112,12 +118,17 @@ export function ClientsMarquee() {
       className="relative flex w-full flex-col items-center gap-[40px] overflow-hidden bg-white py-[40px]"
     >
       {configuredRows.length > 0 && (
-        <div className="relative flex w-full max-w-[1920px] flex-col items-center">
+        <div
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          className="relative flex w-full max-w-[1920px] flex-col items-center"
+        >
           {configuredRows.map((row) => (
             <LogoRow
               key={row.key}
               logos={row.logos}
               direction={row.direction}
+              isPaused={isPaused}
             />
           ))}
 

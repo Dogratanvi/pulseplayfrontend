@@ -1737,8 +1737,8 @@ export function AboutUsClient() {
       {/* 3. Values Section (Scroll-Driven 5 P's with Home Page Theme Colors) */}
       <ValuesScrollSection />
 
-      {/* 4. Approach — SAMRAF Digital Framework */}
-      <SamrafScrollSection />
+      {/* 4. Approach — SAMRAF Digital Framework (hidden) */}
+      {/* <SamrafScrollSection /> */}
 
       {/* 5. Heart of Hearts Section (4H 2x2 Grid) */}
       <section className="relative z-10 mx-auto max-w-[1520px] px-6 py-16 md:px-10 md:py-20">

@@ -320,7 +320,7 @@ export function Footer() {
           <div className="flex flex-1 flex-col gap-1.5 text-center lg:text-left">
             <p className="text-[#111111]">
               <span className="text-[21px] font-bold leading-[1.25] tracking-[-0.02em] md:text-[24px]">
-                A little inspiration.{" "}
+                A Little Inspiration.{" "}
               </span>
               <span className="font-serif-italic text-[23px] font-normal leading-[1.25] md:text-[26px]">
                 A lot of growth.
@@ -379,9 +379,8 @@ export function Footer() {
           {rows.map((row, rowIdx) => (
             <div
               key={rowIdx}
-              className={`grid w-full grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 ${
-                rowIdx === 2 ? "border-t border-black/[0.06] pt-8" : ""
-              }`}
+              className={`grid w-full grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 ${rowIdx === 2 ? "border-t border-black/[0.06] pt-8" : ""
+                }`}
             >
               {row.map((sec) => (
                 <nav

@@ -90,10 +90,10 @@ export function ServiceDetailClient({
       );
       const logoUrl = buildCdnUrl(
         matchedClient?.projectLogoTransparent ||
-          matchedClient?.projectLogo ||
-          brand.logo ||
-          matchedClient?.sliderImage ||
-          matchedClient?.blackAndWhiteLogo?.logo
+        matchedClient?.projectLogo ||
+        brand.logo ||
+        matchedClient?.sliderImage ||
+        matchedClient?.blackAndWhiteLogo?.logo
       );
       return {
         key: brand.value || brand.label || String(idx),
@@ -241,7 +241,7 @@ export function ServiceDetailClient({
       {/* 2. Sub-Services Grid (when this service has child sub-services) */}
       {subServices.length > 0 && service.slug && (
         <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-2 md:px-10 md:pb-20">
-          <div className="mb-8 text-center">
+          {/* <div className="mb-8 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[28px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[36px]">
                 Explore Our
@@ -250,7 +250,7 @@ export function ServiceDetailClient({
                 {badgeText} Services.
               </span>
             </h2>
-          </div>
+          </div> */}
 
           <div className="grid grid-cols-1 gap-[20px] md:grid-cols-2 lg:grid-cols-3">
             {subServices.map((sub, idx) => {
@@ -346,19 +346,27 @@ export function ServiceDetailClient({
                         href="/case-studies"
                         className="flex items-center gap-2 transition-opacity hover:opacity-80"
                       >
-                        <div className="flex -space-x-2">
+                        <div className="flex -space-x-1.5">
                           {matchedClients.slice(0, 3).map((cl, cIdx) => {
                             const logo = buildCdnUrl(
                               cl.projectLogoTransparent || cl.projectLogo
                             );
+                            const fallbackTints = ["#E8F2FF", "#FDEAF2", "#E9F7EF"];
+                            const rawTheme = cl.clientColorTheme?.trim().toLowerCase();
+                            const hasCustomBg =
+                              rawTheme &&
+                              rawTheme !== "#ffffff" &&
+                              rawTheme !== "#fff" &&
+                              rawTheme !== "white";
                             return (
                               <span
                                 key={cl.id}
-                                className="flex size-[24px] items-center justify-center overflow-hidden rounded-full border border-white bg-white shadow-2xs"
+                                className="flex size-[26px] items-center justify-center overflow-hidden rounded-full border-[1.5px] border-white ring-1 ring-black/10 shadow-[0_2px_6px_-2px_rgba(17,17,17,0.18)]"
                                 style={{
                                   zIndex: 3 - cIdx,
-                                  backgroundColor:
-                                    cl.clientColorTheme || "#ffffff",
+                                  backgroundColor: hasCustomBg
+                                    ? cl.clientColorTheme!
+                                    : fallbackTints[cIdx % fallbackTints.length],
                                 }}
                               >
                                 {logo ? (

@@ -288,7 +288,7 @@ export function AnchoredDropdown({
                 onClick={onClose}
                 className="group inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#111111] transition-opacity hover:opacity-75"
               >
-                <span>Explore All Services</span>
+                <span>Explore Services</span>
                 <FaArrowRight className="size-3" />
               </Link>
             </div>
@@ -361,19 +361,19 @@ export function ServicesMegaMenu({
             setHoveredKey(null);
             onMouseLeave();
           }}
-          className="pointer-events-none absolute inset-x-0 top-full z-50 hidden justify-center px-6 pt-3 md:flex"
+          className="pointer-events-none absolute inset-x-0 top-full z-50 hidden justify-center px-4 pt-2 md:flex"
         >
           <div
             role="region"
             aria-label="Services menu"
-            className="pointer-events-auto w-full max-w-[1220px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
+            className="pointer-events-auto w-full max-w-[1160px] overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
           >
             <div
               onMouseLeave={() => setHoveredKey(null)}
               className={`grid max-h-[70vh] overflow-y-auto ${categories.length === 0 && loading
                 ? "grid-cols-2 lg:grid-cols-4"
                 : colClass
-                } gap-x-6 gap-y-5 bg-white px-6 py-5`}
+                } gap-x-4 gap-y-3.5 bg-white px-4 py-3.5`}
             >
               {categories.length === 0 && loading ? (
                 Array.from({ length: 4 }).map((_, idx) => (
@@ -404,14 +404,14 @@ export function ServicesMegaMenu({
                     <Link
                       href={cat.href}
                       onClick={onClose}
-                      className="group flex min-h-[46px] items-start justify-between gap-2 border-b border-black/[0.08] pb-2.5 text-[14px] font-bold leading-[19px] tracking-[-0.01em] text-[#111111] transition-colors hover:text-[#3f3568]"
+                      className="group flex min-h-[38px] items-start justify-between gap-2 border-b border-black/[0.08] pb-1.5 text-[14px] font-bold leading-[18px] tracking-[-0.01em] text-[#111111] transition-colors hover:text-[#3f3568]"
                     >
                       <span className="line-clamp-2">{cat.title}</span>
                       <HoverArrow />
                     </Link>
 
                     {cat.items.length > 0 ? (
-                      <ul className="mt-2 flex flex-col gap-0">
+                      <ul className="mt-1.5 flex flex-col gap-0">
                         {cat.items.map((item) => {
                           const itemKey = `${cat.id}:${item.href}`;
                           const isHovered = hoveredKey === itemKey;
@@ -419,7 +419,7 @@ export function ServicesMegaMenu({
                             <li
                               key={item.href}
                               onMouseEnter={() => setHoveredKey(itemKey)}
-                              className="relative -mx-2"
+                              className="relative -mx-1.5"
                             >
                               {isHovered && (
                                 <motion.span
@@ -430,13 +430,13 @@ export function ServicesMegaMenu({
                                       : HOVER_SPRING
                                   }
                                   aria-hidden="true"
-                                  className="pointer-events-none absolute inset-0 rounded-[8px] bg-[#f6f3ee]"
+                                  className="pointer-events-none absolute inset-0 rounded-[7px] bg-[#f6f3ee]"
                                 />
                               )}
                               <Link
                                 href={item.href}
                                 onClick={onClose}
-                                className="group relative z-10 flex items-center justify-between gap-1.5 px-2 py-[4.5px] text-[13px] font-medium leading-[18px] text-[#555860] transition-colors duration-150 hover:text-[#111111]"
+                                className="group relative z-10 flex items-center justify-between gap-1.5 px-1.5 py-[3px] text-[13px] font-medium leading-[17.5px] text-[#555860] transition-colors duration-150 hover:text-[#111111]"
                               >
                                 <span className="transition-transform duration-200 ease-out group-hover:translate-x-0.5">
                                   {item.label}
@@ -462,13 +462,13 @@ export function ServicesMegaMenu({
               )}
             </div>
 
-            <div className="flex items-center justify-end border-t border-black/[0.06] bg-[#faf7f2] px-6 py-3.5">
+            <div className="flex items-center justify-end border-t border-black/[0.06] bg-[#faf7f2] px-4 py-2.5">
               <Link
                 href="/services"
                 onClick={onClose}
                 className="group inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-black/85"
               >
-                <span>Explore All Services</span>
+                <span>Explore Services</span>
                 <FaArrowRight className="size-3" />
               </Link>
             </div>
@@ -715,7 +715,7 @@ export function ProductsMegaMenu({
                     onClick={onClose}
                     className="group inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-black/85"
                   >
-                    <span>Explore All Products</span>
+                    <span>Explore Products</span>
                     <FaArrowRight className="size-3" />
                   </Link>
                 </div>
@@ -1017,7 +1017,7 @@ export function MobileNavDrawer({
                               onClick={onClose}
                               className="group inline-flex items-center gap-1.5 pt-1 text-[13px] font-semibold text-[#111111]"
                             >
-                              <span>Explore All Services</span>
+                              <span>Explore Services</span>
                               <FaArrowRight className="size-3" />
                             </Link>
                           </div>

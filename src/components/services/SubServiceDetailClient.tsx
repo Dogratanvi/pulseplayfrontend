@@ -148,7 +148,7 @@ export function SubServiceDetailClient({
   const allServices = useMemo(() => {
     const source =
       allServicesData?.getAllServices &&
-      allServicesData.getAllServices.length > 0
+        allServicesData.getAllServices.length > 0
         ? allServicesData.getAllServices
         : initialAllServices;
     return source.filter((s) => s.status !== false);
@@ -231,10 +231,10 @@ export function SubServiceDetailClient({
         );
         const logoUrl = buildCdnUrl(
           matchedClient?.projectLogoTransparent ||
-            matchedClient?.projectLogo ||
-            brand.logo ||
-            matchedClient?.sliderImage ||
-            matchedClient?.blackAndWhiteLogo?.logo
+          matchedClient?.projectLogo ||
+          brand.logo ||
+          matchedClient?.sliderImage ||
+          matchedClient?.blackAndWhiteLogo?.logo
         );
         return {
           key: brand.value || brand.label || String(idx),
@@ -251,9 +251,9 @@ export function SubServiceDetailClient({
       label: client.projectName?.trim() || "Brand",
       logoUrl: buildCdnUrl(
         client.projectLogoTransparent ||
-          client.projectLogo ||
-          client.sliderImage ||
-          client.blackAndWhiteLogo?.logo
+        client.projectLogo ||
+        client.sliderImage ||
+        client.blackAndWhiteLogo?.logo
       ),
       slug: client.slug?.trim() || null,
       bgColor: client.clientColorTheme || null,
@@ -288,15 +288,15 @@ export function SubServiceDetailClient({
 
   const coverImg = buildCdnUrl(
     service.heroImage ||
-      service.servicesCover ||
-      service.servicesAvatar ||
-      service.servicesImg1
+    service.servicesCover ||
+    service.servicesAvatar ||
+    service.servicesImg1
   );
 
   const overviewSection = service.overviewSection;
   const showOverview = Boolean(
     overviewSection?.enabled &&
-      (overviewSection.heading?.trim() || overviewSection.description?.trim())
+    (overviewSection.heading?.trim() || overviewSection.description?.trim())
   );
   const overviewParagraphs = (overviewSection?.description || "")
     .split(/\r?\n+/)
@@ -309,7 +309,7 @@ export function SubServiceDetailClient({
   );
   const showOfferings = Boolean(
     offeringsSection?.enabled &&
-      (offeringsSection.heading?.trim() || offeringsItems.length > 0)
+    (offeringsSection.heading?.trim() || offeringsItems.length > 0)
   );
 
   const platformsSection = service.platformsSection;
@@ -321,7 +321,7 @@ export function SubServiceDetailClient({
   );
   const showPlatforms = Boolean(
     platformsSection?.enabled &&
-      (platformsSection.heading?.trim() || platformsItems.length > 0)
+    (platformsSection.heading?.trim() || platformsItems.length > 0)
   );
 
   const aiSection = service.aiSection;
@@ -338,13 +338,13 @@ export function SubServiceDetailClient({
   );
   const showTechStack = Boolean(
     techStackSection?.enabled &&
-      (techStackSection.heading?.trim() || techStackItems.length > 0)
+    (techStackSection.heading?.trim() || techStackItems.length > 0)
   );
 
   const whyChooseSection = service.whyChooseSection;
   const showWhyChoose = Boolean(
     whyChooseSection?.enabled &&
-      (whyChooseSection.heading?.trim() || whyChooseSection.description?.trim())
+    (whyChooseSection.heading?.trim() || whyChooseSection.description?.trim())
   );
 
   const hasStructuredSections =
@@ -857,7 +857,7 @@ export function SubServiceDetailClient({
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[42px]">
-                {service.faqHeading?.trim() || "Everything You Need to Know,"}
+                {service.faqHeading?.trim() || "Everything You Need to Know."}
               </span>
               <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px]">
                 {service.faqSubHeading?.trim() || "All in One Place."}
@@ -878,8 +878,8 @@ export function SubServiceDetailClient({
                 <div
                   key={`${faq.question}-${idx}`}
                   className={`transition-colors ${isOpen
-                      ? "my-1.5 rounded-[18px] border border-black/[0.06] bg-[#f7f7f9] px-5 py-4 md:px-6 md:py-5"
-                      : "px-3 py-4 md:px-4 md:py-5"
+                    ? "my-1.5 rounded-[18px] border border-black/[0.06] bg-[#f7f7f9] px-5 py-4 md:px-6 md:py-5"
+                    : "px-3 py-4 md:px-4 md:py-5"
                     }`}
                 >
                   <button
@@ -900,8 +900,8 @@ export function SubServiceDetailClient({
                     <span
                       aria-hidden="true"
                       className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-colors ${isOpen
-                          ? "bg-[#111111] text-white"
-                          : "border border-black/10 bg-white text-[#555555]"
+                        ? "bg-[#111111] text-white"
+                        : "border border-black/10 bg-white text-[#555555]"
                         }`}
                     >
                       {isOpen ? (

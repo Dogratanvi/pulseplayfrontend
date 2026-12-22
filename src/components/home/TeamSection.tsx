@@ -229,7 +229,7 @@ export function TeamSection() {
         >
           <h2 id="team-heading" className="text-[#111111]">
             <span className="block text-[34px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[44px] xl:text-[50px]">
-              The People Behind the Vision,
+              The People Behind the Vision.
             </span>
             <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[46px] xl:text-[52px]">
               The Minds Behind the Magic.
@@ -337,11 +337,10 @@ export function TeamSection() {
                         className="group flex shrink-0 cursor-pointer flex-col items-center gap-1.5 text-center transition-transform md:gap-2"
                       >
                         <span
-                          className={`size-[46px] overflow-hidden rounded-full bg-[#f3eee8] transition-all duration-200 sm:size-[52px] md:size-[58px] ${
-                            active
+                          className={`size-[46px] overflow-hidden rounded-full bg-[#f3eee8] transition-all duration-200 sm:size-[52px] md:size-[58px] ${active
                               ? "scale-105 ring-2 ring-[#111111] ring-offset-2 ring-offset-white"
                               : "ring-1 ring-black/[0.08] opacity-85 group-hover:scale-105 group-hover:opacity-100"
-                          }`}
+                            }`}
                         >
                           {(member.avatar || member.featuredImage) && (
                             <img
@@ -352,11 +351,10 @@ export function TeamSection() {
                           )}
                         </span>
                         <span
-                          className={`whitespace-nowrap text-[10px] tracking-[0.04em] uppercase transition-colors md:text-[10.5px] ${
-                            active
+                          className={`whitespace-nowrap text-[10px] tracking-[0.04em] uppercase transition-colors md:text-[10.5px] ${active
                               ? "font-bold text-[#111111]"
                               : "font-medium text-[#6f6f6f] group-hover:text-[#111111]"
-                          }`}
+                            }`}
                         >
                           <span className="md:hidden">{firstName}</span>
                           <span className="hidden md:inline">{member.name}</span>

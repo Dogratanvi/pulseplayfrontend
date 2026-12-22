@@ -13,6 +13,58 @@ const LIST_ITEM_TINTS = [
   "from-[#faf6fe] to-[#f2ebfa]",
 ];
 
+const MINOR_WORDS = new Set([
+  "a",
+  "an",
+  "and",
+  "as",
+  "at",
+  "by",
+  "for",
+  "from",
+  "in",
+  "into",
+  "of",
+  "on",
+  "or",
+  "the",
+  "to",
+  "with",
+]);
+
+function formatConsistentHeading(raw?: string | null): string {
+  const trimmed = raw?.trim() || "";
+  if (!trimmed) return "";
+
+  let capitalizeNext = true;
+  return trimmed
+    .split(/(\s+)/)
+    .map((token) => {
+      if (/^\s+$/.test(token)) return token;
+      // Preserve punctuation-only tokens like "–", "—", "&", "/" and capitalize word after them
+      if (/^[–—:\-/|&]+$/.test(token)) {
+        if (/^[–—:]$/.test(token)) capitalizeNext = true;
+        return token;
+      }
+
+      const lower = token.toLowerCase();
+      // Preserve existing acronyms (all-caps >= 2 letters like SEO, ASO, GEO, AI, API, CRM, VAPT)
+      if (/^[A-Z]{2,}(?:s)?$/.test(token) || /^(?:e-commerce|ui\/ux|b2b|b2c)$/i.test(token)) {
+        capitalizeNext = false;
+        return token;
+      }
+
+      const shouldCap = capitalizeNext || !MINOR_WORDS.has(lower);
+      capitalizeNext = /[:–—]$/.test(token);
+
+      if (shouldCap) {
+        return token.charAt(0).toUpperCase() + token.slice(1);
+      }
+      return lower;
+    })
+    .join("");
+}
+
 const hasHtml = (val: string) => /<[a-z][\s\S]*>/i.test(val);
 const isRichEmpty = (val: string) =>
   val.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, "").trim() === "";
@@ -338,19 +390,21 @@ export function ServiceContentBlocks({
         map.set(bIdx, anchorId);
         items.push({
           id: anchorId,
-          label: b.title?.trim() || b.subTitle?.trim() || "Section",
+          label: formatConsistentHeading(b.title?.trim() || b.subTitle?.trim() || "Section"),
         });
       });
     } else {
       validBlocks.forEach((b, bIdx) => {
         const label =
-          b.title?.trim() ||
-          (b.type === "title" ? b.subTitle?.trim() : "") ||
-          (b.type === "image" || b.type === "video" || b.type === "shorts"
-            ? b.caption?.trim()
-            : "") ||
-          FALLBACK_TYPE_LABELS[b.type || ""] ||
-          `Section ${bIdx + 1}`;
+          formatConsistentHeading(
+            b.title?.trim() ||
+              (b.type === "title" ? b.subTitle?.trim() : "") ||
+              (b.type === "image" || b.type === "video" || b.type === "shorts"
+                ? b.caption?.trim()
+                : "") ||
+              FALLBACK_TYPE_LABELS[b.type || ""] ||
+              `Section ${bIdx + 1}`
+          );
         const anchorId = `svc-blk-${b.id || bIdx}`;
         map.set(bIdx, anchorId);
         items.push({ id: anchorId, label });
@@ -457,6 +511,12 @@ export function ServiceContentBlocks({
   if (validBlocks.length === 0) return null;
 
   let titleCounter = 0;
+  let cardCounter = 0;
+
+  const getCardSurface = (isBeige: boolean) =>
+    isBeige
+      ? "border border-[#E8DCCE] bg-[#F7EFE6]"
+      : "border border-black/[0.06] bg-white/95";
 
   const contentBody = (
     <div className="flex flex-col gap-6 md:gap-8">
@@ -485,7 +545,7 @@ export function ServiceContentBlocks({
 
               {block.title?.trim() && (
                 <h2 className="mt-3.5 text-[28px] font-bold leading-[1.18] tracking-[-0.02em] text-[#111111] md:text-[36px]">
-                  {block.title.trim()}
+                  {formatConsistentHeading(block.title)}
                 </h2>
               )}
 
@@ -500,13 +560,15 @@ export function ServiceContentBlocks({
 
         /* ── 2. DESCRIPTION BLOCK ─────────────────────────────────────── */
         if (block.type === "description") {
+          const isBeige = cardCounter % 2 === 1;
+          cardCounter += 1;
           const desc = block.description?.trim() || "";
           const hasDesc = Boolean(desc && !isRichEmpty(desc));
           return (
             <div
               key={key}
               id={anchorId}
-              className="scroll-mt-[148px] relative overflow-hidden rounded-[22px] border border-black/[0.06] bg-white/92 px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8 lg:scroll-mt-[112px]"
+              className={`scroll-mt-[148px] relative overflow-hidden rounded-[22px] px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8 lg:scroll-mt-[112px] ${getCardSurface(isBeige)}`}
             >
               <div
                 aria-hidden="true"
@@ -515,7 +577,7 @@ export function ServiceContentBlocks({
 
               {block.title?.trim() && (
                 <h3 className="mb-3.5 text-[20px] font-bold leading-[1.3] tracking-[-0.015em] text-[#111111] md:text-[23px]">
-                  {block.title.trim()}
+                  {formatConsistentHeading(block.title)}
                 </h3>
               )}
 
@@ -543,6 +605,8 @@ export function ServiceContentBlocks({
 
         /* ── 3. LIST BLOCK ────────────────────────────────────────────── */
         if (block.type === "list") {
+          const isBeige = cardCounter % 2 === 1;
+          cardCounter += 1;
           const items = (block.listItems ?? [])
             .map((i) => i?.trim())
             .filter((i): i is string => Boolean(i));
@@ -554,12 +618,12 @@ export function ServiceContentBlocks({
             <div
               key={key}
               id={anchorId}
-              className="scroll-mt-[148px] rounded-[22px] border border-black/[0.06] bg-white/92 px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8 lg:scroll-mt-[112px]"
+              className={`scroll-mt-[148px] rounded-[22px] px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8 lg:scroll-mt-[112px] ${getCardSurface(isBeige)}`}
             >
               {block.title?.trim() && (
                 <div className="mb-5 flex items-center justify-between gap-4 border-b border-black/[0.06] pb-4">
                   <h3 className="text-[19px] font-bold leading-[1.3] tracking-[-0.01em] text-[#111111] md:text-[22px]">
-                    {block.title.trim()}
+                    {formatConsistentHeading(block.title)}
                   </h3>
                   {items.length > 0 && (
                     <span className="shrink-0 rounded-full border border-black/[0.08] bg-[#f7f7f8] px-3 py-1 text-[11.5px] font-semibold text-[#555555]">
@@ -638,6 +702,8 @@ export function ServiceContentBlocks({
 
         /* ── 4. TABLE BLOCK ───────────────────────────────────────────── */
         if (block.type === "table") {
+          const isBeige = cardCounter % 2 === 1;
+          cardCounter += 1;
           const tableHtml = block.tableHtml?.trim() || "";
           const headers = (block.tableHeaders ?? []).map(
             (h) => h?.trim() || ""
@@ -655,11 +721,11 @@ export function ServiceContentBlocks({
             <div
               key={key}
               id={anchorId}
-              className="scroll-mt-[148px] overflow-hidden rounded-[22px] border border-black/[0.07] bg-white p-5 shadow-[0_12px_36px_rgba(15,23,42,0.045)] md:p-8 lg:scroll-mt-[112px]"
+              className={`scroll-mt-[148px] overflow-hidden rounded-[22px] p-5 shadow-[0_12px_36px_rgba(15,23,42,0.045)] md:p-8 lg:scroll-mt-[112px] ${getCardSurface(isBeige)}`}
             >
               {block.title?.trim() && (
                 <h3 className="mb-5 text-[19px] font-bold leading-[1.3] tracking-[-0.01em] text-[#111111] md:text-[22px]">
-                  {block.title.trim()}
+                  {formatConsistentHeading(block.title)}
                 </h3>
               )}
 
@@ -726,11 +792,17 @@ export function ServiceContentBlocks({
         if (block.type === "image") {
           const imgUrl = buildCdnUrl(block.image);
           if (!imgUrl && blockMedia.total === 0) return null;
+          const isBeige = cardCounter % 2 === 1;
+          cardCounter += 1;
           return (
             <figure
               key={key}
               id={anchorId}
-              className="scroll-mt-[148px] group overflow-hidden rounded-[24px] border border-black/[0.07] bg-gradient-to-b from-white to-[#f7f7f9] p-3 shadow-[0_18px_48px_rgba(15,23,42,0.07)] lg:scroll-mt-[112px]"
+              className={`scroll-mt-[148px] group overflow-hidden rounded-[24px] p-3 shadow-[0_18px_48px_rgba(15,23,42,0.07)] lg:scroll-mt-[112px] ${
+                isBeige
+                  ? "border border-[#E8DCCE] bg-[#F7EFE6]"
+                  : "border border-black/[0.07] bg-gradient-to-b from-white to-[#f7f7f9]"
+              }`}
             >
               {imgUrl && (
                 <div className="overflow-hidden rounded-[16px] bg-[#f4f5f7]">
@@ -764,15 +836,17 @@ export function ServiceContentBlocks({
         /* ── 6. YOUTUBE VIDEO / SHORTS BLOCK ──────────────────────────── */
         if (block.type === "video" || block.type === "shorts") {
           if (blockMedia.total === 0) return null;
+          const isBeige = cardCounter % 2 === 1;
+          cardCounter += 1;
           return (
             <div
               key={key}
               id={anchorId}
-              className="scroll-mt-[148px] rounded-[22px] border border-black/[0.06] bg-white/92 px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8 lg:scroll-mt-[112px]"
+              className={`scroll-mt-[148px] rounded-[22px] px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8 lg:scroll-mt-[112px] ${getCardSurface(isBeige)}`}
             >
               {block.title?.trim() && (
                 <h3 className="mb-5 text-[20px] font-bold leading-[1.3] tracking-[-0.015em] text-[#111111] md:text-[23px]">
-                  {block.title.trim()}
+                  {formatConsistentHeading(block.title)}
                 </h3>
               )}
 
@@ -809,7 +883,7 @@ export function ServiceContentBlocks({
   return (
     <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-2 md:px-10 md:pb-24">
       {showSidebar ? (
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[240px_1fr] lg:gap-12">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[265px_1fr] lg:gap-12">
           {/* Left Sticky Sidebar Navigation (Flush mobile sticky tab bar + desktop vertical rail) */}
           <aside className="sticky top-[70px] z-30 -mx-6 border-b border-black/[0.08] bg-white px-4 pb-2.5 pt-2.5 shadow-[0_8px_24px_rgba(17,17,17,0.06)] md:top-[88px] md:-mx-10 md:px-10 lg:top-[110px] lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
             <div className="lg:rounded-[18px] lg:border lg:border-black/[0.06] lg:bg-white/85 lg:p-4 lg:shadow-[0_8px_28px_rgba(15,23,42,0.04)] lg:backdrop-blur-md">
@@ -844,14 +918,14 @@ export function ServiceContentBlocks({
                         }}
                         type="button"
                         onClick={() => scrollToSection(item.id)}
-                        className={`flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-left text-[12.5px] transition-all lg:w-full lg:gap-2.5 lg:rounded-none lg:border-l-2 lg:px-3.5 lg:py-2.5 lg:text-[13.5px] lg:whitespace-normal ${
+                        className={`flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-left text-[12.5px] transition-all lg:w-full lg:min-w-0 lg:shrink lg:gap-2.5 lg:rounded-none lg:border-l-2 lg:px-3.5 lg:py-2.5 lg:text-[13.5px] lg:whitespace-normal ${
                           active
                             ? "bg-[#111111] font-semibold text-white shadow-[0_4px_12px_rgba(0,0,0,0.14)] lg:border-[#111111] lg:bg-[#111111]/[0.04] lg:text-[#111111] lg:shadow-none"
                             : "border border-black/[0.09] bg-[#f7f6f3] font-medium text-[#5c5f66] hover:border-black/20 hover:text-[#111111] lg:border-0 lg:border-l lg:border-black/[0.08] lg:bg-transparent lg:hover:bg-black/[0.02]"
                         }`}
                       >
                         <span
-                          className={`text-[10.5px] font-bold tabular-nums ${
+                          className={`shrink-0 text-[10.5px] font-bold tabular-nums ${
                             active
                               ? "text-white/80 lg:text-[#111111]"
                               : "text-[#9ca3af]"
@@ -859,7 +933,7 @@ export function ServiceContentBlocks({
                         >
                           {String(idx + 1).padStart(2, "0")}
                         </span>
-                        <span className="leading-[1.35]">{item.label}</span>
+                        <span className="min-w-0 break-words leading-[1.35]">{item.label}</span>
                       </button>
                     );
                   })}

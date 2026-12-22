@@ -319,23 +319,33 @@ export function ServicesSection() {
                       className="flex items-center gap-2 transition-opacity hover:opacity-80"
                     >
                       {service.avatars.length > 0 && (
-                        <div className="flex -space-x-2">
-                          {service.avatars.map((avatar, i) => (
-                            <span
-                              key={`${avatar.src}-${i}`}
-                              className="flex size-[24px] items-center justify-center overflow-hidden rounded-full border border-white bg-white shadow-2xs"
-                              style={{
-                                zIndex: 3 - i,
-                                backgroundColor: avatar.bgColor,
-                              }}
-                            >
-                              <img
-                                src={avatar.src}
-                                alt={avatar.alt}
-                                className="size-full object-contain p-0.5"
-                              />
-                            </span>
-                          ))}
+                        <div className="flex -space-x-1.5">
+                          {service.avatars.map((avatar, i) => {
+                            const fallbackTints = ["#E8F2FF", "#FDEAF2", "#E9F7EF"];
+                            const hasCustomBg =
+                              avatar.bgColor &&
+                              avatar.bgColor.trim().toLowerCase() !== "#ffffff" &&
+                              avatar.bgColor.trim().toLowerCase() !== "#fff" &&
+                              avatar.bgColor.trim().toLowerCase() !== "white";
+                            return (
+                              <span
+                                key={`${avatar.src}-${i}`}
+                                className="flex size-[26px] items-center justify-center overflow-hidden rounded-full border-[1.5px] border-white ring-1 ring-black/10 shadow-[0_2px_6px_-2px_rgba(17,17,17,0.18)]"
+                                style={{
+                                  zIndex: 3 - i,
+                                  backgroundColor: hasCustomBg
+                                    ? avatar.bgColor
+                                    : fallbackTints[i % fallbackTints.length],
+                                }}
+                              >
+                                <img
+                                  src={avatar.src}
+                                  alt={avatar.alt}
+                                  className="size-full object-contain p-0.5"
+                                />
+                              </span>
+                            );
+                          })}
                         </div>
                       )}
                       <span className="text-[12px] font-medium leading-[18px] text-[#555555]">

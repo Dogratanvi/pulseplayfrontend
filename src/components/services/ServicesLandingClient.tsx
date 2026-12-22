@@ -316,19 +316,27 @@ export function ServicesLandingClient({
                         href="/case-studies"
                         className="flex items-center gap-2 transition-opacity hover:opacity-80"
                       >
-                        <div className="flex -space-x-2">
+                        <div className="flex -space-x-1.5">
                           {matchedClients.slice(0, 3).map((cl, cIdx) => {
                             const logo = buildCdnUrl(
                               cl.projectLogoTransparent || cl.projectLogo
                             );
+                            const fallbackTints = ["#E8F2FF", "#FDEAF2", "#E9F7EF"];
+                            const rawTheme = cl.clientColorTheme?.trim().toLowerCase();
+                            const hasCustomBg =
+                              rawTheme &&
+                              rawTheme !== "#ffffff" &&
+                              rawTheme !== "#fff" &&
+                              rawTheme !== "white";
                             return (
                               <span
                                 key={cl.id}
-                                className="flex size-[24px] items-center justify-center overflow-hidden rounded-full border border-white bg-white shadow-2xs"
+                                className="flex size-[26px] items-center justify-center overflow-hidden rounded-full border-[1.5px] border-white ring-1 ring-black/10 shadow-[0_2px_6px_-2px_rgba(17,17,17,0.18)]"
                                 style={{
                                   zIndex: 3 - cIdx,
-                                  backgroundColor:
-                                    cl.clientColorTheme || "#ffffff",
+                                  backgroundColor: hasCustomBg
+                                    ? cl.clientColorTheme!
+                                    : fallbackTints[cIdx % fallbackTints.length],
                                 }}
                               >
                                 {logo ? (
@@ -415,16 +423,16 @@ export function ServicesLandingClient({
                   }}
                   onMouseLeave={() => setIsProcessPaused(false)}
                   className={`relative z-10 flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-all duration-200 hover:scale-105 ${isCurrent
-                      ? "border-[#111111] bg-[#111111] text-white shadow-[0_8px_20px_rgba(17,17,17,0.18)]"
-                      : "border-black/[0.09] bg-white text-[#555860] shadow-[0_4px_12px_rgba(0,0,0,0.04)]"
+                    ? "border-[#111111] bg-[#111111] text-white shadow-[0_8px_20px_rgba(17,17,17,0.18)]"
+                    : "border-black/[0.09] bg-white text-[#555860] shadow-[0_4px_12px_rgba(0,0,0,0.04)]"
                     }`}
                 >
                   <span
                     className={`size-1.5 rounded-full transition-colors ${isCurrent
-                        ? "bg-white"
-                        : isReached
-                          ? "bg-[#111111]"
-                          : "bg-black/25"
+                      ? "bg-white"
+                      : isReached
+                        ? "bg-[#111111]"
+                        : "bg-black/25"
                       }`}
                   />
                   <span>
@@ -459,8 +467,8 @@ export function ServicesLandingClient({
                   onMouseEnter={() => setActiveStep(idx)}
                   onClick={() => setActiveStep(idx)}
                   className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[20px] border bg-gradient-to-br ${step.gradient} p-6 transition-all duration-300 md:p-7 ${isActive
-                      ? "border-[rgba(17,17,17,0.18)] shadow-[0_20px_44px_-16px_rgba(17,17,17,0.13)]"
-                      : "border-[rgba(17,17,17,0.06)] hover:border-[rgba(17,17,17,0.14)] hover:shadow-[0_14px_32px_-14px_rgba(17,17,17,0.09)]"
+                    ? "border-[rgba(17,17,17,0.18)] shadow-[0_20px_44px_-16px_rgba(17,17,17,0.13)]"
+                    : "border-[rgba(17,17,17,0.06)] hover:border-[rgba(17,17,17,0.14)] hover:shadow-[0_14px_32px_-14px_rgba(17,17,17,0.09)]"
                     }`}
                 >
                   <div>
@@ -473,8 +481,8 @@ export function ServicesLandingClient({
                         }
                         transition={{ duration: 0.3 }}
                         className={`flex size-10 items-center justify-center rounded-full border transition-colors duration-300 ${isActive
-                            ? "border-[#111111] bg-[#111111] text-white shadow-[0_8px_18px_rgba(17,17,17,0.18)]"
-                            : "border-black/[0.08] bg-white/85 text-[#111218]"
+                          ? "border-[#111111] bg-[#111111] text-white shadow-[0_8px_18px_rgba(17,17,17,0.18)]"
+                          : "border-black/[0.08] bg-white/85 text-[#111218]"
                           }`}
                       >
                         <ProcessStageIcon index={idx} />

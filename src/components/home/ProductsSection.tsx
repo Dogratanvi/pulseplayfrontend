@@ -274,7 +274,6 @@ export function ProductsSection() {
             businesses, and communities.
           </p>
         </Reveal>
-
         {/* Split-layout product cards matching Figma (text left, image right) */}
         <div className="flex w-full flex-col gap-[20px]">
           {products.map((product, idx) => (

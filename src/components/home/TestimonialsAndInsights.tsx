@@ -334,9 +334,8 @@ function VideoSliderRow({
   return (
     <div
       {...containerProps}
-      className={`flex w-full select-none overflow-hidden touch-pan-y ${
-        isDragging ? "cursor-grabbing" : "cursor-grab"
-      }`}
+      className={`flex w-full select-none overflow-hidden touch-pan-y ${isDragging ? "cursor-grabbing" : "cursor-grab"
+        }`}
     >
       <div
         ref={trackRef}
@@ -459,9 +458,8 @@ function WrittenSlider({
   return (
     <div
       {...containerProps}
-      className={`flex w-full select-none overflow-hidden py-7 touch-pan-y ${
-        isDragging ? "cursor-grabbing" : "cursor-grab"
-      }`}
+      className={`flex w-full select-none overflow-hidden py-7 touch-pan-y ${isDragging ? "cursor-grabbing" : "cursor-grab"
+        }`}
     >
       <div
         ref={trackRef}
@@ -711,7 +709,7 @@ export function TestimonialsAndInsights() {
           >
             <h2 id="testimonials-heading" className="text-[#111111]">
               <AnimatedSplitText
-                text="The Trust We've Earned"
+                text="The Trust We've Earned."
                 className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
               />
               <InteractiveItalicText
@@ -883,7 +881,7 @@ export function TestimonialsAndInsights() {
           >
             <h2 id="insights-heading" className="text-[#111111]">
               <AnimatedSplitText
-                text="Beyond the Trends,"
+                text="Beyond the Trends."
                 className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
               />
               <InteractiveItalicText

@@ -45,7 +45,7 @@ export function BuildForAiEraContactSection({
             <Reveal variant="blur" className="flex flex-col gap-5">
               <h2 id="contact-heading" className="text-[#111111]">
                 <AnimatedSplitText
-                  text="Build for the AI Era"
+                  text="Build for the AI Era."
                   className="block text-[34px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[48px]"
                 />
                 <InteractiveItalicText

@@ -53,7 +53,7 @@ interface FaqSectionProps {
 }
 
 export function FaqSection({
-  heading = "Everything You Need to Know,",
+  heading = "Everything You Need to Know.",
   subHeading = "All in One Place.",
   description = "Everything you need to know about our services, products, AI capabilities, and how we turn ambitious ideas into meaningful outcomes.",
   items = DEFAULT_FAQS,
@@ -81,9 +81,8 @@ export function FaqSection({
   return (
     <section
       aria-labelledby="faq-heading"
-      className={`relative z-10 w-full bg-white py-[80px] ${
-        borderTop ? "border-t border-black/[0.06]" : ""
-      } ${className}`}
+      className={`relative z-10 w-full bg-white py-[80px] ${borderTop ? "border-t border-black/[0.06]" : ""
+        } ${className}`}
     >
       <div
         className={`mx-auto flex flex-col items-center gap-[42px] ${containerClassName}`}
@@ -113,11 +112,10 @@ export function FaqSection({
             return (
               <div
                 key={`${num}-${faq.question || idx}`}
-                className={`transition-colors duration-200 ${
-                  isOpen
-                    ? "rounded-[16px] bg-[#f7f7f7] px-6 py-5 md:px-7 md:py-6"
-                    : "border-b border-black/[0.08] px-6 py-5 md:px-7"
-                }`}
+                className={`transition-colors duration-200 ${isOpen
+                  ? "rounded-[16px] bg-[#f7f7f7] px-6 py-5 md:px-7 md:py-6"
+                  : "border-b border-black/[0.08] px-6 py-5 md:px-7"
+                  }`}
               >
                 <button
                   type="button"
@@ -127,9 +125,8 @@ export function FaqSection({
                 >
                   <div className="flex items-center gap-5 md:gap-6">
                     <span
-                      className={`font-serif-italic w-[24px] shrink-0 text-[14px] md:text-[15px] ${
-                        isOpen ? "text-[#e27a53]" : "text-[#b5b5b5]"
-                      }`}
+                      className={`font-serif-italic w-[24px] shrink-0 text-[14px] md:text-[15px] ${isOpen ? "text-[#e27a53]" : "text-[#b5b5b5]"
+                        }`}
                     >
                       {num}
                     </span>
@@ -139,22 +136,20 @@ export function FaqSection({
                   </div>
                   <span
                     aria-hidden="true"
-                    className={`flex size-[30px] shrink-0 items-center justify-center rounded-full text-[16px] font-medium transition-colors duration-200 ${
-                      isOpen
-                        ? "bg-[#111111] text-white"
-                        : "bg-[#f3f3f3] text-[#111111]"
-                    }`}
+                    className={`flex size-[30px] shrink-0 items-center justify-center rounded-full text-[16px] font-medium transition-colors duration-200 ${isOpen
+                      ? "bg-[#111111] text-white"
+                      : "bg-[#f3f3f3] text-[#111111]"
+                      }`}
                   >
                     {isOpen ? "−" : "+"}
                   </span>
                 </button>
 
                 <div
-                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isOpen
-                      ? "grid-rows-[1fr] opacity-100"
-                      : "grid-rows-[0fr] opacity-0"
-                  }`}
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
+                    }`}
                 >
                   <div className="overflow-hidden">
                     {faq.answer && (

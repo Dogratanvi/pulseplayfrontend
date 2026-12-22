@@ -103,19 +103,19 @@ export function Team3DCard({
           reduceMotion
             ? undefined
             : {
-                rotateX,
-                rotateY,
-                transformStyle: "preserve-3d",
-              }
+              rotateX,
+              rotateY,
+              transformStyle: "preserve-3d",
+            }
         }
         whileHover={
           reduceMotion
             ? undefined
             : {
-                y: -8,
-                scale: 1.02,
-                transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
-              }
+              y: -8,
+              scale: 1.02,
+              transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+            }
         }
         className="group relative aspect-[4/4.85] w-full rounded-[16px] shadow-[0_12px_32px_rgba(0,0,0,0.08)] transition-shadow duration-300 hover:shadow-[0_28px_60px_rgba(0,0,0,0.22)]"
       >
@@ -233,7 +233,7 @@ export function TeamListingClient() {
       <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center gap-[20px] px-6 pb-12 pt-10 text-center md:px-10 md:pt-14">
         <h1 className="text-[#111111]">
           <span className="block text-[40px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[54px] xl:text-[64px] xl:leading-[1.12]">
-            The People Behind the Vision,
+            The People Behind the Vision.
           </span>
           <span className="font-serif-italic mt-1 block text-[44px] font-normal leading-[1.15] md:text-[58px] xl:text-[64px] xl:leading-[1.15]">
             The Minds Behind the Magic.
