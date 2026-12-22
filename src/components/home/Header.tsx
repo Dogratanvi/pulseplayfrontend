@@ -179,7 +179,7 @@ export function Header() {
               <img
                 src="/images/pulseplaydigital-logo.svg"
                 alt="PulsePlay Digital"
-                className="h-[42px] w-auto object-contain md:h-[52px] xl:h-[60px]"
+                className="h-[48px] w-auto object-contain md:h-[58px] xl:h-[66px]"
               />
             </Link>
           </motion.div>

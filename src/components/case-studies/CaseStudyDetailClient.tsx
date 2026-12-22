@@ -84,8 +84,8 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
 
   const workedTeam = useMemo(() => {
     const employeeWork = client?.employeeWork ?? [];
-    if (employeeWork.length === 0) return [];
     const allMembers = teamData?.getAllActiveTeamMember ?? [];
+    if (employeeWork.length === 0 || allMembers.length === 0) return [];
     const normalizeName = (str?: string | null) =>
       (str || "").trim().replace(/\s+/g, " ").toLowerCase();
 
@@ -96,27 +96,39 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
         .map((m) => [normalizeName(m.memberName), m])
     );
 
-    return employeeWork.map((emp, idx) => {
+    const seenIds = new Set<string>();
+    return employeeWork.reduce<
+      {
+        id: string;
+        name: string;
+        role: string;
+        photo: string;
+        slug: string;
+      }[]
+    >((acc, emp) => {
       const rawLabel = emp.label?.trim() || "";
       const fallbackName = rawLabel
         .replace(/\s*\([^)]*\)\s*$/, "")
         .replace(/\s+/g, " ")
         .trim();
-      const roleMatch = rawLabel.match(/\(([^)]+)\)/);
-      const fallbackRole = roleMatch ? roleMatch[1].trim() : "";
 
       const matched =
         (emp.value ? byId.get(emp.value) : undefined) ||
         (fallbackName ? byName.get(normalizeName(fallbackName)) : undefined);
 
-      return {
-        id: matched?.id || emp.value || `${idx}`,
-        name: matched?.memberName?.trim() || fallbackName || "Team Member",
-        role: matched?.memberDesignation?.trim() || fallbackRole,
-        photo: buildCdnUrl(matched?.memberCover || matched?.memberAvatar),
-        slug: matched?.slug?.trim() || "",
-      };
-    });
+      // Only show currently active team members (skip anyone who has left)
+      if (!matched || !matched.id || seenIds.has(matched.id)) return acc;
+      seenIds.add(matched.id);
+
+      acc.push({
+        id: matched.id,
+        name: matched.memberName?.trim() || fallbackName || "Team Member",
+        role: matched.memberDesignation?.trim() || "",
+        photo: buildCdnUrl(matched.memberCover || matched.memberAvatar),
+        slug: matched.slug?.trim() || "",
+      });
+      return acc;
+    }, []);
   }, [client, teamData]);
 
   const relatedClients = useMemo(() => {
