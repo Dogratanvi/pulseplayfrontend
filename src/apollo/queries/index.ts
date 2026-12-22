@@ -1122,9 +1122,13 @@ export const SERVICES_WORK = gql`
 `;
 
 export interface ProductHeroSection {
+  badge?: string | null;
   title?: string | null;
   image?: string | null;
   paragraph?: string | null;
+  secondaryCtaText?: string | null;
+  secondaryCtaLink?: string | null;
+  note?: string | null;
 }
 
 export interface ProductCardItem {
@@ -1137,10 +1141,68 @@ export interface ProductCardItem {
 
 export interface ProductCardsSection {
   enabled?: boolean | null;
+  sidebarHeading?: string | null;
   heading?: string | null;
   subHeading?: string | null;
   description?: string | null;
   list?: ProductCardItem[] | null;
+}
+
+export interface ProductSimpleCardItem {
+  title?: string | null;
+  description?: string | null;
+}
+
+export interface ProductHighlightSection {
+  enabled?: boolean | null;
+  heading?: string | null;
+  subHeading?: string | null;
+  list?: ProductInfraItem[] | null;
+  footerTitle?: string | null;
+  footerDescription?: string | null;
+}
+
+export interface ProductSimpleGridSection {
+  enabled?: boolean | null;
+  heading?: string | null;
+  subHeading?: string | null;
+  list?: ProductSimpleCardItem[] | null;
+}
+
+export interface ProductStepItem {
+  title?: string | null;
+  description?: string | null;
+  bgColor?: string | null;
+}
+
+export interface ProductStepsSection {
+  enabled?: boolean | null;
+  heading?: string | null;
+  subHeading?: string | null;
+  list?: ProductStepItem[] | null;
+}
+
+export interface ProductIntegrationItem {
+  name?: string | null;
+  image?: string | null;
+}
+
+export interface ProductIntegrationsSection {
+  enabled?: boolean | null;
+  heading?: string | null;
+  subHeading?: string | null;
+  list?: ProductIntegrationItem[] | null;
+}
+
+export interface ProductCtaSection {
+  enabled?: boolean | null;
+  heading?: string | null;
+  description?: string | null;
+  primaryButtonText?: string | null;
+  primaryButtonLink?: string | null;
+  secondaryButtonText?: string | null;
+  secondaryButtonLink?: string | null;
+  note?: string | null;
 }
 
 export interface ProductInfraItem {
@@ -1211,6 +1273,14 @@ export interface ProductItemData {
   }[] | null;
   heroSection?: ProductHeroSection | null;
   cardsSection?: ProductCardsSection | null;
+  platformSection?: ProductHighlightSection | null;
+  aiSection?: ProductSimpleGridSection | null;
+  stepsSection?: ProductStepsSection | null;
+  experiencesSection?: ProductSimpleGridSection | null;
+  integrationsSection?: ProductIntegrationsSection | null;
+  controlSection?: ProductSimpleGridSection | null;
+  whySection?: ProductSimpleGridSection | null;
+  ctaSection?: ProductCtaSection | null;
   infrastructureSection?: ProductInfraSection | null;
   trustedPartnersSection?: ProductTrustedPartnersSection | null;
   teamSectionHeading?: string | null;
@@ -1252,12 +1322,17 @@ const PRODUCT_FIELDS = `
     thumbnail
   }
   heroSection {
+    badge
     title
     image
     paragraph
+    secondaryCtaText
+    secondaryCtaLink
+    note
   }
   cardsSection {
     enabled
+    sidebarHeading
     heading
     subHeading
     description
@@ -1268,6 +1343,83 @@ const PRODUCT_FIELDS = `
       link
       bgColor
     }
+  }
+  platformSection {
+    enabled
+    heading
+    subHeading
+    list {
+      title
+      description
+      tags
+    }
+    footerTitle
+    footerDescription
+  }
+  aiSection {
+    enabled
+    heading
+    subHeading
+    list {
+      title
+      description
+    }
+  }
+  stepsSection {
+    enabled
+    heading
+    subHeading
+    list {
+      title
+      description
+      bgColor
+    }
+  }
+  experiencesSection {
+    enabled
+    heading
+    subHeading
+    list {
+      title
+      description
+    }
+  }
+  integrationsSection {
+    enabled
+    heading
+    subHeading
+    list {
+      name
+      image
+    }
+  }
+  controlSection {
+    enabled
+    heading
+    subHeading
+    list {
+      title
+      description
+    }
+  }
+  whySection {
+    enabled
+    heading
+    subHeading
+    list {
+      title
+      description
+    }
+  }
+  ctaSection {
+    enabled
+    heading
+    description
+    primaryButtonText
+    primaryButtonLink
+    secondaryButtonText
+    secondaryButtonLink
+    note
   }
   infrastructureSection {
     enabled

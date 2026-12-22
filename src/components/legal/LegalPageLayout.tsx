@@ -113,16 +113,14 @@ export function LegalPageLayout({
                         key={sec.id}
                         href={`#${sec.id}`}
                         onClick={() => setActiveId(sec.id)}
-                        className={`flex items-baseline gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] transition-all duration-200 ${
-                          isActive
-                            ? "bg-[#111111] font-medium text-white shadow-[0_6px_16px_-8px_rgba(17,17,17,0.45)]"
-                            : "text-[#5c5c5c] hover:bg-[#f6f5f4] hover:text-[#111111]"
-                        }`}
+                        className={`flex items-baseline gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] transition-all duration-200 ${isActive
+                          ? "bg-[#111111] font-medium text-white shadow-[0_6px_16px_-8px_rgba(17,17,17,0.45)]"
+                          : "text-[#5c5c5c] hover:bg-[#f6f5f4] hover:text-[#111111]"
+                          }`}
                       >
                         <span
-                          className={`font-serif-italic text-[14px] ${
-                            isActive ? "text-white/70" : "text-[#9a9a9a]"
-                          }`}
+                          className={`font-serif-italic text-[14px] ${isActive ? "text-white/70" : "text-[#9a9a9a]"
+                            }`}
                         >
                           {sec.num}
                         </span>
@@ -141,9 +139,8 @@ export function LegalPageLayout({
                   <div
                     key={sec.id}
                     id={sec.id}
-                    className={`scroll-mt-[110px] ${
-                      idx === 0 ? "pb-8" : "py-8"
-                    }`}
+                    className={`scroll-mt-[110px] ${idx === 0 ? "pb-8" : "py-8"
+                      }`}
                   >
                     <div className="flex items-baseline gap-3">
                       <span className="font-serif-italic text-[22px] text-[#9a9a9a]">

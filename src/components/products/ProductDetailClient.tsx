@@ -6,26 +6,18 @@ import { useProductBySlug } from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { DEFAULT_FAQS, FaqSection } from "@/components/shared/FaqSection";
+import { TrustedBrandsSlider } from "@/components/shared/TrustedBrandsSlider";
+import { Team3DCard } from "@/components/team/TeamListingClient";
 import { buildCdnUrl, extractYouTubeId, stripHtml } from "@/lib/media";
-
-const BLOOD_GROUP_PATTERN = /^(A|B|AB|O)[+-]$/i;
 
 function splitHeroHeading(title: string): { line1: string; line2: string } {
   const trimmed = title.trim();
   if (!trimmed) return { line1: "", line2: "" };
 
-  // Split on " - " or " | " or ": " if present
+  // Only split into bold + italic lines when an explicit separator is provided
   const sepMatch = trimmed.match(/^(.+?)\s*[-|:]\s*(.+)$/);
   if (sepMatch) {
     return { line1: sepMatch[1].trim(), line2: sepMatch[2].trim() };
-  }
-
-  const words = trimmed.split(/\s+/);
-  if (words.length >= 3) {
-    return {
-      line1: words.slice(0, -1).join(" "),
-      line2: words[words.length - 1],
-    };
   }
 
   return { line1: trimmed, line2: "" };
@@ -120,12 +112,18 @@ export function ProductDetailClient({ slug }: { slug: string }) {
   }
 
   const shortBadge =
-    product.productName?.split(/[-|:]/)[0]?.trim() || product.productName;
+    product.heroSection?.badge?.trim() ||
+    product.productName?.split(/[-|:]/)[0]?.trim() ||
+    product.productName;
   const rawHeroTitle =
     product.heroSection?.title?.trim() || product.productName || "";
   const { line1: heroLine1, line2: heroLine2 } = splitHeroHeading(rawHeroTitle);
   const heroParagraph =
     product.heroSection?.paragraph?.trim() || stripHtml(product.para);
+  const heroSecondaryText = product.heroSection?.secondaryCtaText?.trim() || "";
+  const heroSecondaryLink =
+    product.heroSection?.secondaryCtaLink?.trim() || "/contact";
+  const heroNote = product.heroSection?.note?.trim() || "";
   const heroImage = buildCdnUrl(
     product.heroSection?.image ||
       product.image?.dashBoard ||
@@ -142,18 +140,66 @@ export function ProductDetailClient({ slug }: { slug: string }) {
     buildCdnUrl(activeVideo?.thumbnail) || heroImage || "";
 
   const showCards = product.cardsSection?.enabled !== false && cards.length > 0;
+  const sidebarHeading =
+    product.cardsSection?.sidebarHeading?.trim() || "On this page";
+
+  const platformList = (product.platformSection?.list ?? []).filter(
+    (item) => item.title?.trim() || item.description?.trim()
+  );
+  const showPlatform = platformList.length > 0;
+
+  const aiList = (product.aiSection?.list ?? []).filter(
+    (item) => item.title?.trim() || item.description?.trim()
+  );
+  const showAi = aiList.length > 0;
+
+  const stepsList = (product.stepsSection?.list ?? []).filter(
+    (item) => item.title?.trim() || item.description?.trim()
+  );
+  const showSteps = stepsList.length > 0;
+
+  const experiencesList = (product.experiencesSection?.list ?? []).filter(
+    (item) => item.title?.trim() || item.description?.trim()
+  );
+  const showExperiences = experiencesList.length > 0;
+
+  const integrationsList = (product.integrationsSection?.list ?? []).filter(
+    (item) => item.name?.trim() || item.image?.trim()
+  );
+  const showIntegrations = integrationsList.length > 0;
+
+  const controlList = (product.controlSection?.list ?? []).filter(
+    (item) => item.title?.trim() || item.description?.trim()
+  );
+  const showControl = controlList.length > 0;
+
+  const whyList = (product.whySection?.list ?? []).filter(
+    (item) => item.title?.trim() || item.description?.trim()
+  );
+  const showWhy = whyList.length > 0;
+
+  const showCta = Boolean(product.ctaSection?.heading?.trim());
 
   const infraList = (product.infrastructureSection?.list ?? []).filter(
     (item) => item.title?.trim() || item.description?.trim()
   );
-  const showInfra =
-    Boolean(product.infrastructureSection?.enabled) && infraList.length > 0;
+  const showInfra = false;
 
-  const partners = (product.trustedPartnersSection?.partners ?? []).filter(
-    Boolean
-  );
-  const showPartners =
-    Boolean(product.trustedPartnersSection?.enabled) && partners.length > 0;
+  const trustedBrands = product.trustedPartnersSection?.enabled
+    ? (product.trustedPartnersSection?.partners ?? [])
+        .filter(Boolean)
+        .map((partner, idx) => ({
+          key: partner.id || `brand-${idx}`,
+          label: partner.projectName?.trim() || "Brand",
+          logoUrl: buildCdnUrl(
+            partner.projectLogoTransparent ||
+              partner.projectLogo ||
+              partner.sliderImage
+          ),
+          slug: partner.slug?.trim() || null,
+          bgColor: "#ffffff",
+        }))
+    : [];
 
   const experts = (product.experts ?? []).filter((e) => e.memberName?.trim());
   const keyFeatures = (product.keyFeatures ?? []).filter(
@@ -169,7 +215,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
       <AmbientPastelBg />
 
       {/* 1. Centered Hero Section with Video / YouTube / Image Showcase */}
-      <section className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pb-16 pt-10 text-center md:pb-20 md:pt-14">
+      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pb-16 pt-10 text-center md:px-10 md:pb-20 md:pt-14">
         {shortBadge && (
           <span className="mb-4 inline-flex items-center rounded-full border border-black/[0.06] bg-white/95 px-3.5 py-1 text-[10.5px] font-semibold tracking-[0.08em] text-[#333333] uppercase shadow-[0_3px_12px_rgba(0,0,0,0.06)] backdrop-blur-sm">
             {shortBadge}
@@ -193,7 +239,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
           </p>
         )}
 
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           {/^https?:\/\//i.test(ctaHref) ? (
             <a
               href={ctaHref}
@@ -221,6 +267,25 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               {ctaLabel}
             </ActionPill>
           )}
+
+          {heroSecondaryText &&
+            (/^https?:\/\//i.test(heroSecondaryLink) ? (
+              <a
+                href={heroSecondaryLink}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-[44px] items-center justify-center rounded-full border border-black/[0.08] bg-white px-7 text-[14px] font-semibold text-[#111111] shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition hover:scale-[1.02] hover:border-black/20"
+              >
+                {heroSecondaryText}
+              </a>
+            ) : (
+              <Link
+                href={heroSecondaryLink}
+                className="inline-flex h-[44px] items-center justify-center rounded-full border border-black/[0.08] bg-white px-7 text-[14px] font-semibold text-[#111111] shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition hover:scale-[1.02] hover:border-black/20"
+              >
+                {heroSecondaryText}
+              </Link>
+            ))}
         </div>
 
         {/* Hero Media Showcase: Uploaded Video, YouTube Video, or Hero Image */}
@@ -273,52 +338,70 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 ))}
               </div>
             )}
+
+            {heroNote && (
+              <p className="mt-5 text-[12.5px] font-medium text-[#6f6f6f]">
+                {heroNote}
+              </p>
+            )}
           </div>
         )}
       </section>
 
-      {/* 2. Sticky Left Tabs + Stacked White Cards Section (matching Screenshots 1 & 2) */}
+      {/* 2. Sticky Left Tabs + Alternating White/Beige Cards (Matches Sub-Service Detail Design) */}
       {showCards && (
-        <section className="relative z-10 mx-auto max-w-[1120px] px-6 pb-20 pt-4 md:pb-24">
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[200px_1fr] lg:gap-12">
-            {/* Left Sticky Tab Navigation */}
-            <aside className="lg:sticky lg:top-[110px]">
-              <nav
-                aria-label="Product sections"
-                className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0"
-              >
-                {cards.map((card, idx) => {
-                  const label = card.title?.trim() || `Section ${idx + 1}`;
-                  const active = idx === activeCardIndex;
-                  return (
-                    <button
-                      key={`${label}-${idx}`}
-                      type="button"
-                      onClick={() => scrollToCard(idx)}
-                      className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-left text-[13.5px] transition-all lg:rounded-none lg:border-l-2 lg:px-4 lg:py-2.5 lg:whitespace-normal ${
-                        active
-                          ? "bg-[#111111] font-semibold text-white lg:border-[#111111] lg:bg-transparent lg:text-[#111111]"
-                          : "border border-black/10 bg-white/80 font-medium text-[#6f6f6f] hover:text-[#111111] lg:border-0 lg:border-l lg:border-black/[0.08] lg:bg-transparent"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </nav>
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 pt-4 md:px-10 md:pb-24">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[265px_1fr] lg:gap-12">
+            {/* Left Sticky Sidebar Card */}
+            <aside className="sticky top-[70px] z-30 -mx-6 border-b border-black/[0.08] bg-white px-4 pb-2.5 pt-2.5 shadow-[0_8px_24px_rgba(17,17,17,0.06)] md:top-[88px] md:-mx-10 md:px-10 lg:top-[110px] lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+              <div className="lg:rounded-[18px] lg:border lg:border-black/[0.06] lg:bg-white/85 lg:p-4 lg:shadow-[0_8px_28px_rgba(15,23,42,0.04)] lg:backdrop-blur-md">
+                <p className="mb-3 hidden px-2.5 text-[11px] font-semibold tracking-[0.1em] text-[#888888] uppercase lg:block">
+                  {sidebarHeading}
+                </p>
+                <nav
+                  aria-label="Product sections"
+                  className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pb-0"
+                >
+                  {cards.map((card, idx) => {
+                    const label = card.title?.trim() || `Section ${idx + 1}`;
+                    const active = idx === activeCardIndex;
+                    return (
+                      <button
+                        key={`${label}-${idx}`}
+                        type="button"
+                        onClick={() => scrollToCard(idx)}
+                        className={`flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-left text-[12.5px] transition-all lg:w-full lg:min-w-0 lg:shrink lg:gap-2.5 lg:rounded-none lg:border-l-2 lg:px-3.5 lg:py-2.5 lg:text-[13.5px] lg:whitespace-normal ${
+                          active
+                            ? "bg-[#111111] font-semibold text-white shadow-[0_4px_12px_rgba(0,0,0,0.14)] lg:border-[#111111] lg:bg-[#111111]/[0.04] lg:text-[#111111] lg:shadow-none"
+                            : "border border-black/[0.09] bg-[#f7f6f3] font-medium text-[#5c5f66] hover:border-black/20 hover:text-[#111111] lg:border-0 lg:border-l lg:border-black/[0.08] lg:bg-transparent lg:hover:bg-black/[0.02]"
+                        }`}
+                      >
+                        <span
+                          className={`shrink-0 text-[10.5px] font-bold tabular-nums ${
+                            active
+                              ? "text-white/80 lg:text-[#111111]"
+                              : "text-[#9ca3af]"
+                          }`}
+                        >
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span className="min-w-0 break-words leading-[1.35]">
+                          {label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </div>
             </aside>
 
-            {/* Right Stacked White Cards */}
-            <div className="flex flex-col gap-4">
+            {/* Right Stacked Cards — alternating White & Warm Beige */}
+            <div className="flex flex-col gap-6 md:gap-8">
               {cards.map((card, idx) => {
                 const cardTags = (card.tags ?? [])
                   .map((t) => t?.trim())
                   .filter((t): t is string => Boolean(t));
-                const maxVisible = idx === 0 ? 10 : 5;
-                const visibleCardTags = cardTags.slice(0, maxVisible);
-                const extraTagCount = cardTags.length - visibleCardTags.length;
-                const cardHref = card.link?.trim() || "/contact";
-                const isActive = idx === activeCardIndex;
+                const isBeige = idx % 2 === 1;
 
                 return (
                   <div
@@ -326,61 +409,68 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                     ref={(el) => {
                       cardRefs.current[idx] = el;
                     }}
-                    className={`rounded-[16px] border bg-white/95 px-7 py-6 backdrop-blur-sm transition-all duration-300 md:px-8 md:py-7 ${
-                      isActive
-                        ? "border-black/[0.11] shadow-[0_10px_28px_rgba(0,0,0,0.045)]"
-                        : "border-black/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.018)] hover:border-black/[0.11]"
+                    className={`rounded-[22px] px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm transition-all duration-300 md:px-9 md:py-8 ${
+                      isBeige
+                        ? "border border-[#E8DCCE] bg-[#F7EFE6]"
+                        : "border border-black/[0.06] bg-white/95"
                     }`}
                   >
                     {card.title && (
-                      <h2 className="text-[19px] font-bold leading-[1.3] tracking-[-0.015em] text-[#111218] md:text-[21px]">
+                      <h2 className="text-[20px] font-bold leading-[1.3] tracking-[-0.015em] text-[#111218] md:text-[22px]">
                         {card.title}
                       </h2>
                     )}
 
-                    {card.description && (
-                      <p className="mt-2 text-[13.5px] leading-[22px] text-[#6f6f6f] md:text-[14px]">
-                        {card.description}
-                      </p>
+                    {card.description &&
+                      (/<[a-z][\s\S]*>/i.test(card.description) ? (
+                        <div
+                          className="mt-2.5 text-[14px] leading-[23px] text-[#555555] md:text-[14.5px] [&_a]:underline [&_a]:underline-offset-2 [&_h2]:mt-3 [&_h2]:text-[17px] [&_h2]:font-bold [&_h2]:text-[#111218] [&_h3]:mt-2.5 [&_h3]:text-[15.5px] [&_h3]:font-semibold [&_h3]:text-[#111218] [&_li]:my-1 [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p+p]:mt-2 [&_strong]:font-semibold [&_strong]:text-[#111218] [&_ul]:mt-2.5 [&_ul]:grid [&_ul]:grid-cols-1 [&_ul]:list-disc [&_ul]:gap-x-8 [&_ul]:pl-5 sm:[&_ul]:grid-cols-2"
+                          dangerouslySetInnerHTML={{ __html: card.description }}
+                        />
+                      ) : (
+                        <p className="mt-2 text-[14px] leading-[23px] text-[#555555] md:text-[14.5px]">
+                          {card.description}
+                        </p>
+                      ))}
+
+                    {cardTags.length > 0 && (
+                      <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
+                        {cardTags.map((tag, tIdx) => (
+                          <li
+                            key={`${tag}-${tIdx}`}
+                            className="flex items-start gap-2.5 text-[13.5px] leading-[20px] text-[#3a3c42]"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="mt-[8px] size-1.5 shrink-0 rounded-full bg-[#3a3c42]"
+                            />
+                            <span>{tag}</span>
+                          </li>
+                        ))}
+                      </ul>
                     )}
 
-                    {visibleCardTags.length > 0 && (
-                      <div className="mt-4 flex flex-wrap gap-1.5">
-                        {visibleCardTags.map((tag, tIdx) => (
-                          <span
-                            key={`${tag}-${tIdx}`}
-                            className="rounded-full border border-black/[0.06] bg-[#f8f8fa] px-3 py-1 text-[11px] font-medium text-[#3a3c42]"
+                    {card.link?.trim() && (
+                      <div className="mt-5 pt-0.5">
+                        {/^https?:\/\//i.test(card.link.trim()) ? (
+                          <a
+                            href={card.link.trim()}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#111218] underline underline-offset-4 transition-opacity hover:opacity-75"
                           >
-                            {tag}
-                          </span>
-                        ))}
-                        {extraTagCount > 0 && (
-                          <span className="rounded-full border border-black/[0.06] bg-[#f8f8fa] px-2.5 py-1 text-[11px] font-medium text-[#3a3c42]">
-                            +{extraTagCount}
-                          </span>
+                            Know More
+                          </a>
+                        ) : (
+                          <Link
+                            href={card.link.trim()}
+                            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#111218] underline underline-offset-4 transition-opacity hover:opacity-75"
+                          >
+                            Know More
+                          </Link>
                         )}
                       </div>
                     )}
-
-                    <div className="mt-4 pt-0.5">
-                      {/^https?:\/\//i.test(cardHref) ? (
-                        <a
-                          href={cardHref}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#111218] underline underline-offset-4 transition-opacity hover:opacity-75"
-                        >
-                          Know More
-                        </a>
-                      ) : (
-                        <Link
-                          href={cardHref}
-                          className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#111218] underline underline-offset-4 transition-opacity hover:opacity-75"
-                        >
-                          Know More
-                        </Link>
-                      )}
-                    </div>
                   </div>
                 );
               })}
@@ -393,7 +483,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
       {showInfra && (
         <section
           id="infrastructure"
-          className="relative z-10 mx-auto max-w-[1120px] px-6 py-16"
+          className="relative z-10 mx-auto max-w-[1440px] px-6 py-16 md:px-10"
         >
           <div className="mx-auto mb-12 flex max-w-[760px] flex-col items-center gap-3 text-center">
             <h2 className="text-[#111111]">
@@ -465,7 +555,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
 
       {/* Key Features fallback if neither cardsSection nor infrastructureSection is enabled */}
       {!showCards && !showInfra && keyFeatures.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1120px] px-6 py-16">
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 py-16 md:px-10">
           <div className="mx-auto mb-10 flex max-w-[760px] flex-col items-center gap-3 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[32px] font-bold leading-[1.15] md:text-[40px] xl:text-[46px]">
@@ -497,129 +587,387 @@ export function ProductDetailClient({ slug }: { slug: string }) {
         </section>
       )}
 
-      {/* 3. Trusted Partners Section (matching Screenshot 3) */}
-      {showPartners && (
-        <section className="relative z-10 mx-auto max-w-[1120px] px-6 py-16">
-          <div className="mb-10 text-center">
-            <h2 className="text-[#111111]">
-              <span className="block text-[32px] font-bold leading-[1.15] md:text-[40px] xl:text-[46px]">
-                {product.trustedPartnersSection?.heading?.trim() ||
-                  "Trusted by Communities,"}
-              </span>
-              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px] xl:text-[46px]">
-                {product.trustedPartnersSection?.subHeading?.trim() ||
-                  "Built for Connection."}
-              </span>
-            </h2>
-          </div>
+      {/* 3a. One Connected Platform Section */}
+      {showPlatform && (
+        <section className="relative z-10 w-full bg-[#FBF7F2] py-16 md:py-20">
+          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+            <div className="mx-auto mb-10 max-w-[760px] text-center">
+              <h2 className="text-[#111111]">
+                {product.platformSection?.heading && (
+                  <span className="block text-[32px] font-bold leading-[1.15] md:text-[40px]">
+                    {product.platformSection.heading}
+                  </span>
+                )}
+                {product.platformSection?.subHeading && (
+                  <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+                    {product.platformSection.subHeading}
+                  </span>
+                )}
+              </h2>
+            </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            {partners.map((partner, idx) => {
-              const logoSrc = buildCdnUrl(
-                partner.projectLogoTransparent ||
-                  partner.projectLogo ||
-                  partner.sliderImage
-              );
-              const cardContent = logoSrc ? (
-                <img
-                  src={logoSrc}
-                  alt={partner.projectName || "Trusted brand"}
-                  className="max-h-[48px] max-w-[130px] object-contain transition-transform duration-300 group-hover:scale-105"
-                />
-              ) : (
-                <span className="text-center text-[14px] font-bold text-[#111218]">
-                  {partner.projectName}
-                </span>
-              );
-
-              const cardClasses =
-                "group flex h-[96px] w-[155px] items-center justify-center overflow-hidden rounded-[14px] border border-black/[0.07] bg-white p-4 shadow-[0_2px_10px_rgba(0,0,0,0.02)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.06)] sm:w-[175px]";
-
-              return partner.slug ? (
-                <Link
-                  key={partner.id || idx}
-                  href={`/case-studies/${partner.slug}`}
-                  className={cardClasses}
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {platformList.map((item, idx) => (
+                <div
+                  key={`${item.title}-${idx}`}
+                  className="rounded-[16px] border border-black/[0.06] bg-white p-6 shadow-[0_4px_16px_rgba(0,0,0,0.025)]"
                 >
-                  {cardContent}
-                </Link>
-              ) : (
-                <div key={partner.id || idx} className={cardClasses}>
-                  {cardContent}
+                  {item.title && (
+                    <h3 className="text-[17px] font-bold text-[#111218]">
+                      {item.title}
+                    </h3>
+                  )}
+                  {item.description && (
+                    <p className="mt-1 text-[13px] text-[#6f6f6f]">
+                      {item.description}
+                    </p>
+                  )}
+                  {(item.tags ?? []).filter(Boolean).length > 0 && (
+                    <ul className="mt-4 space-y-2">
+                      {(item.tags ?? []).filter(Boolean).map((tag, tIdx) => (
+                        <li
+                          key={`${tag}-${tIdx}`}
+                          className="flex items-start gap-2 text-[13px] leading-[19px] text-[#3a3c42]"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[#3a3c42]"
+                          />
+                          <span>{tag}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              );
-            })}
+              ))}
+            </div>
+
+            {(product.platformSection?.footerTitle?.trim() ||
+              product.platformSection?.footerDescription?.trim()) && (
+              <div className="mt-5 rounded-[16px] border border-black/[0.06] bg-white px-7 py-5 shadow-[0_4px_16px_rgba(0,0,0,0.02)]">
+                {product.platformSection?.footerTitle && (
+                  <h3 className="text-[16px] font-bold text-[#111218]">
+                    {product.platformSection.footerTitle}
+                  </h3>
+                )}
+                {product.platformSection?.footerDescription && (
+                  <p className="mt-1 text-[13.5px] text-[#6f6f6f]">
+                    {product.platformSection.footerDescription}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </section>
       )}
 
-      {/* 4. Teams Behind Section with Portrait Overlay Cards (matching Screenshot 3) */}
-      {experts.length > 0 && (
-        <section className="relative z-10 mx-auto max-w-[1120px] px-6 py-16">
-          <div className="mb-10 text-center">
-            <h2 className="text-[#111111]">
-              <span className="block text-[32px] font-bold leading-[1.15] md:text-[40px] xl:text-[46px]">
-                {product.teamSectionHeading?.trim() || "The teams behind"}
-              </span>
-              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px] xl:text-[46px]">
-                {product.teamSectionSubHeading?.trim() ||
-                  `Building ${shortBadge}`}
-              </span>
-            </h2>
-          </div>
+      {/* 3b. Intelligent / AI Automation Grid */}
+      {showAi && (
+        <section className="relative z-10 w-full bg-white py-16 md:py-20">
+          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+            <div className="mx-auto mb-10 max-w-[760px] text-center">
+              <h2 className="text-[#111111]">
+                {product.aiSection?.heading && (
+                  <span className="block text-[32px] font-bold leading-[1.15] md:text-[40px]">
+                    {product.aiSection.heading}
+                  </span>
+                )}
+                {product.aiSection?.subHeading && (
+                  <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+                    {product.aiSection.subHeading}
+                  </span>
+                )}
+              </h2>
+            </div>
 
-          <div className="flex flex-wrap justify-center gap-5">
-            {experts.map((member) => {
-              const photo = buildCdnUrl(
-                member.memberAvatar || member.memberCover
-              );
-              const designation =
-                member.memberDesignation &&
-                !BLOOD_GROUP_PATTERN.test(member.memberDesignation.trim())
-                  ? member.memberDesignation.trim()
-                  : "";
-
-              const cardInner = (
-                <div className="group relative aspect-[3/3.8] w-[210px] overflow-hidden rounded-[16px] bg-[#f2f2f2] shadow-[0_10px_28px_rgba(0,0,0,0.08)] sm:w-[240px]">
-                  {photo ? (
-                    <img
-                      src={photo}
-                      alt={member.memberName || "Team member"}
-                      className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex size-full items-center justify-center bg-[#e5e7eb] text-[28px] font-bold text-[#6f6f6f]">
-                      {member.memberName?.charAt(0) || "P"}
-                    </div>
-                  )}
-
-                  {/* Bottom dark gradient overlay with white name & role */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-black/80 via-black/40 to-transparent"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 p-4 text-left">
-                    <h3 className="text-[14.5px] font-semibold leading-[1.25] text-white">
-                      {member.memberName}
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {aiList.map((item, idx) => (
+                <div
+                  key={`${item.title}-${idx}`}
+                  className="rounded-[16px] border border-black/[0.07] bg-white p-6 shadow-[0_4px_16px_rgba(0,0,0,0.025)]"
+                >
+                  {item.title && (
+                    <h3 className="text-[17px] font-bold text-[#111218]">
+                      {item.title}
                     </h3>
-                    {designation && (
-                      <p className="mt-0.5 text-[11.5px] leading-[16px] text-white/80">
-                        {designation}
+                  )}
+                  {item.description && (
+                    <p className="mt-2 text-[13.5px] leading-[22px] text-[#6f6f6f]">
+                      {item.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 3c. Steps Section (Screenshot 4 top) */}
+      {showSteps && (
+        <section className="relative z-10 w-full bg-white py-14 md:py-18">
+          <div className="mx-auto max-w-[820px] px-6">
+            <div className="mx-auto mb-10 text-center">
+              <h2 className="text-[#111111]">
+                {product.stepsSection?.heading && (
+                  <span className="block text-[30px] font-bold leading-[1.18] md:text-[38px]">
+                    {product.stepsSection.heading}
+                  </span>
+                )}
+                {product.stepsSection?.subHeading && (
+                  <span className="font-serif-italic mt-1 block text-[32px] font-normal leading-[1.18] md:text-[40px]">
+                    {product.stepsSection.subHeading}
+                  </span>
+                )}
+              </h2>
+            </div>
+
+            <div className="flex flex-col gap-3.5">
+              {stepsList.map((step, idx) => (
+                <div key={`${step.title}-${idx}`} className="flex items-start gap-4">
+                  <span className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-full bg-[#111111] text-[13px] font-bold text-white">
+                    {idx + 1}
+                  </span>
+                  <div
+                    style={{
+                      backgroundColor:
+                        step.bgColor?.trim() ||
+                        ["#f1f4fa", "#eef5f1", "#f5f1fa", "#faf3ea", "#faeff1"][
+                          idx % 5
+                        ],
+                    }}
+                    className="flex-1 rounded-[14px] px-6 py-4"
+                  >
+                    {step.title && (
+                      <h3 className="text-[16px] font-bold text-[#111218]">
+                        {step.title}
+                      </h3>
+                    )}
+                    {step.description && (
+                      <p className="mt-1 text-[13.5px] leading-[20px] text-[#555555]">
+                        {step.description}
                       </p>
                     )}
                   </div>
                 </div>
-              );
-
-              return member.slug ? (
-                <Link key={member.id} href={`/team/${member.slug}`}>
-                  {cardInner}
-                </Link>
-              ) : (
-                <div key={member.id}>{cardInner}</div>
-              );
-            })}
+              ))}
+            </div>
           </div>
+        </section>
+      )}
+
+      {/* 3d. Experiences / Use Cases Grid */}
+      {showExperiences && (
+        <section className="relative z-10 w-full bg-[#FBF7F2] py-16 md:py-20">
+          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+            <div className="mx-auto mb-10 max-w-[760px] text-center">
+              <h2 className="text-[#111111]">
+                {product.experiencesSection?.heading && (
+                  <span className="block text-[32px] font-bold leading-[1.15] md:text-[40px]">
+                    {product.experiencesSection.heading}
+                  </span>
+                )}
+                {product.experiencesSection?.subHeading && (
+                  <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+                    {product.experiencesSection.subHeading}
+                  </span>
+                )}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {experiencesList.map((item, idx) => (
+                <div
+                  key={`${item.title}-${idx}`}
+                  className="rounded-[16px] border border-black/[0.06] bg-white p-6 shadow-[0_4px_16px_rgba(0,0,0,0.025)]"
+                >
+                  {item.title && (
+                    <h3 className="text-[17px] font-bold text-[#111218]">
+                      {item.title}
+                    </h3>
+                  )}
+                  {item.description && (
+                    <p className="mt-2 text-[13.5px] leading-[22px] text-[#6f6f6f]">
+                      {item.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 3e. Connect the Tools / Integrations Logos (Uploaded Images) */}
+      {showIntegrations && (
+        <section className="relative z-10 w-full bg-white py-16 md:py-20">
+          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+            <div className="mb-10 text-center">
+              <h2 className="text-[#111111]">
+                <span className="block text-[32px] font-bold leading-[1.15] md:text-[40px]">
+                  {product.integrationsSection?.heading?.trim() ||
+                    "Connect the Tools"}
+                </span>
+                <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+                  {product.integrationsSection?.subHeading?.trim() ||
+                    "Your Team Already Uses."}
+                </span>
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              {integrationsList.map((tool, idx) => {
+                const imgSrc = buildCdnUrl(tool.image);
+                return (
+                  <div
+                    key={`${tool.name}-${idx}`}
+                    className="flex h-[88px] min-w-[150px] max-w-[200px] items-center justify-center gap-2.5 rounded-[14px] border border-black/[0.07] bg-white px-5 py-3 shadow-[0_2px_10px_rgba(0,0,0,0.025)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.06)]"
+                  >
+                    {imgSrc ? (
+                      <img
+                        src={imgSrc}
+                        alt={tool.name || "Integration"}
+                        className="max-h-[40px] max-w-[130px] object-contain"
+                      />
+                    ) : (
+                      <span className="text-center text-[13.5px] font-semibold text-[#111218]">
+                        {tool.name}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 3f. Control / Permissions Grid */}
+      {showControl && (
+        <section className="relative z-10 w-full bg-[#FBF7F2] py-16 md:py-20">
+          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+            <div className="mx-auto mb-10 max-w-[760px] text-center">
+              <h2 className="text-[#111111]">
+                {product.controlSection?.heading && (
+                  <span className="block text-[32px] font-bold leading-[1.15] md:text-[40px]">
+                    {product.controlSection.heading}
+                  </span>
+                )}
+                {product.controlSection?.subHeading && (
+                  <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+                    {product.controlSection.subHeading}
+                  </span>
+                )}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {controlList.map((item, idx) => (
+                <div
+                  key={`${item.title}-${idx}`}
+                  className="rounded-[16px] border border-black/[0.06] bg-white p-6 shadow-[0_4px_16px_rgba(0,0,0,0.025)]"
+                >
+                  {item.title && (
+                    <h3 className="text-[16px] font-bold text-[#111218]">
+                      {item.title}
+                    </h3>
+                  )}
+                  {item.description && (
+                    <p className="mt-2 text-[13px] leading-[20px] text-[#6f6f6f]">
+                      {item.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 3g. Why Choose Grid */}
+      {showWhy && (
+        <section className="relative z-10 w-full bg-white py-16 md:py-20">
+          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+            <div className="mx-auto mb-10 max-w-[760px] text-center">
+              <h2 className="text-[#111111]">
+                {product.whySection?.heading && (
+                  <span className="block text-[32px] font-bold leading-[1.15] md:text-[40px]">
+                    {product.whySection.heading}
+                  </span>
+                )}
+                {product.whySection?.subHeading && (
+                  <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+                    {product.whySection.subHeading}
+                  </span>
+                )}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {whyList.map((item, idx) => (
+                <div
+                  key={`${item.title}-${idx}`}
+                  className="rounded-[16px] border border-black/[0.07] bg-white p-6 shadow-[0_4px_16px_rgba(0,0,0,0.025)]"
+                >
+                  {item.title && (
+                    <h3 className="text-[17px] font-bold text-[#111218]">
+                      {item.title}
+                    </h3>
+                  )}
+                  {item.description && (
+                    <p className="mt-2 text-[13.5px] leading-[21px] text-[#6f6f6f]">
+                      {item.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4. Trusted By Brands Slider (Matches Service Detail Design) */}
+      {trustedBrands.length > 0 && (
+        <TrustedBrandsSlider
+          brands={trustedBrands}
+          heading={
+            product.trustedPartnersSection?.heading?.trim() ||
+            "Trusted By Brands,"
+          }
+          subHeading={
+            product.trustedPartnersSection?.subHeading?.trim() ||
+            "Chosen for Performance."
+          }
+        />
+      )}
+
+      {/* 5. The People Behind / Team Experts (Matches Service Detail Design) */}
+      {experts.length > 0 && (
+        <section className="relative z-10 w-full px-6 py-16 md:px-10">
+          <div className="mb-10 text-center">
+            <h2 className="text-[#111111]">
+              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[40px]">
+                {product.teamSectionHeading?.trim() || "The People Behind,"}
+              </span>
+              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+                {product.teamSectionSubHeading?.trim() ||
+                  "Every Winning Campaign."}
+              </span>
+            </h2>
+          </div>
+
+          <ul className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {experts.map((member, idx) => (
+              <Team3DCard
+                key={member.id}
+                slug={member.slug}
+                name={member.memberName?.trim() || "Team Member"}
+                designation={member.memberDesignation}
+                img={buildCdnUrl(member.memberCover || member.memberAvatar)}
+                index={idx}
+              />
+            ))}
+          </ul>
         </section>
       )}
 
@@ -632,6 +980,47 @@ export function ProductDetailClient({ slug }: { slug: string }) {
           description={product.faqSection?.description?.trim() || undefined}
           items={faqItems}
         />
+      )}
+
+      {/* 6. Bottom CTA Banner Section */}
+      {showCta && (
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 py-16 md:px-10 md:py-24">
+          <div className="relative overflow-hidden rounded-[28px] border border-black/[0.06] bg-gradient-to-br from-[#EFEAFA] via-[#F6F2F4] to-[#FCEEE0] px-8 py-14 text-center shadow-[0_16px_48px_rgba(0,0,0,0.05)] md:px-14 md:py-16">
+            <h2 className="mx-auto max-w-[680px] text-[30px] font-bold leading-[1.18] tracking-[-0.02em] text-[#111111] md:text-[42px]">
+              {product.ctaSection?.heading}
+            </h2>
+            {product.ctaSection?.description && (
+              <p className="mx-auto mt-4 max-w-[560px] text-[15px] leading-[24px] text-[#555555] md:text-[16px]">
+                {product.ctaSection.description}
+              </p>
+            )}
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              {product.ctaSection?.primaryButtonText?.trim() && (
+                <ActionPill
+                  href={product.ctaSection.primaryButtonLink?.trim() || "/contact"}
+                  className="h-[46px] px-7 text-[14px]"
+                >
+                  {product.ctaSection.primaryButtonText.trim()}
+                </ActionPill>
+              )}
+              {product.ctaSection?.secondaryButtonText?.trim() && (
+                <Link
+                  href={
+                    product.ctaSection.secondaryButtonLink?.trim() || "/contact"
+                  }
+                  className="inline-flex h-[46px] items-center justify-center rounded-full border border-black/[0.08] bg-white px-7 text-[14px] font-semibold text-[#111111] shadow-[0_4px_14px_rgba(0,0,0,0.06)] transition hover:scale-[1.02] hover:border-black/20"
+                >
+                  {product.ctaSection.secondaryButtonText.trim()}
+                </Link>
+              )}
+            </div>
+            {product.ctaSection?.note?.trim() && (
+              <p className="mt-5 text-[12.5px] font-medium text-[#6f6f6f]">
+                {product.ctaSection.note.trim()}
+              </p>
+            )}
+          </div>
+        </section>
       )}
     </div>
   );
