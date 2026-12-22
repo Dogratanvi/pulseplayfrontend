@@ -1739,6 +1739,88 @@ export const SINGLE_AI_SERVICE_BY_SLUG = gql`
   }
 `;
 
+export interface AdviserSocial {
+  facebook?: string | null;
+  instagram?: string | null;
+  linkedin?: string | null;
+  medium?: string | null;
+  portfolio?: string | null;
+  twitter?: string | null;
+  youtube?: string | null;
+}
+
+export interface AdviserItemData {
+  id?: string | null;
+  name: string;
+  slug: string;
+  designation?: string | null;
+  about?: string | null;
+  avatar?: string | null;
+  videoUrl?: string | null;
+  status?: boolean | null;
+  social?: AdviserSocial | null;
+}
+
+export interface GetAllActiveAdvisersData {
+  getAllActiveAdviser: AdviserItemData[];
+}
+
+export const ALL_ACTIVE_ADVISERS = gql`
+  query GetAllActiveAdviser {
+    getAllActiveAdviser {
+      id
+      name
+      slug
+      designation
+      about
+      avatar
+      videoUrl
+      status
+      social {
+        facebook
+        instagram
+        linkedin
+        medium
+        portfolio
+        twitter
+        youtube
+      }
+    }
+  }
+`;
+
+export interface GetAdviserBySlugVars {
+  slug: string;
+}
+
+export interface GetAdviserBySlugData {
+  getAdviserActiveBySlug: AdviserItemData | null;
+}
+
+export const ADVISER_BY_SLUG = gql`
+  query GetAdviserActiveBySlug($slug: String!) {
+    getAdviserActiveBySlug(slug: $slug) {
+      id
+      name
+      slug
+      designation
+      about
+      avatar
+      videoUrl
+      status
+      social {
+        facebook
+        instagram
+        linkedin
+        medium
+        portfolio
+        twitter
+        youtube
+      }
+    }
+  }
+`;
+
 
 
 

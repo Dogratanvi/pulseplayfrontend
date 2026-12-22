@@ -84,6 +84,7 @@ export const ABOUT_MENU_ITEMS: SimpleMenuItem[] = [
   { label: "Overview", href: "/about" },
   { label: "Lines of Business", href: "/about/line-of-business" },
   { label: "Team", href: "/team" },
+  { label: "Advisors", href: "/about-us/advisors" },
   { label: "Career", href: "/careers" },
 ];
 

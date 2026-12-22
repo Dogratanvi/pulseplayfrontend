@@ -33,6 +33,7 @@ const COMPANY_SECTION: FooterSection = {
     { label: "About Us", href: "/about-us" },
     { label: "Lines of Businesses", href: "/about/line-of-business" },
     { label: "Team", href: "/team" },
+    { label: "Advisors", href: "/about-us/advisors" },
     { label: "Careers", href: "/careers" },
   ],
 };

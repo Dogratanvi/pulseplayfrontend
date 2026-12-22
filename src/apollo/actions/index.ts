@@ -3,6 +3,8 @@
 import { useMutation, useQuery } from "@apollo/client/react";
 import {
   ADD_CONTACTUS_FORM,
+  ADVISER_BY_SLUG,
+  ALL_ACTIVE_ADVISERS,
   ALL_ACTIVE_TEAM_MEMBERS,
   ALL_BLOG_CATEGORIES,
   ALL_CAREERS,
@@ -26,6 +28,9 @@ import {
   SUBSCRIBE_NEWSLETTER,
   type AddContactusFormData,
   type AddContactusFormVars,
+  type GetAdviserBySlugData,
+  type GetAdviserBySlugVars,
+  type GetAllActiveAdvisersData,
   type GetAllActiveProductsData,
   type GetAllActiveTeamMemberData,
   type GetAllAiServicesWebData,
@@ -229,3 +234,15 @@ export const useSingleAiServiceBySlug = (slug: string) =>
       fetchPolicy: "cache-first",
     }
   );
+
+export const useAllActiveAdvisers = () =>
+  useQuery<GetAllActiveAdvisersData>(ALL_ACTIVE_ADVISERS, {
+    fetchPolicy: "cache-first",
+  });
+
+export const useAdviserBySlug = (slug: string) =>
+  useQuery<GetAdviserBySlugData, GetAdviserBySlugVars>(ADVISER_BY_SLUG, {
+    variables: { slug },
+    skip: !slug,
+    fetchPolicy: "cache-first",
+  });
