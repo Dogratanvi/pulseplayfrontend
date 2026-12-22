@@ -9,7 +9,7 @@ import {
   useNewsLetter,
 } from "@/apollo/actions";
 import { openCookieSettings } from "@/lib/cookies";
-import { sortMainServices } from "@/lib/services";
+import { sortMainServices, sortSubServices } from "@/lib/services";
 import {
   FooterMountainScene,
   type FooterOfficeLocation,
@@ -250,8 +250,9 @@ export function Footer() {
       activeServices.filter((s) => !s.parentCategory?.id)
     );
     const serviceSections: FooterSection[] = parentServices.map((parent) => {
-      const children = activeServices.filter(
-        (s) => s.parentCategory?.id === parent.id
+      const children = sortSubServices(
+        activeServices.filter((s) => s.parentCategory?.id === parent.id),
+        parent
       );
       return {
         title: parent.servicesName!.trim(),
@@ -317,7 +318,7 @@ export function Footer() {
       {/* Top Content: Newsletter Card + 3-Row Menu */}
       <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center gap-[44px] px-6 md:px-10">
         {/* Horizontal Newsletter Banner Card */}
-        <div className="flex w-full max-w-[1160px] flex-col items-stretch justify-between gap-5 rounded-[22px] border border-white/95 bg-white/95 px-6 py-6 shadow-[0_18px_46px_-22px_rgba(17,17,17,0.12)] backdrop-blur-md lg:flex-row lg:items-center lg:gap-10 lg:px-9 lg:py-7">
+        <div className="flex w-full flex-col items-stretch justify-between gap-5 rounded-[22px] border border-white/95 bg-white/95 px-6 py-6 shadow-[0_18px_46px_-22px_rgba(17,17,17,0.12)] backdrop-blur-md lg:flex-row lg:items-center lg:gap-10 lg:px-9 lg:py-7">
           <div className="flex flex-1 flex-col gap-1.5 text-center lg:text-left">
             <p className="text-[#111111]">
               <span className="text-[21px] font-bold leading-[1.25] tracking-[-0.02em] md:text-[24px]">
@@ -375,7 +376,7 @@ export function Footer() {
         </div>
 
         {/* 3-Row Directory Menu */}
-        <div className="flex w-full max-w-[1160px] flex-col gap-10 pt-2">
+        <div className="flex w-full flex-col gap-10 pt-2">
           {rows.map((row, rowIdx) => (
             <div
               key={rowIdx}
@@ -446,7 +447,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 aria-label={social.name}
                 title={social.name}
-                className="group inline-flex size-[34px] items-center justify-center rounded-full border border-black/[0.06] bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06)] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-110 hover:border-black/20 hover:shadow-[0_10px_22px_-8px_rgba(0,0,0,0.18)]"
+                className="group inline-flex size-[34px] items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#111111] grayscale contrast-125 brightness-90 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06)] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-110 hover:border-black/25 hover:brightness-75 hover:shadow-[0_10px_22px_-8px_rgba(0,0,0,0.18)]"
               >
                 {social.icon}
               </a>

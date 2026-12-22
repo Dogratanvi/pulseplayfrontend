@@ -1,5 +1,5 @@
 import { buildCdnUrl } from "@/lib/media";
-import { sortMainServices } from "@/lib/services";
+import { sortMainServices, sortSubServices } from "@/lib/services";
 import type {
   AiServiceItemData,
   ProductItemData,
@@ -372,8 +372,9 @@ export function resolveServiceCategories(
   if (mains.length === 0) return [];
 
   return mains.map((parent) => {
-    const children = activeServices.filter(
-      (s) => s.parentCategory?.id === parent.id
+    const children = sortSubServices(
+      activeServices.filter((s) => s.parentCategory?.id === parent.id),
+      parent
     );
     return {
       id: parent.slug || parent.id,

@@ -361,7 +361,7 @@ export function ServicesMegaMenu({
             setHoveredKey(null);
             onMouseLeave();
           }}
-          className="pointer-events-none absolute inset-x-0 top-full z-50 hidden justify-center px-4 pt-2 md:flex"
+          className="absolute inset-x-0 top-full z-50 hidden justify-center px-4 pt-2 md:flex"
         >
           <div
             role="region"
@@ -406,7 +406,21 @@ export function ServicesMegaMenu({
                       onClick={onClose}
                       className="group flex min-h-[38px] items-start justify-between gap-2 border-b border-black/[0.08] pb-1.5 text-[14px] font-bold leading-[18px] tracking-[-0.01em] text-[#111111] transition-colors hover:text-[#3f3568]"
                     >
-                      <span className="line-clamp-2">{cat.title}</span>
+                      <span className="line-clamp-2">
+                        {cat.title.includes("Digital, Technology & Growth Services") ? (
+                          <>
+                            <span className="block">Digital, Technology &amp;</span>
+                            <span className="block">Growth Services</span>
+                          </>
+                        ) : cat.title.includes("Creative Design, Story Telling & Video Production") ? (
+                          <>
+                            <span className="block">Creative Design, Story Telling &amp;</span>
+                            <span className="block">Video Production</span>
+                          </>
+                        ) : (
+                          cat.title
+                        )}
+                      </span>
                       <HoverArrow />
                     </Link>
 
@@ -524,7 +538,7 @@ export function AiMegaMenu({
             setHoveredLabel(null);
             onMouseLeave();
           }}
-          className="pointer-events-none absolute inset-x-0 top-full z-50 hidden justify-center px-6 pt-3 md:flex"
+          className="absolute inset-x-0 top-full z-50 hidden justify-center px-6 pt-3 md:flex"
         >
           <div
             role="region"
@@ -686,7 +700,7 @@ export function ProductsMegaMenu({
             setHoveredTitle(null);
             onMouseLeave();
           }}
-          className="pointer-events-none absolute inset-x-0 top-full z-50 hidden justify-center px-6 pt-3 md:flex"
+          className="absolute inset-x-0 top-full z-50 hidden justify-center px-6 pt-3 md:flex"
         >
           <div
             role="region"

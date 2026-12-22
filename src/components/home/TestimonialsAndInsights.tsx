@@ -709,18 +709,18 @@ export function TestimonialsAndInsights() {
           >
             <h2 id="testimonials-heading" className="text-[#111111]">
               <AnimatedSplitText
-                text="The Trust We've Earned."
+                text="Shared Journeys."
                 className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
               />
               <InteractiveItalicText
                 delay={0.2}
                 className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
               >
-                Hear It From Our Clients.
+                In Our Clients’ Words.
               </InteractiveItalicText>
             </h2>
             <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
-              Great partnerships are built on trust, shared vision, and meaningful outcomes. Hear directly from our clients about their experiences colloborating with us, the challenges we've helped solve, and the impact we've created together.
+              We’re grateful for every opportunity to work together. Hear from our clients about their experiences, collaborations, and journeys with PulsePlay.
             </p>
           </Reveal>
 

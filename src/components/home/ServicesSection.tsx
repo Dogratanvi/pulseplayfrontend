@@ -21,11 +21,16 @@ interface ServiceCardAvatar {
   bgColor: string;
 }
 
+interface ServiceCardTag {
+  label: string;
+  href: string;
+}
+
 interface ServiceCardView {
   id: string;
   title: string;
   description: string;
-  tags: string[];
+  tags: ServiceCardTag[];
   gradient: string;
   colSpan?: string;
   href: string;
@@ -50,13 +55,17 @@ const FALLBACK_AVATARS: ServiceCardAvatar[] = [
   { src: "/images/home/e9409.png", alt: "", bgColor: "#ffffff" },
 ];
 
+function toTagObjects(labels: string[], href = "/services"): ServiceCardTag[] {
+  return labels.map((label) => ({ label, href }));
+}
+
 const FALLBACK_SERVICES: ServiceCardView[] = [
   {
     id: "website-design",
     title: "Website Design & Development",
     description:
       "We build AI search-optimized websites that help your brand rank, get discovered, and earn visibility across traditional search engines and emerging AI-powered discovery platforms.",
-    tags: ["Shopify", "Wordpress", "WooCommerce", "+6"],
+    tags: toTagObjects(["Shopify", "Wordpress", "WooCommerce", "+6"]),
     gradient: CARD_GRADIENTS[0],
     href: "/services",
     avatars: FALLBACK_AVATARS,
@@ -67,7 +76,7 @@ const FALLBACK_SERVICES: ServiceCardView[] = [
     title: "Strategy & Data",
     description:
       "We combine strategic leadership, community expertise, and data intelligence to help businesses make smarter decisions, build stronger ecosystems, and accelerate sustainable growth.",
-    tags: ["Fractional CMO", "Community As a Service", "+1"],
+    tags: toTagObjects(["Fractional CMO", "Community As a Service", "+1"]),
     gradient: CARD_GRADIENTS[1],
     href: "/services",
     avatars: FALLBACK_AVATARS,
@@ -78,12 +87,12 @@ const FALLBACK_SERVICES: ServiceCardView[] = [
     title: "Content Marketing",
     description:
       "We blend strategic storytelling, creative writing, and search intelligence to create content that builds brand authority, engages audiences, and drives meaningful business outcomes.",
-    tags: [
+    tags: toTagObjects([
       "Content Writing Services",
       "Content Marketing Services",
       "Guest Posting",
       "SEO Copywriting",
-    ],
+    ]),
     gradient: CARD_GRADIENTS[2],
     href: "/services",
     avatars: FALLBACK_AVATARS,
@@ -94,13 +103,13 @@ const FALLBACK_SERVICES: ServiceCardView[] = [
     title: "SEO / AEO / GEO",
     description:
       "Make your brand discoverable everywhere your audience searches — from traditional search engines to AI-powered answers and generative experiences.",
-    tags: [
+    tags: toTagObjects([
       "AI Visibility",
       "Visibility Audit",
       "GEO / AI SEO",
       "LLM Optimization",
       "+3",
-    ],
+    ]),
     gradient: CARD_GRADIENTS[3],
     href: "/services",
     avatars: FALLBACK_AVATARS,
@@ -111,13 +120,13 @@ const FALLBACK_SERVICES: ServiceCardView[] = [
     title: "Creative & Branding",
     description:
       "We design brand narratives and creative stories that shape perception, spark conversations, and drive meaningful business outcomes.",
-    tags: [
+    tags: toTagObjects([
       "UI/UX",
       "Brand Books",
       "Pitch Decks",
       "Campaign Designs",
       "Product Packaging Design",
-    ],
+    ]),
     gradient: CARD_GRADIENTS[4],
     colSpan: "lg:col-span-2",
     href: "/services",
@@ -129,7 +138,7 @@ const FALLBACK_SERVICES: ServiceCardView[] = [
     title: "AI / Video Production",
     description:
       "We blend human creativity with AI-powered production to create brand films, advertisements, and immersive video experiences that redefine how businesses tell their stories.",
-    tags: ["AI Brand Films", "Corporate Films", "Brand Stories", "+1"],
+    tags: toTagObjects(["AI Brand Films", "Corporate Films", "Brand Stories", "+1"]),
     gradient: CARD_GRADIENTS[5],
     href: "/services",
     avatars: FALLBACK_AVATARS,
@@ -140,7 +149,7 @@ const FALLBACK_SERVICES: ServiceCardView[] = [
     title: "Social Media Marketing",
     description:
       "We create impactful social media strategies that strengthen brand identity, boost engagement, and turn online audiences into meaningful business growth.",
-    tags: ["Social Media Retainer", "Social Content Creation", "+1"],
+    tags: toTagObjects(["Social Media Retainer", "Social Content Creation", "+1"]),
     gradient: CARD_GRADIENTS[6],
     href: "/services",
     avatars: FALLBACK_AVATARS,
@@ -151,7 +160,7 @@ const FALLBACK_SERVICES: ServiceCardView[] = [
     title: "Performance Marketing",
     description:
       "We create data-driven advertising campaigns across digital platforms, combining precise audience targeting, compelling creatives, and continuous optimization to maximize conversions and deliver measurable business growth.",
-    tags: ["Chat GPT Ads", "Google Ads", "Youtube Ads", "+1"],
+    tags: toTagObjects(["Chat GPT Ads", "Google Ads", "Youtube Ads", "+1"]),
     gradient: CARD_GRADIENTS[7],
     href: "/services",
     avatars: FALLBACK_AVATARS,
@@ -187,19 +196,40 @@ export function ServicesSection() {
     );
 
     return mains.map((svc, idx) => {
+      const parentHref = `/services/${svc.slug}`;
       const children = subByParent.get(svc.id) ?? [];
-      const capLabels = (svc.capabilities ?? [])
-        .map((c) => c.label?.trim())
-        .filter((l): l is string => Boolean(l));
-      const childNames = children
-        .map((c) => c.servicesName?.trim())
-        .filter((n): n is string => Boolean(n));
+      const childTagObjects: ServiceCardTag[] = children
+        .filter((c) => c.servicesName?.trim() && c.slug)
+        .map((c) => ({
+          label: c.servicesName!.trim(),
+          href: `/services/${svc.slug}/${c.slug}`,
+        }));
 
-      const sourceTags = capLabels.length > 0 ? capLabels : childNames;
+      const childHrefByName = new Map<string, string>();
+      children.forEach((c) => {
+        if (c.servicesName?.trim() && c.slug) {
+          childHrefByName.set(
+            c.servicesName.trim().toLowerCase(),
+            `/services/${svc.slug}/${c.slug}`
+          );
+        }
+      });
+
+      const capTags: ServiceCardTag[] = (svc.capabilities ?? [])
+        .map((c) => c.label?.trim())
+        .filter((l): l is string => Boolean(l))
+        .map((label) => ({
+          label,
+          href: childHrefByName.get(label.toLowerCase()) ?? parentHref,
+        }));
+
+      const sourceTags = capTags.length > 0 ? capTags : childTagObjects;
       const visibleTags = sourceTags.slice(0, 4);
       const extraCount = sourceTags.length - visibleTags.length;
-      const tags =
-        extraCount > 0 ? [...visibleTags, `+${extraCount}`] : visibleTags;
+      const tags: ServiceCardTag[] =
+        extraCount > 0
+          ? [...visibleTags, { label: `+${extraCount}`, href: parentHref }]
+          : visibleTags;
 
       const matchedClients = matchClientsForServiceCard(
         svc,
@@ -287,19 +317,20 @@ export function ServicesSection() {
                     </h3>
                   </Link>
                   {service.description && (
-                    <p className="line-clamp-3 text-[14px] font-normal leading-[22px] tracking-[0.5px] text-[#5c5c5c]">
+                    <p className="line-clamp-2 text-[14px] font-normal leading-[22px] tracking-[0.5px] text-[#5c5c5c]">
                       {service.description}
                     </p>
                   )}
                   {service.tags.length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-[6px]">
                       {service.tags.map((tag, tIdx) => (
-                        <span
-                          key={`${tag}-${tIdx}`}
-                          className="rounded-full border border-[rgba(17,17,17,0.08)] bg-white/75 px-[10px] py-[4px] text-[12px] font-medium leading-[16px] text-[#333333] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-xs"
+                        <Link
+                          key={`${tag.label}-${tIdx}`}
+                          href={tag.href}
+                          className="rounded-full border border-[rgba(17,17,17,0.08)] bg-white/75 px-[10px] py-[4px] text-[12px] font-medium leading-[16px] text-[#333333] transition-all duration-200 hover:-translate-y-0.5 hover:border-black/20 hover:bg-white hover:text-[#111111] hover:shadow-xs"
                         >
-                          {tag}
-                        </span>
+                          {tag.label}
+                        </Link>
                       ))}
                     </div>
                   )}

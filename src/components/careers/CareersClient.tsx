@@ -221,7 +221,7 @@ export function CareersClient() {
             </span>
           </h1>
           <p className="max-w-[900px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
-            Join a team of thinkers, creators, and innovators shaping the future
+            Join the team of thinkers, creators, and innovators shaping the future
             of digital experiences and Agentic AI. Bring your ideas, explore new
             possibilities, and create work that moves businesses and people
             forward.
@@ -304,9 +304,8 @@ export function CareersClient() {
                     required
                     value={candidatePosition}
                     onChange={(e) => setCandidatePosition(e.target.value)}
-                    className={`h-[52px] w-full appearance-none rounded-[10px] border border-[rgba(17,17,17,0.08)] bg-[#f7f7f7] pl-[16px] pr-[44px] font-[var(--font-inter)] text-[15px] tracking-[-0.15px] outline-none transition focus:border-black/25 focus:bg-white ${
-                      candidatePosition ? "text-[#111111]" : "text-[#9a9a9a]"
-                    }`}
+                    className={`h-[52px] w-full appearance-none rounded-[10px] border border-[rgba(17,17,17,0.08)] bg-[#f7f7f7] pl-[16px] pr-[44px] font-[var(--font-inter)] text-[15px] tracking-[-0.15px] outline-none transition focus:border-black/25 focus:bg-white ${candidatePosition ? "text-[#111111]" : "text-[#9a9a9a]"
+                      }`}
                   >
                     <option value="">Select</option>
                     {jobs.map((job) => (
@@ -370,9 +369,8 @@ export function CareersClient() {
                   className="flex h-[52px] w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] border border-[rgba(17,17,17,0.08)] bg-[#f7f7f7] px-[16px] font-[var(--font-inter)] text-[15px] tracking-[-0.15px] transition hover:bg-[#f0f0f0]"
                 >
                   <span
-                    className={`truncate ${
-                      resumeFile ? "text-[#111111]" : "text-[#9a9a9a]"
-                    }`}
+                    className={`truncate ${resumeFile ? "text-[#111111]" : "text-[#9a9a9a]"
+                      }`}
                   >
                     {resumeFile
                       ? resumeFile.name
@@ -416,9 +414,8 @@ export function CareersClient() {
                     required
                     value={nativeState}
                     onChange={(e) => setNativeState(e.target.value)}
-                    className={`h-[52px] w-full appearance-none rounded-[10px] border border-[rgba(17,17,17,0.08)] bg-[#f7f7f7] pl-[16px] pr-[44px] font-[var(--font-inter)] text-[15px] tracking-[-0.15px] outline-none transition focus:border-black/25 focus:bg-white ${
-                      nativeState ? "text-[#111111]" : "text-[#9a9a9a]"
-                    }`}
+                    className={`h-[52px] w-full appearance-none rounded-[10px] border border-[rgba(17,17,17,0.08)] bg-[#f7f7f7] pl-[16px] pr-[44px] font-[var(--font-inter)] text-[15px] tracking-[-0.15px] outline-none transition focus:border-black/25 focus:bg-white ${nativeState ? "text-[#111111]" : "text-[#9a9a9a]"
+                      }`}
                   >
                     <option value="">Select</option>
                     {INDIAN_STATES.map((st) => (
@@ -473,7 +470,7 @@ export function CareersClient() {
                   className="pointer-events-none absolute inset-0 rounded-full border border-[#0a0a0a] shadow-[inset_0px_2px_0px_0px_rgba(255,255,255,0.18),inset_0px_-2px_0px_0px_rgba(0,0,0,0.35)]"
                 />
                 <span className="relative z-10 whitespace-nowrap">
-                  {submitting ? "Submitting..." : "Start a Conversation"}
+                  {submitting ? "Submitting..." : "Apply"}
                 </span>
               </button>
             </div>

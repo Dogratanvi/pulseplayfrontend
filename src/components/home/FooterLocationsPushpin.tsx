@@ -360,8 +360,9 @@ export function FooterMountainScene({
   const mountRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
 
-  const defaultCity =
-    offices.find((office) => office.isHeadOffice)?.city ?? offices[0]?.city ?? "";
+  const defaultOffice =
+    offices.find((office) => office.isHeadOffice) ?? offices[0];
+  const defaultCity = defaultOffice?.city ?? "";
   const [hoveredCity, setHoveredCity] = useState<string | null>(null);
   const [now, setNow] = useState<Date | null>(null);
 
@@ -416,25 +417,16 @@ export function FooterMountainScene({
           className="pointer-events-none relative left-1/2 z-10 -mt-[1.4vw] w-[max(100%,780px)] -translate-x-1/2 md:-mb-[9vw] lg:-mb-[10vw]"
         >
           <div className="relative aspect-[1920/887] w-full overflow-hidden">
-            {offices.map((office) => {
-              const isCurrent = office.city === activeCity;
-              return (
-                <img
-                  key={office.city}
-                  src={office.image}
-                  width={1920}
-                  height={887}
-                  alt={office.imageAlt}
-                  aria-hidden={!isCurrent}
-                  loading={office.city === defaultCity ? "eager" : "lazy"}
-                  className={`absolute inset-0 block h-full w-full select-none object-cover object-bottom transition-all duration-700 ease-out [filter:saturate(1.06)_contrast(1.04)] ${
-                    isCurrent
-                      ? "scale-100 opacity-100"
-                      : "pointer-events-none scale-[1.03] opacity-0"
-                  }`}
-                />
-              );
-            })}
+            {defaultOffice && (
+              <img
+                src={defaultOffice.image}
+                width={1920}
+                height={887}
+                alt={defaultOffice.imageAlt}
+                loading="eager"
+                className="absolute inset-0 block h-full w-full select-none object-cover object-bottom [filter:saturate(1.06)_contrast(1.04)]"
+              />
+            )}
           </div>
 
           {/* Subtle mist fade blending right into the white bottom bar */}
@@ -444,10 +436,10 @@ export function FooterMountainScene({
           />
 
           {/* 4 Office Cards sitting DIRECTLY ON TOP of the lower scene */}
-          <div className="pointer-events-none relative z-20 hidden w-full px-6 md:absolute md:inset-x-0 md:bottom-[calc(9vw+20px)] md:block lg:bottom-[calc(10vw+22px)]">
+          <div className="pointer-events-none relative z-20 hidden w-full px-6 md:absolute md:inset-x-0 md:bottom-[calc(9vw+20px)] md:block md:px-10 lg:bottom-[calc(10vw+22px)]">
             <div
               onMouseLeave={() => setHoveredCity(null)}
-              className="pointer-events-auto mx-auto grid max-w-[1160px] grid-cols-[1.28fr_1fr_1fr_1fr] items-end gap-3.5"
+              className="pointer-events-auto mx-auto grid max-w-[1440px] grid-cols-4 items-stretch gap-3.5"
             >
               {offices.map((office, idx) => {
                 const isHq = Boolean(office.isHeadOffice);
@@ -480,20 +472,16 @@ export function FooterMountainScene({
                         ? office.accentColor
                         : undefined,
                     }}
-                    className={`not-italic flex cursor-pointer flex-col justify-between rounded-[18px] outline-none transition-all duration-300 ${
-                      isHq
-                        ? "border-2 bg-white px-6 py-6 shadow-[0_24px_48px_-18px_rgba(8,24,44,0.45)]"
-                        : "border-2 border-white/95 bg-white/95 px-5 py-4.5 shadow-[0_20px_42px_-20px_rgba(8,24,44,0.42)] backdrop-blur-sm hover:shadow-[0_24px_48px_-18px_rgba(8,24,44,0.5)]"
+                    className={`not-italic flex h-full cursor-pointer flex-col justify-between rounded-[18px] border-2 bg-white px-6 py-6 outline-none transition-all duration-300 ${
+                      isActiveCard
+                        ? "shadow-[0_24px_48px_-18px_rgba(8,24,44,0.45)]"
+                        : "border-white/95 bg-white/95 shadow-[0_20px_42px_-20px_rgba(8,24,44,0.42)] backdrop-blur-sm hover:shadow-[0_24px_48px_-18px_rgba(8,24,44,0.5)]"
                     }`}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h3
-                            className={`font-bold leading-[1.15] tracking-[-0.02em] text-[#111111] ${
-                              isHq ? "text-[23px]" : "text-[17px]"
-                            }`}
-                          >
+                          <h3 className="text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-[#111111]">
                             {office.city}
                           </h3>
 
@@ -511,7 +499,7 @@ export function FooterMountainScene({
                         />
                       </div>
 
-                      <div className="mt-2 text-[12px] leading-[17.5px] text-[#555860]">
+                      <div className="mt-2.5 text-[12px] leading-[18px] text-[#555860]">
                         {office.addressLines.map((line) => (
                           <span key={line} className="block">
                             {line}
@@ -520,7 +508,7 @@ export function FooterMountainScene({
                       </div>
                     </div>
 
-                    <div className={isHq ? "mt-3 flex flex-col gap-0.5" : "mt-2.5"}>
+                    <div className="mt-3 flex flex-col gap-0.5">
                       <a
                         href={office.phoneHref}
                         className="inline-block w-fit text-[12.5px] font-bold text-[#111111] underline-offset-4 transition-colors hover:text-[#e8432e] hover:underline"
@@ -561,20 +549,16 @@ export function FooterMountainScene({
                 style={{
                   borderColor: isActiveCard ? office.accentColor : undefined,
                 }}
-                className={`not-italic flex cursor-pointer flex-col justify-between rounded-[20px] transition-colors ${
+                className={`not-italic flex h-full cursor-pointer flex-col justify-between rounded-[20px] border-2 px-6 py-6 transition-colors ${
                   isHq
-                    ? "order-first border-2 bg-white px-6 py-6 shadow-[0_16px_36px_-18px_rgba(17,17,17,0.22)] sm:col-span-2"
-                    : "border-2 border-black/[0.08] bg-[#faf9f7] px-5 py-5"
+                    ? "order-first bg-white shadow-[0_16px_36px_-18px_rgba(17,17,17,0.22)]"
+                    : "border-black/[0.08] bg-[#faf9f7]"
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3
-                        className={`font-bold leading-[1.15] tracking-[-0.02em] text-[#111111] ${
-                          isHq ? "text-[23px]" : "text-[18px]"
-                        }`}
-                      >
+                      <h3 className="text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-[#111111]">
                         {office.city}
                       </h3>
                       {isHq && (

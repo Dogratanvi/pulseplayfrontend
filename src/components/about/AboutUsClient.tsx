@@ -1189,8 +1189,7 @@ function FunctionsScrollSection() {
           </span>
         </h2>
         <p className="mt-3.5 max-w-[520px] text-[14.5px] leading-[24px] text-[#6f6f6f]">
-          To help brands grow faster by turning social media into a reliable
-          and scalable growth channel.
+          We bring together human insight, creative thinking, technology and AI to turn ideas into meaningful outcomes. From building brands and digital experiences to connecting audiences, creating intelligent solutions and driving business growth, we help businesses move forward in an ever-evolving digital world.
         </p>
       </motion.div>
 
@@ -1401,14 +1400,11 @@ function HistoryTimelineSlider() {
               Our Story,
             </span>
             <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px]">
-              One Milestone at a Time.
+              Evolving with Every Milestone.
             </span>
           </h2>
           <p className="mt-3.5 max-w-[620px] text-[14px] leading-[23px] text-[#6f6f6f] md:text-[15px] md:leading-[25px]">
-            Every milestone tells a story of ambition, collaboration, and
-            growth. Explore our journey as we&apos;ve evolved, embraced
-            innovation, built meaningful partnerships, and created lasting
-            impact along the way.
+            Every milestone has been part of our learning and growth. From new ideas to meaningful partnerships, each step has helped shape who we are and where we're headed.
           </p>
         </div>
       </div>
@@ -1648,10 +1644,8 @@ export function AboutUsClient() {
             <span className="inline-flex items-center rounded-[10px] bg-[#FFD426] px-4 py-2 text-[17px] font-bold leading-none text-[#111111] md:text-[20px]">
               Founded in 2021
             </span>
-            <p className="mt-4 max-w-[440px] text-[14px] leading-[23px] text-[#5c5f66] md:text-[15px] md:leading-[25px]">
-              Digital &amp; Performance Marketing Company in marketing your
-              brand &amp; business to customers at scale across the digital
-              &amp; social ecosystems
+            <p className="mt-4 text-[14.5px] leading-[25px] text-[#4b4e54] md:text-[15.5px] md:leading-[27px]">
+              PulsePlay Digital helps brands, businesses, organisations and individuals build lasting digital capital through human-first, AI-powered, digital-first strategies. We help you launch, grow and stay relevant in the always-on digital economy by identifying the right audiences, building meaningful connections, strengthening engagement and turning relationships into long-term growth.
             </p>
 
             <div className="mt-10 w-full overflow-hidden rounded-[20px] border border-black/[0.06] bg-[#f4f5f7] shadow-[0_14px_40px_-18px_rgba(15,23,42,0.12)]">
@@ -1672,15 +1666,8 @@ export function AboutUsClient() {
             transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
           >
             <p className="text-[14.5px] leading-[25px] text-[#4b4e54] md:text-[15.5px] md:leading-[27px]">
-              PulsePlay Digital helps brands, businesses, entities,
-              personalities to build digital capital by creating human first –
-              digital first strategy; launch and stay relevant in the
-              &ldquo;always on&rdquo; digital economy by identifying,
-              connecting, retaining, growing audiences and customers. We
-              provide tailor made solutions to achieve individual dreams and
-              brand team business objectives for Start Ups, Small and Medium
-              Businesses, MSMEs, Enterprise brands, businesses, organizations
-              and personal brands.
+
+              Combining human insight, creative thinking, technology and AI-driven innovation, we deliver tailored digital solutions that bring individual ambitions and business objectives to life. From startups and MSMEs to growing businesses, enterprise brands, organisations and personal brands, we help every ambition move forward with the right strategy, capabilities and technology.
             </p>
 
             <div className="mt-6">
@@ -1726,15 +1713,15 @@ export function AboutUsClient() {
           </span>
           <h2 className="text-[#111111]">
             <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[42px]">
-              Imagine the Possibilities.
+              What Makes Us, Us.
             </span>
             <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px]">
-              Deliver the Extraordinary.
+              The Values Behind Everything We Do.
+
             </span>
           </h2>
           <p className="mt-3.5 max-w-[520px] text-[14.5px] leading-[24px] text-[#6f6f6f]">
-            To help brands grow faster by turning social media into a reliable
-            and scalable growth channel.
+            Our work is shaped by where we come from, how we think and the people we work with. We believe in staying curious, moving with purpose, embracing technology and AI thoughtfully, and making every collaboration meaningful.
           </p>
         </motion.div>
 

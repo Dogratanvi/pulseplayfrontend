@@ -36,16 +36,16 @@ export function PodcastClient() {
       <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center gap-[20px] px-6 pb-8 pt-10 text-center md:px-10 md:pt-14">
         <h1 className="text-[#111111]">
           <span className="block text-[40px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[54px] xl:text-[64px] xl:leading-[1.12]">
-            Voices of Innovation,
+            The People Who Build Communities.
+
           </span>
           <span className="font-serif-italic mt-1 block text-[44px] font-normal leading-[1.15] md:text-[58px] xl:text-[64px] xl:leading-[1.15]">
-            Stories Worth Listening To.
+            The Stories Behind Them.
+
           </span>
         </h1>
         <p className="max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
-          Discover conversations with founders, creators, and industry leaders
-          sharing their journeys, insights, and perspectives on business,
-          technology, and the ideas shaping tomorrow.
+          Discover conversations with community founders, owners, leaders and changemakers as they share their experiences, challenges, ideas and lessons from building thriving communities. Real people, honest perspectives and insights worth sharing.
         </p>
       </section>
 
@@ -66,11 +66,10 @@ export function PodcastClient() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setSelectedCategory(category)}
-                className={`cursor-pointer rounded-full px-4 py-1.5 text-[12px] font-medium tracking-[0.3px] transition ${
-                  isActive
-                    ? "bg-[#111111] text-white shadow-xs"
-                    : "border border-[#e2dcd0] bg-white/85 text-[#4a4a4a] hover:bg-[#f4f1ea]"
-                }`}
+                className={`cursor-pointer rounded-full px-4 py-1.5 text-[12px] font-medium tracking-[0.3px] transition ${isActive
+                  ? "bg-[#111111] text-white shadow-xs"
+                  : "border border-[#e2dcd0] bg-white/85 text-[#4a4a4a] hover:bg-[#f4f1ea]"
+                  }`}
               >
                 {category}
               </button>

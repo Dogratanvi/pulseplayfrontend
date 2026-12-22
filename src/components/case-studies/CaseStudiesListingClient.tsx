@@ -111,16 +111,15 @@ export function CaseStudiesListingClient() {
         </span>
         <h1 className="text-[#111111]">
           <span className="block text-[40px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[54px] xl:text-[64px] xl:leading-[1.12]">
-            Real Brands.
+            Collaborative Journeys.
           </span>
           <span className="font-serif-italic mt-1 block text-[44px] font-normal leading-[1.15] md:text-[58px] xl:text-[64px] xl:leading-[1.15]">
-            Measurable Impact.
+            Meaningful Outcomes.
+
           </span>
         </h1>
         <p className="max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
-          Every partnership starts with a challenge and creates an opportunity.
-          Explore the stories, strategies, and outcomes behind the brands
-          we&apos;ve helped move forward.
+          Every project is a collaboration built on shared ideas, trust and a common vision. Explore how we've worked alongside brands and businesses to understand their challenges, shape solutions and make progress together.
         </p>
       </section>
 

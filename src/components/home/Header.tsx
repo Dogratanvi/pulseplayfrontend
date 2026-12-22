@@ -101,7 +101,7 @@ export function Header() {
     clearCloseTimer();
     closeTimerRef.current = setTimeout(() => {
       setActiveMenu(null);
-    }, 170);
+    }, 260);
   }, [clearCloseTimer]);
 
   const openMenu = useCallback(
@@ -162,7 +162,11 @@ export function Header() {
         <RouteChangeWatcher onRouteChange={closeAll} />
       </Suspense>
 
-      <header className="relative z-50 w-full border-b border-black/[0.04] bg-white/85 backdrop-blur-md">
+      <header
+        onMouseEnter={clearCloseTimer}
+        onMouseLeave={scheduleClose}
+        className="relative z-50 w-full border-b border-black/[0.04] bg-white/85 backdrop-blur-md"
+      >
         <div className="mx-auto flex max-w-[1920px] items-center justify-between gap-4 px-5 py-[14px] md:px-10 md:py-[18px] xl:px-[56px]">
           <motion.div
             whileHover={reduceMotion ? undefined : { scale: 1.03 }}
@@ -187,7 +191,6 @@ export function Header() {
           {/* Pill Navigation without arrows */}
           <nav
             aria-label="Primary navigation"
-            onMouseLeave={scheduleClose}
             className="hidden h-[46px] items-center gap-[6px] rounded-full border border-black/[0.04] bg-[rgba(241,241,241,0.65)] p-[5px] md:flex lg:gap-[10px] lg:px-[8px]"
           >
             {TOP_NAV_ITEMS.map((item) => {

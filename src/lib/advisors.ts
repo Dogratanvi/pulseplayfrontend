@@ -9,7 +9,7 @@ export const FALLBACK_ADVISORS: AdviserItemData[] = [
     id: "fallback-sauvik-banerjjee",
     name: "Sauvik Banerjjee",
     slug: "sauvik-banerjjee",
-    designation: "CEO Products, Technology & Digital Services at Rezolve",
+    designation: "Tech Futurist & Academic | TedX (2x)",
     about:
       "<p>Sauvik Banerjjee or as he is affectionately referred to as 'Dada' (elder brother) has 22 years of building internet platforms, internet businesses and internet technologies across 4 continents and over 500 internet platforms launched across enterprise companies, SME’s, MSME’s and over 100 eCommerce platforms launched across UKI, Europe, US, South East Asia.</p><p>Sauvik has built from scratch India's two most loved digital platforms - Reliance JIO to TataCLiQ, from building Tata Digital to Tata Neu which are purely home made in India.</p><p>Sauvik has passion for A&amp;I, neural networks and technology evangelisation. Sauvik is obsessed with behavioural data and futurism of technology.</p><p>Sauvik is mentor to many start-ups, brands and businesses, home grown built by home grown individuals and engineers of India.</p>",
     avatar: "/20230510-q39xr-sauvik-banerjjee-ogimage",

@@ -77,17 +77,16 @@ export function EventsListingClient() {
 
         <h1 className="text-[#111111]">
           <span className="block text-[36px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[50px] xl:text-[58px] xl:leading-[1.12]">
-            Beyond Business,
+            People. Places. Experiences.
+
           </span>
           <span className="font-serif-italic mt-1 block text-[38px] font-normal leading-[1.15] md:text-[52px] xl:text-[58px] xl:leading-[1.15]">
-            Moments That Bring Us Together.
+            A Journey We Share.
           </span>
         </h1>
 
         <p className="mt-4 max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
-          From annual celebrations and team gatherings to global exhibitions and
-          industry events, discover the moments, milestones, and experiences
-          that define our journey.
+          From team celebrations and personal milestones to industry events, conferences and shared experiences, here's a glimpse of the moments that make our journey special. A little work, a lot of learning, and memories we create together.
         </p>
       </section>
 
@@ -104,11 +103,10 @@ export function EventsListingClient() {
                   key={cat}
                   type="button"
                   onClick={() => handleCategorySelect(cat)}
-                  className={`cursor-pointer rounded-full border px-4 py-1.5 text-[12.5px] font-medium transition-all ${
-                    active
+                  className={`cursor-pointer rounded-full border px-4 py-1.5 text-[12.5px] font-medium transition-all ${active
                       ? "border-[#111111] bg-[#111111] text-white shadow-[0_4px_12px_rgba(0,0,0,0.12)]"
                       : "border-black/[0.08] bg-white text-[#494c52] hover:border-black/25 hover:text-[#111111]"
-                  }`}
+                    }`}
                 >
                   {cat}
                 </button>

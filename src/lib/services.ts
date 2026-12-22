@@ -55,6 +55,29 @@ export function sortMainServices<
   });
 }
 
+function getSeoSubServiceRank(item: Pick<ServiceItemData, "servicesName" | "slug">): number {
+  const haystack = `${item.servicesName ?? ""} ${item.slug ?? ""}`.toLowerCase();
+  if (/\bseo\b/.test(haystack) && !/\bgeo\b|\bai\s*seo\b|\baso\b|\blink\b|\bpr\b/.test(haystack)) {
+    return 0;
+  }
+  if (/\bgeo\b|\bai\s*seo\b/.test(haystack)) return 1;
+  if (/\baso\b/.test(haystack)) return 2;
+  return 3;
+}
+
+export function sortSubServices<
+  T extends Pick<ServiceItemData, "servicesName" | "slug">
+>(
+  children: T[],
+  parent?: Pick<ServiceItemData, "servicesName" | "slug"> | null
+): T[] {
+  const parentText = `${parent?.servicesName ?? ""} ${parent?.slug ?? ""}`;
+  if (!/\bseo\b|\baeo\b|\baso\b|\bgeo\b/i.test(parentText)) {
+    return children;
+  }
+  return [...children].sort((a, b) => getSeoSubServiceRank(a) - getSeoSubServiceRank(b));
+}
+
 export function clientMatchesService(
   client: CaseStudyClient,
   serviceId?: string | null,

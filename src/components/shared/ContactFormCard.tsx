@@ -122,10 +122,52 @@ export function ContactFormCard() {
     hasAutoSelectedRef.current = false;
   }, [pathname]);
 
-  // Auto-select matching AI Service / Service / Sub-Service based on current URL
+  // Auto-select matching AI Service / Service / Sub-Service based on URL query params or current path
   useEffect(() => {
     if (!pathname || hasAutoSelectedRef.current || categoryOptions.length === 0) {
       return;
+    }
+
+    // 1. Check query params (?service=ai&sub=<slug>) when navigated to /contact
+    const searchParams =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search)
+        : null;
+    const queryService = searchParams?.get("service")?.trim().toLowerCase();
+    const querySub = searchParams?.get("sub")?.trim().toLowerCase();
+
+    if (queryService === "ai") {
+      const aiCat = categoryOptions.find((c) => c.isAi);
+      if (aiCat) {
+        const matchedChild = querySub
+          ? aiCat.children.find((ch) => ch.slug === querySub)
+          : undefined;
+        setSelectedCategory(aiCat.key);
+        setSelectedInnerService(
+          matchedChild ? matchedChild.label : "All AI Services"
+        );
+        hasAutoSelectedRef.current = true;
+        return;
+      }
+    }
+
+    if (queryService) {
+      const matchedParent = categoryOptions.find(
+        (c) => !c.isAi && c.slug === queryService
+      );
+      if (matchedParent) {
+        setSelectedCategory(matchedParent.key);
+        const matchedChild = querySub
+          ? matchedParent.children.find((ch) => ch.slug === querySub)
+          : undefined;
+        setSelectedInnerService(
+          matchedChild
+            ? matchedChild.label
+            : `All ${matchedParent.label} Services`
+        );
+        hasAutoSelectedRef.current = true;
+        return;
+      }
     }
 
     const segments = pathname

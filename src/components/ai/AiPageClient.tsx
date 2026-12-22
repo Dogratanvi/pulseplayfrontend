@@ -6,6 +6,7 @@ import { useAllAiServicesWeb } from "@/apollo/actions";
 import {
   DEFAULT_AI_TECH_TABS,
   renderAiTechLogo,
+  type TechTabConfig,
 } from "@/components/ai/AiTechStackShared";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
@@ -131,9 +132,51 @@ export function AiPageClient() {
     }));
   }, [data]);
 
+  const techTabs: TechTabConfig[] = useMemo(() => {
+    const remoteServices = (data?.getAllAiServicesWeb ?? []).filter(
+      (item) => item.status !== false
+    );
+
+    const categoryMap = new Map<
+      string,
+      { label: string; itemsByName: Map<string, { name: string; logo?: string | null }> }
+    >();
+
+    for (const service of remoteServices) {
+      for (const group of service.techStack ?? []) {
+        const label = group?.category?.trim();
+        if (!label) continue;
+        const catKey = label.toLowerCase();
+        if (!categoryMap.has(catKey)) {
+          categoryMap.set(catKey, { label, itemsByName: new Map() });
+        }
+        const entry = categoryMap.get(catKey)!;
+        for (const tech of group.items ?? []) {
+          const name = tech?.name?.trim();
+          if (!name) continue;
+          const itemKey = name.toLowerCase();
+          const existing = entry.itemsByName.get(itemKey);
+          if (!existing || (!existing.logo && tech.logo)) {
+            entry.itemsByName.set(itemKey, { name, logo: tech.logo });
+          }
+        }
+      }
+    }
+
+    const mergedTabs: TechTabConfig[] = Array.from(categoryMap.entries())
+      .map(([catKey, value]) => ({
+        id: catKey.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+        label: value.label,
+        items: Array.from(value.itemsByName.values()),
+      }))
+      .filter((tab) => tab.items.length > 0);
+
+    if (mergedTabs.length === 0) return DEFAULT_AI_TECH_TABS;
+    return mergedTabs;
+  }, [data]);
+
   const activeTab =
-    DEFAULT_AI_TECH_TABS.find((t) => t.id === activeTabId) ??
-    DEFAULT_AI_TECH_TABS[0];
+    techTabs.find((t) => t.id === activeTabId) ?? techTabs[0];
 
   return (
     <div className="relative w-full overflow-x-clip bg-white">
@@ -164,7 +207,7 @@ export function AiPageClient() {
 
         <div className="mt-7">
           <ActionPill
-            href="/contact"
+            href="/contact?service=ai"
             className="h-[46px] px-7 text-[14px] shadow-[0_12px_28px_rgba(0,0,0,0.16)]"
           >
             Let&apos;s Build with AI
@@ -275,16 +318,15 @@ export function AiPageClient() {
           <div className="mx-auto mb-12 flex max-w-[660px] flex-col items-center gap-3 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[46px]">
-                AI That Makes a
+                Smarter AI.
+
               </span>
               <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px] xl:text-[46px]">
-                Difference.
+                Stronger Business.
               </span>
             </h2>
             <p className="max-w-[580px] text-[15px] leading-[26px] text-[#6f6f6f] md:text-[16px] md:leading-[27px]">
-              Beyond innovation, AI creates meaningful business value by
-              improving how teams work, how decisions are made and how customers
-              interact with your business.
+              Turning AI innovation into measurable business impact, with smarter workflows, better decisions and more meaningful customer experiences.
             </p>
           </div>
 
@@ -314,10 +356,10 @@ export function AiPageClient() {
         <div className="mx-auto mb-10 flex max-w-[700px] flex-col items-center gap-3 text-center">
           <h2 className="text-[#111111]">
             <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[46px]">
-              The Technology Behind
+              Engineering Intelligence
             </span>
             <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px] xl:text-[46px]">
-              the Intelligence.
+              Built for What's Next.
             </span>
           </h2>
           <p className="max-w-[640px] text-[15px] leading-[26px] text-[#6f6f6f] md:text-[16px] md:leading-[27px]">
@@ -332,7 +374,7 @@ export function AiPageClient() {
           aria-label="AI technology categories"
           className="mb-8 flex flex-wrap items-center justify-center gap-2"
         >
-          {DEFAULT_AI_TECH_TABS.map((tab) => {
+          {techTabs.map((tab) => {
             const active = tab.id === activeTab.id;
             return (
               <button

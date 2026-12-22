@@ -223,7 +223,11 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
   const heroDescription =
     service.heroDescription?.trim() || service.shortDescription?.trim();
   const heroCtaText = service.heroCtaText?.trim() || "Let's Grow Your Visibility";
-  const heroCtaLink = service.heroCtaLink?.trim() || "/contact";
+  const rawHeroCtaLink = service.heroCtaLink?.trim() || "/contact";
+  const heroCtaLink =
+    rawHeroCtaLink === "/contact" || rawHeroCtaLink === "/contact/"
+      ? `/contact?service=ai&sub=${encodeURIComponent(service.slug || slug)}`
+      : rawHeroCtaLink;
   const activeTechTab = techTabs[activeTechTabIdx] ?? techTabs[0];
 
   return (

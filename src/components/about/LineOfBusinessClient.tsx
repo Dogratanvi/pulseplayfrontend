@@ -20,7 +20,7 @@ const BRANDS: BrandMilestone[] = [
   {
     year: "2020",
     name: "PulsePlay Digital",
-    tagline: "Human-led, AI-powered digital growth partner for brands.",
+    tagline: " Human-led, AI-powered digital growth partner for brands and businesses.",
     logo: "/images/pulseplaydigital-logo.svg",
     showcaseImage: "/images/about-team.png",
     url: "/",
@@ -29,7 +29,7 @@ const BRANDS: BrandMilestone[] = [
   {
     year: "2021",
     name: "Himalayas Digital",
-    tagline: "Free classified ads across Himachal Pradesh.",
+    tagline: "A digital marketplace connecting communities and opportunities across Himachal Pradesh.",
     logo: "/images/about/himalayas-digital.png",
     showcaseImage: "/images/about/showcase-himalayas.jpg",
     url: "https://himalayas.digital",
@@ -38,7 +38,7 @@ const BRANDS: BrandMilestone[] = [
   {
     year: "2022",
     name: "PulsePlay Films",
-    tagline: "AI-powered cinematic storytelling for brands.",
+    tagline: "AI-powered film and cinematic storytelling studio for brands.",
     logo: "/images/about/pulseplay-films.png",
     showcaseImage: "/images/about/showcase-films.jpg",
     url: "https://pulseplayfilms.com",
@@ -47,7 +47,7 @@ const BRANDS: BrandMilestone[] = [
   {
     year: "2023",
     name: "PulsePlay Academy",
-    tagline: "Live-projects-based digital skills courses in Dharamshala.",
+    tagline: "  Practical, live-project-based digital learning for future-ready skills.",
     logo: "/images/about/pulseplay-academy.png",
     showcaseImage: "/images/about/showcase-academy.jpg",
     url: "https://pulseplayacademy.com",
@@ -56,7 +56,7 @@ const BRANDS: BrandMilestone[] = [
   {
     year: "2024",
     name: "Thrico",
-    tagline: "White-label platform to build your own branded community.",
+    tagline: "White-label platform to build, engage and grow branded communities.",
     logo: "/images/about/thrico.png",
     showcaseImage: "/images/about/showcase-thrico.jpg",
     url: "https://thrico.com",
@@ -65,7 +65,7 @@ const BRANDS: BrandMilestone[] = [
   {
     year: "2026",
     name: "Thriving Communities",
-    tagline: "Podcast network and community platform for creators.",
+    tagline: "Podcast network and community platform bringing creators and audiences together.",
     logo: "/images/about/thriving-communities.png",
     showcaseImage: "/images/about/showcase-thriving.jpg",
     url: "https://thrivingcommunities.in/",
@@ -74,7 +74,7 @@ const BRANDS: BrandMilestone[] = [
   {
     year: "2026",
     name: "Pulse100x",
-    tagline: "Full-stack delivery partner for digital agencies.",
+    tagline: " Full-stack digital delivery partner helping agencies scale their capabilities.",
     logo: "/images/about/pulse100x.png",
     showcaseImage: "/images/about/showcase-pulse100x.jpg",
     url: "https://pulse100x.com",
@@ -379,13 +379,12 @@ export function LineOfBusinessClient() {
             Seven brands.
           </span>
           <span className="font-serif-italic mt-1 block text-[40px] font-normal leading-[1.12] md:text-[52px] xl:text-[58px]">
-            One ecosystem.
+            One Connected Vision.
           </span>
         </h1>
 
         <p className="mt-4 max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
-          Explore the diverse portfolio of digital brands, creative studios,
-          media platforms, and growth initiatives built under PulsePlay Digital.
+          What began as a digital growth journey has evolved into a growing ecosystem of brands, platforms and ventures. Each has its own purpose, bringing together creativity, technology, AI and human connections to explore new possibilities and create meaningful value.
         </p>
 
         {/* Centered PulsePlay Group Logo */}
