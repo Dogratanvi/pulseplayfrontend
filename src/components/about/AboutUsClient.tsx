@@ -1209,112 +1209,87 @@ function FunctionsScrollSection() {
 }
 
 interface HistoryMilestone {
-  date: string;
   year: string;
   title: string;
+  description: string;
   image: string;
   pinColor: string;
-  isLogo?: boolean;
 }
 
 const HISTORY_MILESTONES: HistoryMilestone[] = [
   {
-    date: "January",
     year: "2021",
-    title: "Register as a Private Limited Company",
-    image: "/images/register-company.png",
+    title: "The Beginning",
+    description: "Register as a Private Limited Company",
+    image: "/images/about/pulseplay.png",
     pinColor: "#EB572A",
-    isLogo: true,
   },
   {
-    date: "29 April",
     year: "2021",
-    title: "Open For Business",
-    image: "/images/open-for-business.png",
+    title: "Partnership with India Mobile Congress",
+    description:
+      "Serving as the Official Digital Marketing Partner for India Mobile Congress since 2021.",
+    image: "/images/about/imc-dark-logo.png",
     pinColor: "#3B1E17",
   },
   {
-    date: "29th April",
     year: "2022",
-    title: "Launched Himalayas Digital",
-    image: "/images/launhed-himalay.png",
+    title: "Himalayas Digital",
+    description: "Free classified ads across Himachal Pradesh",
+    image: "/images/about/himalaya-digital.png",
     pinColor: "#FACC15",
   },
   {
-    date: "29th April",
     year: "2022",
-    title: "PulsePlayer 1",
-    image: "/images/pulseplay1.png",
+    title: "PulsePlay Films",
+    description: "AI-powered cinematic storytelling",
+    image: "/images/about/PulsePlayFilms.png",
     pinColor: "#111111",
   },
   {
-    date: "October",
-    year: "2022",
-    title: "Annual PulsePlayers Picnic",
-    image: "/images/annunal-puselplay-picnic.png",
+    year: "2023",
+    title: "PulsePlay Academy",
+    description: "Live, project-based digital skills courses.",
+    image: "/images/about/pulseplayacademy.png",
     pinColor: "#EB572A",
   },
   {
-    date: "October",
-    year: "2022",
-    title: "Diwali Celebrations",
-    image: "/images/diwali-celebration-2022.png",
+    year: "2023",
+    title: "Thrico",
+    description: "White-label community platform.",
+    image: "/images/about/thrico-header-logo.png",
     pinColor: "#111111",
   },
   {
-    date: "25th December",
-    year: "2022",
-    title: "Secret Santa - Christmas Party",
-    image: "/images/secret-santa-2022.png",
+    year: "2025",
+    title: "Selected for IIT Mandi Catalyst",
+    description:
+      "Recognised and selected for IIT Mandi Catalyst, a technology business incubator.",
+    image: "/images/about/catalyst1.png",
     pinColor: "#EB572A",
   },
   {
-    date: "31st December",
-    year: "2022",
-    title: "New Year Celebration",
-    image: "/images/new-year-2022.png",
+    year: "2026",
+    title: "NVIDIA Inception Program",
+    description:
+      "Selected for the NVIDIA Inception Program to accelerate AI innovation and technology development.",
+    image: "/images/about/nvidia.png",
     pinColor: "#111111",
   },
   {
-    date: "29th April",
-    year: "2023",
-    title: "PulsePlayers - 2",
-    image: "/images/pulseplay2023.png",
+    year: "2026",
+    title: "Thriving Communities",
+    description:
+      "Launched a podcast network and community platform empowering creators to connect and grow.",
+    image: "/images/about/thriving-community.png",
     pinColor: "#EB572A",
   },
   {
-    date: "10th June",
-    year: "2023",
-    title: "Annual PulsePlayers Picnic",
-    image: "/images/annual-picnic-2023.png",
-    pinColor: "#111111",
-  },
-  {
-    date: "12th November",
-    year: "2023",
-    title: "Diwali Celebrations",
-    image: "/images/Diwali-celebration-2023.png",
-    pinColor: "#EB572A",
-  },
-  {
-    date: "25th December",
-    year: "2023",
-    title: "Secret Santa - Christmas Party",
-    image: "/images/secret-santa-2023.png",
-    pinColor: "#111111",
-  },
-  {
-    date: "31st December",
-    year: "2023",
-    title: "New Year Celebration",
-    image: "/images/new-year-2023.png",
-    pinColor: "#EB572A",
-  },
-  {
-    date: "29th April",
-    year: "2024",
-    title: "PulsePlayers - 3",
-    image: "/images/pulseplay2024.png",
+    year: "2026",
+    title: "Pulse100X Launched",
+    description:
+      "Became a full-stack delivery partner, helping digital agencies scale their capabilities and deliver more.",
+    image: "/images/about/Pulse100X.png",
     pinColor: "#111111",
   },
 ];
@@ -1499,7 +1474,7 @@ function HistoryTimelineSlider() {
           onTouchEnd={() => {
             pausedRef.current = false;
           }}
-          className="flex gap-7 overflow-x-auto px-6 pb-6 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:gap-9 md:px-14"
+          className="flex items-stretch gap-7 overflow-x-auto px-6 pb-6 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:gap-9 md:px-14"
         >
           {loopItems.map((item, idx) => (
             <article
@@ -1515,13 +1490,14 @@ function HistoryTimelineSlider() {
               </div>
 
               {/* Cream Milestone Card */}
-              <div className="flex w-full flex-col rounded-[12px] border border-black/[0.05] bg-[#F5EED8] p-5 shadow-[0_10px_28px_-14px_rgba(17,17,17,0.14)] transition-transform duration-300 hover:-translate-y-1">
-                <span className="text-[12px] font-medium text-[#4b4e54]">
-                  {item.date}
-                </span>
-                <p className="mt-0.5 text-[36px] font-extrabold leading-none tracking-[-0.03em] text-[#0E2A1A]">
+              <div className="flex w-full flex-1 flex-col rounded-[12px] border border-black/[0.05] bg-[#F5EED8] p-5 shadow-[0_10px_28px_-14px_rgba(17,17,17,0.14)] transition-transform duration-300 hover:-translate-y-1">
+                <p className="text-[36px] font-extrabold leading-none tracking-[-0.03em] text-[#0E2A1A]">
                   {item.year}
                 </p>
+
+                <h3 className="mt-2 text-[13px] font-medium leading-[18px] text-[#2f3632]">
+                  {item.title}
+                </h3>
 
                 {/* Subtle vertical tick marks matching Figma */}
                 <div
@@ -1536,20 +1512,16 @@ function HistoryTimelineSlider() {
                   ))}
                 </div>
 
-                <h3 className="mb-3 line-clamp-1 text-[12.5px] font-medium text-[#4b4e54]">
-                  {item.title}
-                </h3>
+                <p className="mb-4 text-[12px] leading-[18px] text-[#4b4e54]">
+                  {item.description}
+                </p>
 
-                <div className="aspect-[16/10] w-full overflow-hidden rounded-[8px] border border-black/[0.05] bg-white">
+                <div className="mt-auto aspect-[16/10] w-full overflow-hidden rounded-[8px] border border-black/[0.05] bg-white p-3">
                   <img
                     src={item.image}
-                    alt={`${item.title} (${item.date} ${item.year})`}
+                    alt={`${item.title} (${item.year})`}
                     loading="lazy"
-                    className={
-                      item.isLogo
-                        ? "size-full object-contain p-2"
-                        : "size-full object-cover"
-                    }
+                    className="size-full object-contain"
                   />
                 </div>
               </div>
@@ -1557,10 +1529,10 @@ function HistoryTimelineSlider() {
           ))}
         </div>
 
-        {/* Mobile-Only Indicator Dots */}
+        {/* Indicator Dots */}
         <div
           aria-label="Milestone pagination"
-          className="mt-2 flex flex-wrap items-center justify-center gap-1.5 px-6 md:hidden"
+          className="mt-3 flex flex-wrap items-center justify-center gap-1.5 px-6"
         >
           {HISTORY_MILESTONES.map((item, idx) => (
             <button

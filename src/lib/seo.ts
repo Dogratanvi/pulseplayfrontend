@@ -26,15 +26,12 @@ export async function fetchSeoGraphQL<T>(
   if (!endpoint) return null;
 
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
     const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, variables }),
-      signal: controller.signal,
+      signal: AbortSignal.timeout(5000),
     });
-    clearTimeout(timer);
 
     if (!res.ok) return null;
     const json = (await res.json()) as { data?: T };

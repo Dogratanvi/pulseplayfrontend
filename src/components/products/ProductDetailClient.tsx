@@ -14,10 +14,41 @@ function splitHeroHeading(title: string): { line1: string; line2: string } {
   const trimmed = title.trim();
   if (!trimmed) return { line1: "", line2: "" };
 
-  // Only split into bold + italic lines when an explicit separator is provided
+  // 1. Explicit newline separator
+  const newlineParts = trimmed
+    .split(/\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (newlineParts.length >= 2) {
+    return {
+      line1: newlineParts[0],
+      line2: newlineParts.slice(1).join(" "),
+    };
+  }
+
+  // 2. Explicit punctuation separator (-, |, :)
   const sepMatch = trimmed.match(/^(.+?)\s*[-|:]\s*(.+)$/);
   if (sepMatch) {
     return { line1: sepMatch[1].trim(), line2: sepMatch[2].trim() };
+  }
+
+  // 3. Comma split matching service headings
+  const commaIdx = trimmed.indexOf(",");
+  if (commaIdx > 6 && commaIdx < trimmed.length - 4) {
+    return {
+      line1: trimmed.slice(0, commaIdx + 1).trim(),
+      line2: trimmed.slice(commaIdx + 1).trim(),
+    };
+  }
+
+  // 4. Fallback balanced split for multi-word titles so two-font style always renders
+  const words = trimmed.split(/\s+/);
+  if (words.length >= 2) {
+    const splitAt = Math.ceil(words.length / 2);
+    return {
+      line1: words.slice(0, splitAt).join(" "),
+      line2: words.slice(splitAt).join(" "),
+    };
   }
 
   return { line1: trimmed, line2: "" };
