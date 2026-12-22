@@ -42,6 +42,7 @@ export function ContactFormCard() {
   const [subject, setSubject] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedInnerService, setSelectedInnerService] = useState("");
+  const [otherService, setOtherService] = useState("");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
@@ -231,6 +232,9 @@ export function ContactFormCard() {
   const handleCategoryChange = (nextKey: string) => {
     setSelectedCategory(nextKey);
     setSelectedInnerService("");
+    if (nextKey !== "other") {
+      setOtherService("");
+    }
   };
 
   const handleContactSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -253,14 +257,22 @@ export function ContactFormCard() {
         ? `Subject: ${subject.trim()}\n\n${message.trim()}`
         : message.trim();
 
+      const resolvedService =
+        selectedCategory === "other"
+          ? otherService.trim() || "Other"
+          : activeCategory?.label || undefined;
+
       await submitContact({
         variables: {
           name: name.trim(),
           organization: website.trim() || undefined,
           email: email.trim(),
           phone: phone.trim(),
-          services: activeCategory?.label || undefined,
-          solutions: selectedInnerService.trim() || undefined,
+          services: resolvedService,
+          solutions:
+            selectedCategory === "other"
+              ? otherService.trim() || undefined
+              : selectedInnerService.trim() || undefined,
           message: composedMessage,
           amxId,
         },
@@ -273,6 +285,7 @@ export function ContactFormCard() {
       setSubject("");
       setSelectedCategory("");
       setSelectedInnerService("");
+      setOtherService("");
       setMessage("");
       setRecaptchaToken(null);
       setRecaptchaResetKey((prev) => prev + 1);
@@ -349,10 +362,11 @@ export function ContactFormCard() {
           />
         </label>
 
-        {/* Row 4: Service / AI Service -> Dynamic Inner Service */}
+        {/* Row 4: Service / AI Service -> Dynamic Inner Service or Other */}
         <div
           className={`grid grid-cols-1 gap-4 ${
-            activeCategory && activeCategory.children.length > 0
+            (activeCategory && activeCategory.children.length > 0) ||
+            selectedCategory === "other"
               ? "sm:grid-cols-2"
               : ""
           }`}
@@ -371,8 +385,22 @@ export function ContactFormCard() {
                     {cat.label}
                   </option>
                 ))}
+              <option value="other">Other</option>
             </select>
           </label>
+
+          {selectedCategory === "other" && (
+            <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
+              Please Specify
+              <input
+                type="text"
+                value={otherService}
+                onChange={(e) => setOtherService(e.target.value)}
+                placeholder="Tell us what you need help with"
+                className={INPUT_CLASS}
+              />
+            </label>
+          )}
 
           {activeCategory && activeCategory.children.length > 0 && (
             <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">

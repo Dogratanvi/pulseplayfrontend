@@ -604,7 +604,7 @@ export function CaseStudiesSection() {
             let positionStyle = "";
             if (offset === 0) {
               positionStyle =
-                "z-30 translate-x-0 scale-100 opacity-100 shadow-[0_24px_60px_rgba(17,17,17,0.12)]";
+                "z-30 translate-x-0 scale-100 opacity-100 shadow-none";
             } else if (offset === -1) {
               positionStyle =
                 "z-20 -translate-x-[84%] scale-[0.9] opacity-65 hover:opacity-85 cursor-pointer lg:-translate-x-[88%]";
