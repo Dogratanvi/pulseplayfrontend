@@ -356,18 +356,21 @@ export function ServicesMegaMenu({
               : { opacity: 0, y: -6, scale: 0.99, filter: "blur(2px)" }
           }
           transition={reduceMotion ? { duration: 0.1 } : PANEL_SPRING}
-          onMouseEnter={onMouseEnter}
-          onMouseLeave={() => {
-            setHoveredKey(null);
-            onMouseLeave();
-          }}
-          className="absolute inset-x-0 top-full z-50 hidden justify-center px-4 pt-2 md:flex"
+          className="pointer-events-none absolute inset-x-0 top-full z-50 hidden justify-center px-4 md:flex"
         >
           <div
-            role="region"
-            aria-label="Services menu"
-            className="pointer-events-auto w-full max-w-[1160px] overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={() => {
+              setHoveredKey(null);
+              onMouseLeave();
+            }}
+            className="pointer-events-auto w-full max-w-[1160px] pt-2"
           >
+            <div
+              role="region"
+              aria-label="Services menu"
+              className="w-full overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
+            >
             <div
               onMouseLeave={() => setHoveredKey(null)}
               className={`grid max-h-[70vh] overflow-y-auto ${categories.length === 0 && loading
@@ -487,6 +490,7 @@ export function ServicesMegaMenu({
               </Link>
             </div>
           </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -533,18 +537,21 @@ export function AiMegaMenu({
               : { opacity: 0, y: -6, scale: 0.99, filter: "blur(2px)" }
           }
           transition={reduceMotion ? { duration: 0.1 } : PANEL_SPRING}
-          onMouseEnter={onMouseEnter}
-          onMouseLeave={() => {
-            setHoveredLabel(null);
-            onMouseLeave();
-          }}
-          className="absolute inset-x-0 top-full z-50 hidden justify-center px-6 pt-3 md:flex"
+          className="pointer-events-none absolute inset-x-0 top-full z-50 hidden justify-center px-6 md:flex"
         >
           <div
-            role="region"
-            aria-label="AI Services menu"
-            className="pointer-events-auto w-full max-w-[980px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={() => {
+              setHoveredLabel(null);
+              onMouseLeave();
+            }}
+            className="pointer-events-auto w-full max-w-[980px] pt-3"
           >
+            <div
+              role="region"
+              aria-label="AI Services menu"
+              className="w-full overflow-hidden rounded-[22px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
+            >
             <div className="grid grid-cols-1 lg:grid-cols-[270px_1fr]">
               {/* Left Editorial Panel matching ProductsMegaMenu */}
               <div className="flex flex-col justify-between border-b border-black/[0.06] bg-[#faf7f2] p-7 lg:border-b-0 lg:border-r">
@@ -649,6 +656,7 @@ export function AiMegaMenu({
               </div>
             </div>
           </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -695,18 +703,21 @@ export function ProductsMegaMenu({
               : { opacity: 0, y: -6, scale: 0.99, filter: "blur(2px)" }
           }
           transition={reduceMotion ? { duration: 0.1 } : PANEL_SPRING}
-          onMouseEnter={onMouseEnter}
-          onMouseLeave={() => {
-            setHoveredTitle(null);
-            onMouseLeave();
-          }}
-          className="absolute inset-x-0 top-full z-50 hidden justify-center px-6 pt-3 md:flex"
+          className="pointer-events-none absolute inset-x-0 top-full z-50 hidden justify-center px-6 md:flex"
         >
           <div
-            role="region"
-            aria-label="Products menu"
-            className="pointer-events-auto w-full max-w-[980px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
+            onMouseEnter={onMouseEnter}
+            onMouseLeave={() => {
+              setHoveredTitle(null);
+              onMouseLeave();
+            }}
+            className="pointer-events-auto w-full max-w-[980px] pt-3"
           >
+            <div
+              role="region"
+              aria-label="Products menu"
+              className="w-full overflow-hidden rounded-[22px] border border-black/[0.08] bg-white shadow-[0_32px_80px_-20px_rgba(17,17,17,0.18),0_6px_20px_-6px_rgba(17,17,17,0.06)]"
+            >
             <div className="grid grid-cols-1 lg:grid-cols-[270px_1fr]">
               {/* Left Editorial Panel */}
               <div className="flex flex-col justify-between border-b border-black/[0.06] bg-[#faf7f2] p-7 lg:border-b-0 lg:border-r">
@@ -820,6 +831,7 @@ export function ProductsMegaMenu({
                 )}
               </div>
             </div>
+          </div>
           </div>
         </motion.div>
       )}

@@ -138,11 +138,19 @@ export function Header() {
       }
     };
 
+    const handleScroll = (event: Event) => {
+      if (event.target === document || event.target === window) {
+        setActiveMenu(null);
+      }
+    };
+
     window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     document.addEventListener("mousedown", handlePointerDown);
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("mousedown", handlePointerDown);
     };
   }, [closeAll]);

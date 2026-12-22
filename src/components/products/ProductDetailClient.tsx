@@ -41,7 +41,38 @@ function splitHeroHeading(title: string): { line1: string; line2: string } {
     };
   }
 
-  // 4. Fallback balanced split for multi-word titles so two-font style always renders
+  // 4. Sentence boundary split (keeps full sentences together on each line)
+  const sentences = trimmed
+    .split(/(?<=\.)\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (sentences.length >= 2) {
+    if (sentences.length === 3) {
+      return {
+        line1: sentences[0],
+        line2: sentences.slice(1).join(" "),
+      };
+    }
+
+    const totalWords = trimmed.split(/\s+/).length;
+    let bestIdx = 1;
+    let bestDiff = Infinity;
+    for (let i = 1; i < sentences.length; i++) {
+      const leftWords = sentences.slice(0, i).join(" ").split(/\s+/).length;
+      const rightWords = totalWords - leftWords;
+      const diff = Math.abs(leftWords - rightWords);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
+    }
+    return {
+      line1: sentences.slice(0, bestIdx).join(" "),
+      line2: sentences.slice(bestIdx).join(" "),
+    };
+  }
+
+  // 5. Fallback balanced split for multi-word titles so two-font style always renders
   const words = trimmed.split(/\s+/);
   if (words.length >= 2) {
     const splitAt = Math.ceil(words.length / 2);
@@ -253,19 +284,19 @@ export function ProductDetailClient({ slug }: { slug: string }) {
           </span>
         )}
 
-        <h1 className="max-w-[840px] text-[#111111]">
-          <span className="block text-[36px] font-bold leading-[1.14] tracking-[-0.02em] md:text-[50px] xl:text-[58px] xl:leading-[1.12]">
+        <h1 className="text-[#111111]">
+          <span className="block text-[38px] font-bold leading-[1.12] tracking-[-0.025em] md:text-[54px] xl:text-[64px]">
             {heroLine1}
           </span>
           {heroLine2 && (
-            <span className="font-serif-italic mt-1 block text-[38px] font-normal leading-[1.15] md:text-[52px] xl:text-[58px] xl:leading-[1.15]">
+            <span className="font-serif-italic mt-1.5 block text-[40px] font-normal leading-[1.15] text-[#222222] md:text-[56px] xl:text-[64px]">
               {heroLine2}
             </span>
           )}
         </h1>
 
         {heroParagraph && (
-          <p className="mt-4 max-w-[660px] text-[14.5px] font-normal leading-[24px] text-[#6f6f6f] md:text-[15.5px] md:leading-[26px]">
+          <p className="mt-5 max-w-[920px] text-[16px] font-normal leading-[28px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
             {heroParagraph}
           </p>
         )}
@@ -859,17 +890,18 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 return (
                   <div
                     key={`${tool.name}-${idx}`}
-                    className="flex h-[88px] min-w-[150px] max-w-[200px] items-center justify-center gap-2.5 rounded-[14px] border border-black/[0.07] bg-white px-5 py-3 shadow-[0_2px_10px_rgba(0,0,0,0.025)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.06)]"
+                    className="flex min-h-[104px] min-w-[150px] max-w-[200px] flex-col items-center justify-center gap-2 rounded-[14px] border border-black/[0.07] bg-white px-5 py-4 text-center shadow-[0_2px_10px_rgba(0,0,0,0.025)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.06)]"
                   >
-                    {imgSrc ? (
+                    {imgSrc && (
                       <img
                         src={imgSrc}
                         alt={tool.name || "Integration"}
                         className="max-h-[40px] max-w-[130px] object-contain"
                       />
-                    ) : (
-                      <span className="text-center text-[13.5px] font-semibold text-[#111218]">
-                        {tool.name}
+                    )}
+                    {tool.name?.trim() && (
+                      <span className="text-center text-[13px] font-semibold leading-[1.3] text-[#111218]">
+                        {tool.name.trim()}
                       </span>
                     )}
                   </div>

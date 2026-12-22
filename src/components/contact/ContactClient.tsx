@@ -1,33 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
-import Script from "next/script";
 import { Reveal } from "@/components/home/Reveal";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { ContactFormCard } from "@/components/shared/ContactFormCard";
 import { HomeFaqSection } from "@/components/home/ContactAndFaqSection";
 
-declare global {
-  interface Window {
-    Calendly?: {
-      initInlineWidgets?: () => void;
-    };
-  }
-}
-
 export function ContactClient() {
-  useEffect(() => {
-    window.Calendly?.initInlineWidgets?.();
-  }, []);
-
   return (
     <div className="relative w-full overflow-hidden bg-white">
-      <Script
-        src="https://assets.calendly.com/assets/external/widget.js"
-        strategy="afterInteractive"
-        onLoad={() => window.Calendly?.initInlineWidgets?.()}
-      />
-
       {/* Shared ambient pastel radial glow background */}
       <AmbientPastelBg />
 
@@ -57,70 +37,27 @@ export function ContactClient() {
           </p>
         </Reveal>
 
-        {/* Two-column grid: Left (Get In Touch + Contact Us), Right (Book A Demo / Calendly) */}
-        <div className="mt-12 grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-[1.18fr_1fr]">
-          {/* Left Column */}
-          <div className="flex flex-col gap-6">
-            {/* Get In Touch Card (shared with Homepage Contact Section) */}
-            <Reveal variant="card">
-              <ContactFormCard />
-            </Reveal>
+        {/* Centered Contact Form + Contact Us Info */}
+        <div className="mt-12 flex w-full max-w-[760px] flex-col gap-6">
+          {/* Get In Touch Card (shared with Homepage Contact Section) */}
+          <Reveal variant="card">
+            <ContactFormCard />
+          </Reveal>
 
-            {/* Contact Us Info Card */}
-            <Reveal variant="up" delay={100}>
-              <div className="rounded-[24px] border border-[rgba(17,17,17,0.06)] bg-white/95 p-6 shadow-[0_12px_36px_-16px_rgba(17,17,17,0.08)] md:p-7">
-                <h2 className="mb-4 text-[18px] font-semibold text-[#111111]">
-                  Contact Us
-                </h2>
+          {/* Contact Us Info Card */}
+          <Reveal variant="up" delay={100}>
+            <div className="rounded-[24px] border border-[rgba(17,17,17,0.06)] bg-white/95 p-6 shadow-[0_12px_36px_-16px_rgba(17,17,17,0.08)] md:p-7">
+              <h2 className="mb-4 text-[18px] font-semibold text-[#111111]">
+                Contact Us
+              </h2>
 
-                <div className="flex flex-col gap-4">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <a
-                      href="tel:+919175100108"
-                      className="flex items-center gap-3 text-[14px] text-[#5c5c5c] transition-colors hover:text-[#111111]"
-                    >
-                      <span className="flex size-[32px] shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[#3b82f6]">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="size-[15px]"
-                        >
-                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                        </svg>
-                      </span>
-                      <span>+91 91751 00108</span>
-                    </a>
-
-                    <a
-                      href="mailto:info@pulseplaydigital.com"
-                      className="flex items-center gap-3 text-[14px] text-[#5c5c5c] transition-colors hover:text-[#111111]"
-                    >
-                      <span className="flex size-[32px] shrink-0 items-center justify-center rounded-full bg-[#fcebf1] text-[#db2777]">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="size-[15px]"
-                        >
-                          <rect width="20" height="16" x="2" y="4" rx="2" />
-                          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                        </svg>
-                      </span>
-                      <span className="truncate">
-                        info@pulseplaydigital.com
-                      </span>
-                    </a>
-                  </div>
-
-                  <div className="flex items-start gap-3 text-[14px] leading-[22px] text-[#5c5c5c]">
-                    <span className="mt-0.5 flex size-[32px] shrink-0 items-center justify-center rounded-full bg-[#eaf7ef] text-[#16a34a]">
+              <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <a
+                    href="tel:+919175100108"
+                    className="flex items-center gap-3 text-[14px] text-[#5c5c5c] transition-colors hover:text-[#111111]"
+                  >
+                    <span className="flex size-[32px] shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[#3b82f6]">
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
@@ -130,32 +67,57 @@ export function ContactClient() {
                         strokeLinejoin="round"
                         className="size-[15px]"
                       >
-                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                        <circle cx="12" cy="10" r="3" />
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                       </svg>
                     </span>
-                    <span>
-                      Sushma Cottage, Ram Nagar Dharamshala 176215 Himachal
-                      Pradesh, INDIA
+                    <span>+91 91751 00108</span>
+                  </a>
+
+                  <a
+                    href="mailto:info@pulseplaydigital.com"
+                    className="flex items-center gap-3 text-[14px] text-[#5c5c5c] transition-colors hover:text-[#111111]"
+                  >
+                    <span className="flex size-[32px] shrink-0 items-center justify-center rounded-full bg-[#fcebf1] text-[#db2777]">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="size-[15px]"
+                      >
+                        <rect width="20" height="16" x="2" y="4" rx="2" />
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                      </svg>
                     </span>
-                  </div>
+                    <span className="truncate">
+                      info@pulseplaydigital.com
+                    </span>
+                  </a>
+                </div>
+
+                <div className="flex items-start gap-3 text-[14px] leading-[22px] text-[#5c5c5c]">
+                  <span className="mt-0.5 flex size-[32px] shrink-0 items-center justify-center rounded-full bg-[#eaf7ef] text-[#16a34a]">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="size-[15px]"
+                    >
+                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </span>
+                  <span>
+                    Sushma Cottage, Ram Nagar Dharamshala 176215 Himachal
+                    Pradesh, INDIA
+                  </span>
                 </div>
               </div>
-            </Reveal>
-          </div>
-
-          {/* Right Column: Book A Demo (Calendly Inline Widget) */}
-          <Reveal variant="card" delay={120}>
-            <div className="overflow-hidden rounded-[24px] border border-[rgba(17,17,17,0.06)] bg-white/95 p-5 shadow-[0_12px_36px_-16px_rgba(17,17,17,0.08)] md:p-6">
-              <h2 className="mb-3 text-center text-[22px] font-bold text-[#111111]">
-                Book A{" "}
-                <span className="font-normal text-[#6f6f6f]">Demo</span>
-              </h2>
-              <div
-                className="calendly-inline-widget w-full"
-                data-url="https://calendly.com/pulseplaysales/30min?back=1"
-                style={{ minWidth: "320px", height: "700px" }}
-              />
             </div>
           </Reveal>
         </div>

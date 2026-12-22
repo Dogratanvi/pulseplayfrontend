@@ -4,6 +4,10 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useAllCareers } from "@/apollo/actions";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { FaqSection } from "@/components/shared/FaqSection";
+import {
+  ReCaptchaCheckbox,
+  isRecaptchaConfigured,
+} from "@/components/shared/ReCaptchaCheckbox";
 
 const INDIAN_STATES = [
   "Andaman and Nicobar Islands",
@@ -99,6 +103,8 @@ export function CareersClient() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
+  const [recaptchaResetKey, setRecaptchaResetKey] = useState(0);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     setErrorMsg(null);
@@ -135,6 +141,11 @@ export function CareersClient() {
 
     if (!resumeFile) {
       setErrorMsg("Please attach your resume (PDF or DOC, max 5MB).");
+      return;
+    }
+
+    if (isRecaptchaConfigured && !recaptchaToken) {
+      setErrorMsg("Please verify that you are not a robot.");
       return;
     }
 
@@ -193,6 +204,8 @@ export function CareersClient() {
       setCandidateMessage("");
       setNativeState("");
       setResumeFile(null);
+      setRecaptchaToken(null);
+      setRecaptchaResetKey((prev) => prev + 1);
     } catch (err) {
       setErrorMsg(
         err instanceof Error
@@ -443,6 +456,14 @@ export function CareersClient() {
                 </div>
               </div>
             </div>
+
+            <ReCaptchaCheckbox
+              onChange={(token) => {
+                setRecaptchaToken(token);
+                if (token) setErrorMsg(null);
+              }}
+              resetKey={recaptchaResetKey}
+            />
 
             {errorMsg && (
               <p className="text-[13px] font-medium text-red-600">{errorMsg}</p>

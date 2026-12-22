@@ -8,6 +8,10 @@ import {
   useAllServices,
 } from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
+import {
+  ReCaptchaCheckbox,
+  isRecaptchaConfigured,
+} from "@/components/shared/ReCaptchaCheckbox";
 import { sortMainServices } from "@/lib/services";
 
 interface SubOption {
@@ -40,6 +44,9 @@ export function ContactFormCard() {
   const [selectedInnerService, setSelectedInnerService] = useState("");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
+  const [recaptchaError, setRecaptchaError] = useState<string | null>(null);
+  const [recaptchaResetKey, setRecaptchaResetKey] = useState(0);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -229,6 +236,13 @@ export function ContactFormCard() {
   const handleContactSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitted(false);
+    setRecaptchaError(null);
+
+    if (isRecaptchaConfigured && !recaptchaToken) {
+      setRecaptchaError("Please verify that you are not a robot.");
+      return;
+    }
+
     try {
       const amxId =
         typeof window !== "undefined"
@@ -260,6 +274,8 @@ export function ContactFormCard() {
       setSelectedCategory("");
       setSelectedInnerService("");
       setMessage("");
+      setRecaptchaToken(null);
+      setRecaptchaResetKey((prev) => prev + 1);
     } catch {
       // Handled via Apollo error state
     }
@@ -406,6 +422,20 @@ export function ContactFormCard() {
             className="rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] p-3.5 text-[14px] text-[#111111] placeholder:text-[#9a9da6] outline-none transition focus:border-[#111111] focus:bg-white"
           />
         </label>
+
+        <ReCaptchaCheckbox
+          onChange={(token) => {
+            setRecaptchaToken(token);
+            if (token) setRecaptchaError(null);
+          }}
+          resetKey={recaptchaResetKey}
+        />
+
+        {recaptchaError && (
+          <p className="text-[13px] font-medium text-red-600">
+            {recaptchaError}
+          </p>
+        )}
 
         <div className="mt-1 flex flex-wrap items-center gap-4">
           <ActionPill
