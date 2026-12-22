@@ -62,9 +62,8 @@ function LogoRow({
           animationDuration: `${durationSeconds}s`,
           animationPlayState: isPaused ? "paused" : "running",
         }}
-        className={`flex w-max shrink-0 items-center gap-10 pr-10 md:gap-14 md:pr-14 ${
-          direction === "right" ? "animate-marquee-reverse" : "animate-marquee"
-        }`}
+        className={`flex w-max shrink-0 items-center gap-10 pr-10 md:gap-14 md:pr-14 ${direction === "right" ? "animate-marquee-reverse" : "animate-marquee"
+          }`}
       >
         {trackItems.map((logo, idx) => (
           <Link
@@ -104,10 +103,10 @@ export function ClientsMarquee() {
       direction: "left" | "right";
       logos: ResolvedLogo[];
     }[] = [
-      { key: "row1", direction: "left", logos: mapSliderItems(slider.row1) },
-      { key: "row2", direction: "right", logos: mapSliderItems(slider.row2) },
-      { key: "row3", direction: "left", logos: mapSliderItems(slider.row3) },
-    ];
+        { key: "row1", direction: "left", logos: mapSliderItems(slider.row1) },
+        { key: "row2", direction: "right", logos: mapSliderItems(slider.row2) },
+        { key: "row3", direction: "left", logos: mapSliderItems(slider.row3) },
+      ];
 
     return candidateRows.filter((r) => r.logos.length > 0);
   }, [data]);
@@ -145,7 +144,7 @@ export function ClientsMarquee() {
       )}
 
       <Reveal variant="up" delay={120}>
-        <ActionPill href="#case-studies">View Case Studies</ActionPill>
+        <ActionPill href="/case-studies">View Case Studies</ActionPill>
       </Reveal>
     </section>
   );

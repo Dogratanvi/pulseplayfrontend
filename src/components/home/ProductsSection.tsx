@@ -259,7 +259,7 @@ export function ProductsSection() {
         >
           <h2 id="products-heading" className="text-[#111111]">
             <AnimatedSplitText
-              text="Products"
+              text="Delivering Products."
               className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
             />
             <InteractiveItalicText
@@ -269,10 +269,7 @@ export function ProductsSection() {
             </InteractiveItalicText>
           </h2>
           <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
-            From intelligent automation to connected experiences, our products
-            harness Agentic AI to unlock new possibilities for people,
-            businesses, and communities.
-          </p>
+            From Agentic AI-powered automation to connected digital experiences, we build intelligent products that simplify complexity, to unlock new possibilities for people, businesses and communities.From Agentic AI-powered automation to connected digital experiences, we build intelligent products that simplify complexity, to unlock new possibilities for people, businesses and communities.          </p>
         </Reveal>
         {/* Split-layout product cards matching Figma (text left, image right) */}
         <div className="flex w-full flex-col gap-[20px]">

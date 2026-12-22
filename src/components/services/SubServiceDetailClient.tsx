@@ -857,7 +857,7 @@ export function SubServiceDetailClient({
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[42px]">
-                {service.faqHeading?.trim() || "Everything You Need to Know."}
+                {service.faqHeading?.trim() || "Curious About PulsePlay?"}
               </span>
               <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px]">
                 {service.faqSubHeading?.trim() || "All in One Place."}

@@ -503,18 +503,18 @@ export function CaseStudiesSection() {
       <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-[20px] px-6 md:px-10">
         <Reveal
           variant="up"
-          className="flex max-w-[600px] flex-col items-center gap-[12px] text-center"
+          className="flex max-w-[880px] flex-col items-center gap-[12px] text-center"
         >
           <h2 id="case-studies-heading" className="text-[#111111]">
             <AnimatedSplitText
-              text="Beyond the Brief."
+              text="Turning Vision Into Value."
               className="block text-[34px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[46px]"
             />
             <InteractiveItalicText
               delay={0.2}
-              className="font-serif-italic mt-0.5 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[46px]"
+              className="font-serif-italic mt-0.5 block text-[36px] font-normal leading-[1.15] md:whitespace-nowrap md:text-[44px] xl:text-[46px]"
             >
-              Real Stories. Real Impact.
+              Results That Matter. Impact That Lasts.
             </InteractiveItalicText>
           </h2>
           <p className="max-w-[520px] text-[14px] font-normal leading-[23px] text-[#6f6f6f] md:text-[15px] md:leading-[24px]">

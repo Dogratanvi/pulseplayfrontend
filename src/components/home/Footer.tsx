@@ -321,15 +321,14 @@ export function Footer() {
           <div className="flex flex-1 flex-col gap-1.5 text-center lg:text-left">
             <p className="text-[#111111]">
               <span className="text-[21px] font-bold leading-[1.25] tracking-[-0.02em] md:text-[24px]">
-                A Little Inspiration.{" "}
+                Stay Curious.{" "}
               </span>
               <span className="font-serif-italic text-[23px] font-normal leading-[1.25] md:text-[26px]">
-                A lot of growth.
+                Stay Ahead.
               </span>
             </p>
             <p className="mx-auto max-w-[460px] text-[13px] font-normal leading-[20px] text-[#6f6f6f] lg:mx-0">
-              One short email packed with creative ideas, AI trends, digital
-              strategies and growth insights worth knowing.
+              Get the latest perspectives on Agentic AI, emerging technologies, digital transformation, and the ideas shaping tomorrow. Delivered straight to your inbox.
             </p>
           </div>
 

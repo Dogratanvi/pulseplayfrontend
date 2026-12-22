@@ -53,9 +53,9 @@ interface FaqSectionProps {
 }
 
 export function FaqSection({
-  heading = "Everything You Need to Know.",
-  subHeading = "All in One Place.",
-  description = "Everything you need to know about our services, products, AI capabilities, and how we turn ambitious ideas into meaningful outcomes.",
+  heading = "Curious About PulsePlay?",
+  subHeading = "We've Got You Covered.",
+  description = "Whether you're exploring our services, looking for the right solution, or curious about our Agentic AI capabilities, find the answers you need to take the next step.",
   items = DEFAULT_FAQS,
   supportUrlParam = false,
   borderTop = false,

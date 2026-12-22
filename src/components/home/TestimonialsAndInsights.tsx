@@ -720,13 +720,11 @@ export function TestimonialsAndInsights() {
               </InteractiveItalicText>
             </h2>
             <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
-              Every partnership has a story. Discover how trust, collaboration,
-              and shared ambition translate into lasting relationships and
-              meaningful results.
+              Great partnerships are built on trust, shared vision, and meaningful outcomes. Hear directly from our clients about their experiences colloborating with us, the challenges we've helped solve, and the impact we've created together.
             </p>
           </Reveal>
 
-          {/* Video / Written pill toggle */}
+          {/* Video / Written pill toggle */}Everything You Need to Know.
           <div
             role="tablist"
             aria-label="Testimonial format"
