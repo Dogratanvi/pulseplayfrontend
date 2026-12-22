@@ -177,7 +177,7 @@ export function Header() {
               className="flex shrink-0 items-center"
             >
               <img
-                src="/images/pulseplaydigital-logo.svg"
+                src="/PulsePlayDigital_logo.svg"
                 alt="PulsePlay Digital"
                 className="h-[48px] w-auto object-contain md:h-[58px] xl:h-[66px]"
               />
