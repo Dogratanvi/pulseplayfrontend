@@ -118,7 +118,7 @@ export default function SitemapPage() {
         <AmbientPastelBg />
 
         {/* Page Hero */}
-        <section className="relative z-10 mx-auto flex max-w-[1200px] flex-col items-center px-6 pb-12 pt-14 text-center md:pb-16 md:pt-20">
+        <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pb-12 pt-14 text-center md:px-10 md:pb-16 md:pt-20">
           <Reveal
             variant="up"
             immediate
@@ -140,7 +140,7 @@ export default function SitemapPage() {
         </section>
 
         {/* Sitemap Directory Cards */}
-        <section className="relative z-10 mx-auto max-w-[1200px] px-6 pb-20 md:pb-28">
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 md:px-10 md:pb-28">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {SITEMAP_GROUPS.map((group, idx) => (
               <Reveal key={group.title} variant="up" delay={idx * 60} className="flex">

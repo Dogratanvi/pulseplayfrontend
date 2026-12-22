@@ -49,13 +49,13 @@ export function Team3DCard({
     useTransform(pointerX, [-0.5, 0.5], [-13, 13]),
     springConfig
   );
-  // Subtle parallax shift on the photo layer (clamped so top of head never clips)
+  // Subtle parallax shift on the photo layer (centered at 0 so edges never expose background)
   const imgX = useSpring(
-    useTransform(pointerX, [-0.5, 0.5], [6, -6]),
+    useTransform(pointerX, [-0.5, 0.5], [5, -5]),
     springConfig
   );
   const imgY = useSpring(
-    useTransform(pointerY, [-0.5, 0.5], [6, 0]),
+    useTransform(pointerY, [-0.5, 0.5], [4, -4]),
     springConfig
   );
 
@@ -123,14 +123,14 @@ export function Team3DCard({
           const inner = (
             <>
               {/* Clipped background portrait + gradient scrim + glare */}
-              <div className="absolute inset-0 overflow-hidden rounded-[16px] bg-[#ebe6df] ring-1 ring-black/[0.06]">
+              <div className="absolute inset-0 overflow-hidden rounded-[16px]">
                 {img ? (
                   <motion.img
                     src={img}
                     alt={name}
                     loading="lazy"
                     style={reduceMotion ? undefined : { x: imgX, y: imgY }}
-                    className="size-full origin-top object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    className="size-full scale-[1.05] origin-center object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.09]"
                   />
                 ) : (
                   <div className="flex size-full items-center justify-center bg-gradient-to-br from-[#ece7df] to-[#dcd5c9] text-[36px] font-bold text-[#111111]/30">
@@ -246,7 +246,7 @@ export function TeamListingClient() {
         </p>
       </section>
 
-      <section className="relative z-10 mx-auto max-w-[1320px] px-6 pb-[110px] pt-4 md:px-10">
+      <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-[110px] pt-4 md:px-10">
         {loading && members.length === 0 ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 8 }).map((_, idx) => (

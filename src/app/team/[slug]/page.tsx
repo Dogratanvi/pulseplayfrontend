@@ -34,7 +34,7 @@ export default function TeamDetailPage({
       <main className="flex-1">
         <Suspense
           fallback={
-            <div className="mx-auto flex min-h-[60vh] max-w-[1520px] items-center justify-center px-6">
+            <div className="mx-auto flex min-h-[60vh] max-w-[1440px] items-center justify-center px-6 md:px-10">
               <span className="size-10 animate-spin rounded-full border-[3px] border-[#111111]/15 border-t-[#111111]" />
             </div>
           }

@@ -34,7 +34,7 @@ export function ContactClient() {
       {/* Hero + Contact Form & Calendly Section */}
       <section
         aria-labelledby="contact-page-heading"
-        className="relative z-10 mx-auto flex max-w-[1200px] flex-col items-center px-6 pb-20 pt-14 md:pb-24 md:pt-20"
+        className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pb-20 pt-14 md:px-10 md:pb-24 md:pt-20"
       >
         <Reveal
           variant="up"

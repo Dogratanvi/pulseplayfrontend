@@ -429,7 +429,7 @@ export function ServiceDetailClient({
             </h2>
           </div>
 
-          <ul className="mx-auto grid max-w-[1320px] grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+          <ul className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
             {experts.map((member, idx) => (
               <Team3DCard
                 key={member.id}

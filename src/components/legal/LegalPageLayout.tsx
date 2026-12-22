@@ -71,7 +71,7 @@ export function LegalPageLayout({
         <AmbientPastelBg />
 
         {/* Page Hero */}
-        <section className="relative z-10 mx-auto flex max-w-[1200px] flex-col items-center px-6 pb-12 pt-14 text-center md:pb-16 md:pt-20">
+        <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pb-12 pt-14 text-center md:px-10 md:pb-16 md:pt-20">
           <Reveal
             variant="up"
             immediate
@@ -97,7 +97,7 @@ export function LegalPageLayout({
         </section>
 
         {/* Content Body */}
-        <section className="relative z-10 mx-auto max-w-[1200px] px-6 pb-20 md:pb-28">
+        <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 md:px-10 md:pb-28">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[270px_1fr]">
             {/* Sticky Sidebar Navigation with Active Scroll-Spy */}
             <aside className="flex flex-col gap-5 lg:sticky lg:top-[110px] lg:self-start">

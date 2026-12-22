@@ -500,7 +500,7 @@ export function CaseStudiesSection() {
       aria-labelledby="case-studies-heading"
       className="relative w-full overflow-hidden bg-white py-[80px] xl:py-[110px]"
     >
-      <div className="mx-auto flex max-w-[1520px] flex-col items-center gap-[20px] px-6">
+      <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-[20px] px-6 md:px-10">
         <Reveal
           variant="up"
           className="flex max-w-[600px] flex-col items-center gap-[12px] text-center"

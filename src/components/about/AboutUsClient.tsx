@@ -564,7 +564,7 @@ function SamrafScrollSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative z-10 mx-auto max-w-[1520px] px-6 py-14 md:px-10 md:py-20"
+      className="relative z-10 mx-auto max-w-[1440px] px-6 py-14 md:px-10 md:py-20"
     >
       <motion.div
         className="mx-auto flex max-w-[740px] flex-col items-center text-center"
@@ -787,7 +787,7 @@ function ValuesScrollSection() {
             transition={{ duration: 0.6, ease: EASE_OUT }}
           />
 
-          <div className="relative z-10 mx-auto max-w-[1520px] px-6 py-12 md:px-10 md:py-16">
+          <div className="relative z-10 mx-auto max-w-[1440px] px-6 py-12 md:px-10 md:py-16">
             <motion.div
               className="mx-auto flex max-w-[760px] flex-col items-center text-center"
               initial={reduceMotion ? undefined : { opacity: 0, y: 20 }}
@@ -1168,7 +1168,7 @@ function FunctionsScrollSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative z-10 mx-auto max-w-[1520px] px-6 py-16 md:px-10 md:py-20"
+      className="relative z-10 mx-auto max-w-[1440px] px-6 py-16 md:px-10 md:py-20"
     >
       <motion.div
         className="mx-auto flex max-w-[700px] flex-col items-center text-center"
@@ -1741,7 +1741,7 @@ export function AboutUsClient() {
       {/* <SamrafScrollSection /> */}
 
       {/* 5. Heart of Hearts Section (4H 2x2 Grid) */}
-      <section className="relative z-10 mx-auto max-w-[1520px] px-6 py-16 md:px-10 md:py-20">
+      <section className="relative z-10 mx-auto max-w-[1440px] px-6 py-16 md:px-10 md:py-20">
         <motion.div
           className="mx-auto flex max-w-[700px] flex-col items-center text-center"
           initial={reduceMotion ? undefined : { opacity: 0, y: 24 }}

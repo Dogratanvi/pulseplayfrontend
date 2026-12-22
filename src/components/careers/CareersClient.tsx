@@ -210,7 +210,7 @@ export function CareersClient() {
       <AmbientPastelBg />
 
       {/* Hero + Application Form */}
-      <section className="relative z-10 mx-auto flex max-w-[1520px] flex-col items-center px-6 pb-20 pt-10 md:pt-14">
+      <section className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pb-20 pt-10 md:px-10 md:pt-14">
         <div className="flex max-w-[900px] flex-col items-center gap-[20px] text-center">
           <h1 className="text-[#111111]">
             <span className="block text-[40px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[54px] xl:text-[64px] xl:leading-[1.12]">

@@ -222,7 +222,7 @@ export function TeamSection() {
       aria-labelledby="team-heading"
       className="relative w-full overflow-hidden bg-[#fdf6f0] py-[80px] xl:py-[104px]"
     >
-      <div className="relative mx-auto flex w-full max-w-[1840px] flex-col items-center gap-[40px] px-5 md:px-10 xl:px-14">
+      <div className="relative mx-auto flex w-full max-w-[1440px] flex-col items-center gap-[40px] px-6 md:px-10">
         <Reveal
           variant="up"
           className="flex max-w-[860px] flex-col items-center gap-[14px] text-center"
