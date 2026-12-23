@@ -173,7 +173,27 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
   const servicesImpactList = useMemo(
     () =>
       client?.servicesImpact?.servicesImpact !== false
-        ? (client?.servicesImpact?.list ?? [])
+        ? (client?.servicesImpact?.list ?? []).filter((item) => {
+            if (!item) return false;
+            const hasTitle = Boolean(item.title?.trim());
+            const hasDesc = Boolean(item.description?.trim());
+            const hasMetrics = (item.metrics ?? []).some(
+              (m) => m?.value?.trim() || m?.label?.trim()
+            );
+            const hasSectionContent = (item.sections ?? []).some(
+              (s) => s?.paragraph?.trim() || s?.subHeading?.trim()
+            );
+            const hasMedia = (item.sliderMedia ?? []).some((m) =>
+              m?.url?.trim()
+            );
+            return (
+              hasTitle ||
+              hasDesc ||
+              hasMetrics ||
+              hasSectionContent ||
+              hasMedia
+            );
+          })
         : [],
     [client]
   );
@@ -738,66 +758,67 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
               </div>
             </section>
           )}
-
-          {socialItems.length > 0 && (
-            <section className="relative z-10 w-full bg-[#fdf6ef] py-16 md:py-24">
-              <div className="mx-auto max-w-[1440px] px-6 md:px-10">
-              <div className="mb-10 text-center">
-                <h2 className="text-[#111111]">
-                  {(() => {
-                    const customHeading = client.social?.heading?.trim();
-                    if (!customHeading) {
-                      return (
-                        <>
-                          <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                            Ideas Into Action,
-                          </span>
-                          <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
-                            Impact Into Evidence.
-                          </span>
-                        </>
-                      );
-                    }
-                    const words = customHeading.split(/\s+/);
-                    if (words.length >= 2) {
-                      const accent = words.pop();
-                      return (
-                        <>
-                          <span className="text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                            {words.join(" ")}{" "}
-                          </span>
-                          <span className="font-serif-italic text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
-                            {accent}
-                          </span>
-                        </>
-                      );
-                    }
-                    return (
-                      <span className="text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                        {customHeading}
-                      </span>
-                    );
-                  })()}
-                </h2>
-                {client.social?.subHeading?.trim() && (
-                  <p className="mx-auto mt-3 max-w-[680px] text-[15px] leading-[24px] text-[#6f6f6f] md:text-[16px]">
-                    {client.social.subHeading.trim()}
-                  </p>
-                )}
-              </div>
-              <VerticalWorkTicker
-                items={socialItems}
-                projectName={client.projectName || "Case Study"}
-              />
-              </div>
-            </section>
-          )}
         </>
+      )}
+
+      {/* Our Work (Social Media / Vertical Ticker) */}
+      {socialItems.length > 0 && (
+        <section className="relative z-10 w-full bg-[#fdf6ef] py-16 md:py-24">
+          <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+            <div className="mb-10 text-center">
+              <h2 className="text-[#111111]">
+                {(() => {
+                  const customHeading = client.social?.heading?.trim();
+                  if (!customHeading) {
+                    return (
+                      <>
+                        <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
+                          Ideas Into Action,
+                        </span>
+                        <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+                          Impact Into Evidence.
+                        </span>
+                      </>
+                    );
+                  }
+                  const words = customHeading.split(/\s+/);
+                  if (words.length >= 2) {
+                    const accent = words.pop();
+                    return (
+                      <>
+                        <span className="text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
+                          {words.join(" ")}{" "}
+                        </span>
+                        <span className="font-serif-italic text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+                          {accent}
+                        </span>
+                      </>
+                    );
+                  }
+                  return (
+                    <span className="text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
+                      {customHeading}
+                    </span>
+                  );
+                })()}
+              </h2>
+              {client.social?.subHeading?.trim() && (
+                <p className="mx-auto mt-3 max-w-[680px] text-[15px] leading-[24px] text-[#6f6f6f] md:text-[16px]">
+                  {client.social.subHeading.trim()}
+                </p>
+              )}
+            </div>
+            <VerticalWorkTicker
+              items={socialItems}
+              projectName={client.projectName || "Case Study"}
+            />
+          </div>
+        </section>
       )}
 
       {/* Client Testimonial */}
       {client.test && (
-        <section className="relative mx-auto max-w-[1440px] px-6 pb-20 md:px-10">
+        <section className="relative mx-auto max-w-[1440px] px-6 pb-20 pt-16 md:px-10 md:pt-24">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-6 mx-auto h-[320px] max-w-[1000px] rounded-full bg-gradient-to-r from-[#f7e7d8]/50 via-transparent to-[#e8eef8]/50 blur-3xl"

@@ -720,8 +720,7 @@ export function TestimonialsAndInsights() {
               </InteractiveItalicText>
             </h2>
             <p className="text-[18px] font-normal leading-[30px] text-[#6f6f6f]">
-              We’re grateful for every opportunity to work together. Hear from our clients about their experiences, collaborations, and journeys with PulsePlay.
-            </p>
+              We’re grateful for every opportunity to work together. Hear from our clients about their experiences, collaborations, and journeys with PulsePlay.            </p>
           </Reveal>
 
           {/* Video / Written pill toggle */}Everything You Need to Know.

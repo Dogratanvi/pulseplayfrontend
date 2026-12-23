@@ -132,18 +132,16 @@ export function TestimonialDetailClient({ slug }: { slug: string }) {
         {/* Video Testimonial Player */}
         {hasVideo && (
           <div
-            className={`mt-8 overflow-hidden rounded-[20px] border border-black/[0.07] bg-[#111218] shadow-[0_16px_40px_rgba(0,0,0,0.1)] ${
-              /\/shorts\//i.test(rawVideoUrl)
-                ? "mx-auto max-w-[340px]"
-                : "mx-auto max-w-[760px]"
-            }`}
+            className={`mt-8 overflow-hidden rounded-[20px] border border-black/[0.07] bg-[#111218] shadow-[0_16px_40px_rgba(0,0,0,0.1)] ${/\/shorts\//i.test(rawVideoUrl)
+              ? "mx-auto max-w-[340px]"
+              : "mx-auto max-w-[760px]"
+              }`}
           >
             <div
-              className={`relative w-full ${
-                /\/shorts\//i.test(rawVideoUrl)
-                  ? "aspect-[9/16]"
-                  : "aspect-[16/9]"
-              }`}
+              className={`relative w-full ${/\/shorts\//i.test(rawVideoUrl)
+                ? "aspect-[9/16]"
+                : "aspect-[16/9]"
+                }`}
             >
               {playingVideo ? (
                 ytId ? (
@@ -174,11 +172,10 @@ export function TestimonialDetailClient({ slug }: { slug: string }) {
                     <img
                       src={posterSrc}
                       alt={name}
-                      className={`absolute inset-0 size-full transition-transform duration-500 group-hover:scale-[1.03] ${
-                        isYoutubePoster
-                          ? "object-cover object-center"
-                          : "object-contain bg-[#111218]"
-                      }`}
+                      className={`absolute inset-0 size-full transition-transform duration-500 group-hover:scale-[1.03] ${isYoutubePoster
+                        ? "object-cover object-center"
+                        : "object-contain bg-[#111218]"
+                        }`}
                     />
                   ) : (
                     <div className="absolute inset-0 size-full bg-[#1c1d1f]" />
