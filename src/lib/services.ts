@@ -148,10 +148,9 @@ function extractServiceTokens(text?: string | null): Set<string> {
 }
 
 /**
- * Dynamically matches case studies (clients) for a service card by checking:
- * 1. Exact service ID or normalized name match on the service or any child sub-service
- * 2. Clients linked via `trustedBrands` on the service or any child sub-service
- * 3. Domain-keyword overlap between the service/sub-services and `client.services[].label`
+ * Dynamically matches case studies (clients) for a service card strictly by:
+ * Exact service ID or normalized name match between `client.services[]`
+ * (selected in the Work module) and the service or any child sub-service.
  */
 export function matchClientsForServiceCard(
   service: Partial<ServiceItemData>,
@@ -161,7 +160,6 @@ export function matchClientsForServiceCard(
   const targets = [service, ...childServices];
   const matched = new Map<string, CaseStudyClient>();
 
-  // 1. Exact ID or normalized name match
   for (const cl of allClients) {
     if (!cl.slug) continue;
     const isExact = targets.some((t) =>
@@ -169,48 +167,6 @@ export function matchClientsForServiceCard(
     );
     if (isExact) {
       matched.set(cl.id, cl);
-    }
-  }
-
-  // 2. Trusted brands linked on the service or its sub-services
-  for (const t of targets) {
-    for (const brand of t.trustedBrands ?? []) {
-      const bVal = brand?.value?.trim();
-      const bLabel = brand?.label?.trim().toLowerCase();
-      if (!bVal && !bLabel) continue;
-      const found = allClients.find(
-        (c) =>
-          (bVal && c.id === bVal) ||
-          (bLabel && c.projectName?.trim().toLowerCase() === bLabel)
-      );
-      if (found?.slug) {
-        matched.set(found.id, found);
-      }
-    }
-  }
-
-  // 3. Domain keyword overlap (e.g. SEO/GEO/ASO, Content, Video, Creative, Website, Ecommerce, Technology, CRM/Automation)
-  const serviceTokens = new Set<string>();
-  for (const t of targets) {
-    extractServiceTokens(t.servicesName).forEach((tok) => serviceTokens.add(tok));
-    for (const cap of t.capabilities ?? []) {
-      extractServiceTokens(cap?.label).forEach((tok) => serviceTokens.add(tok));
-    }
-  }
-
-  if (serviceTokens.size > 0) {
-    for (const cl of allClients) {
-      if (!cl.slug || matched.has(cl.id)) continue;
-      const hasOverlap = cl.services?.some((cs) => {
-        const csTokens = extractServiceTokens(cs.label);
-        for (const tok of csTokens) {
-          if (serviceTokens.has(tok)) return true;
-        }
-        return false;
-      });
-      if (hasOverlap) {
-        matched.set(cl.id, cl);
-      }
     }
   }
 

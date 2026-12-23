@@ -365,6 +365,22 @@ export function CaseStudiesSection() {
         return;
       }
 
+      // Skip cross-origin canvas probing to avoid CORS console errors when CDN lacks Access-Control-Allow-Origin
+      let isSameOrigin = false;
+      try {
+        isSameOrigin =
+          new URL(cs.logo, window.location.origin).origin ===
+          window.location.origin;
+      } catch {
+        isSameOrigin = false;
+      }
+      if (!isSameOrigin) {
+        setDetectedWhiteLogos((prev) =>
+          prev[cs.id] === false ? prev : { ...prev, [cs.id]: false }
+        );
+        return;
+      }
+
       const probe = new Image();
       probe.crossOrigin = "anonymous";
       probe.onload = () => {

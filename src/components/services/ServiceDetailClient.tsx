@@ -269,15 +269,11 @@ export function ServiceDetailClient({
               const allClients = (allClientsData?.getAllClientsWeb ?? []).filter(
                 (c) => c.slug
               );
-              const directMatches = matchClientsForServiceCard(
+              const matchedClients = matchClientsForServiceCard(
                 sub,
                 [],
                 allClients
               );
-              const matchedClients =
-                directMatches.length > 0
-                  ? directMatches
-                  : matchClientsForServiceCard(service, subServices, allClients);
               const cardGradients = [
                 "from-[#f4f7f9] via-[#eef3f8] to-[#e9eef7]",
                 "from-[#f3f6f4] via-[#eef4f1] to-[#e8f0ec]",

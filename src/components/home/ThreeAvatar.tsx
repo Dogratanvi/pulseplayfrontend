@@ -66,7 +66,7 @@ export function ThreeAvatar({ glbPath, fallbackImage, name }: ThreeAvatarProps) 
     controls.maxPolarAngle = Math.PI / 1.85;
 
     let mixer: THREE.AnimationMixer | null = null;
-    const clock = new THREE.Clock();
+    let lastTime = performance.now();
 
     const loader = new GLTFLoader();
     loader.load(
@@ -121,7 +121,9 @@ export function ThreeAvatar({ glbPath, fallbackImage, name }: ThreeAvatarProps) 
     const animate = () => {
       if (disposed) return;
       rafId = requestAnimationFrame(animate);
-      const delta = clock.getDelta();
+      const now = performance.now();
+      const delta = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
       if (mixer) mixer.update(delta);
       controls.update();
       renderer.render(scene, camera);

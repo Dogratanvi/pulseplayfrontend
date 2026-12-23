@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
 import { buildCdnUrl, extractYouTubeId } from "@/lib/media";
@@ -49,6 +49,8 @@ export function VerticalWorkTicker({
   const prefersReducedMotion = useReducedMotion();
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [colHeights, setColHeights] = useState<number[]>([]);
+  const colTrackRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   // Map each item reference back to its index in the original `items` array for lightbox navigation
   const indexedItems = useMemo(
@@ -71,16 +73,45 @@ export function VerticalWorkTicker({
         ? 3
         : Math.max(1, items.length);
 
+  const minPad = columnsCount === 2 ? 2 : 4;
+
   const columns = useMemo(() => {
     if (useTwoColWidthLayout) {
       const desktopItems = indexedItems.filter((i) => i.width !== "mobile");
       const mobileItems = indexedItems.filter((i) => i.width === "mobile");
-      return [padColumn(desktopItems, 4), padColumn(mobileItems, 4)];
+      return [padColumn(desktopItems, minPad), padColumn(mobileItems, minPad)];
     }
     return splitIntoColumns(indexedItems, columnCount).map((col) =>
-      padColumn(col, 4)
+      padColumn(col, minPad)
     );
-  }, [indexedItems, columnCount, useTwoColWidthLayout]);
+  }, [indexedItems, columnCount, useTwoColWidthLayout, minPad]);
+
+  // Measure each column's scroll height so pixels-per-second stays constant
+  // even when full-page website screenshots are very tall.
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const updateHeights = () => {
+      setColHeights((prev) => {
+        const next = columns.map((_, idx) => {
+          const el = colTrackRefs.current[idx];
+          return el ? el.scrollHeight / 2 : 0;
+        });
+        const changed =
+          next.length !== prev.length ||
+          next.some((h, i) => Math.abs(h - (prev[i] || 0)) > 20);
+        return changed ? next : prev;
+      });
+    };
+    const observer = new ResizeObserver(updateHeights);
+    columns.forEach((_, idx) => {
+      const el = colTrackRefs.current[idx];
+      if (el) observer.observe(el);
+    });
+    updateHeights();
+    return () => observer.disconnect();
+  }, [columns]);
 
   const activeItem = activeIndex !== null ? items[activeIndex] ?? null : null;
 
@@ -321,16 +352,18 @@ export function VerticalWorkTicker({
     );
   }
 
-  const durations = [180, 210, 195];
+  const fallbackDurations =
+    columnsCount === 3 ? [48, 56, 52] : [220, 260, 240];
+  // Constant visual speed in px/sec regardless of image height
+  const targetSpeedPxPerSec = columnsCount === 3 ? 68 : 38;
 
   return (
     <>
       <div
-        className={`relative overflow-hidden py-4 ${
-          columnsCount === 2
-            ? "px-6 sm:px-10 lg:px-12"
-            : "px-6 sm:px-12 lg:px-20"
-        }`}
+        className={`relative overflow-hidden py-4 ${columnsCount === 2
+          ? "px-6 sm:px-10 lg:px-12"
+          : "px-6 sm:px-12 lg:px-20"
+          }`}
         style={{
           perspective: columnsCount === 2 ? "1200px" : "1100px",
           maskImage:
@@ -359,15 +392,14 @@ export function VerticalWorkTicker({
         `}</style>
 
         <div
-          className={`mx-auto grid h-[560px] gap-5 sm:h-[680px] lg:h-[760px] ${
-            columnsCount === 2
-              ? "max-w-full grid-cols-1 sm:grid-cols-[7fr_3fr]"
-              : columns.length === 1
-                ? "max-w-md grid-cols-1"
-                : columns.length === 2
-                  ? "max-w-4xl grid-cols-2"
-                  : "max-w-[1160px] grid-cols-2 lg:grid-cols-3"
-          }`}
+          className={`mx-auto grid h-[560px] gap-5 sm:h-[680px] lg:h-[760px] ${columnsCount === 2
+            ? "max-w-full grid-cols-1 sm:grid-cols-[7fr_3fr]"
+            : columns.length === 1
+              ? "max-w-md grid-cols-1"
+              : columns.length === 2
+                ? "max-w-4xl grid-cols-2"
+                : "max-w-[1160px] grid-cols-2 lg:grid-cols-3"
+            }`}
           style={{
             transform:
               columnsCount === 2 ? "rotateX(12deg)" : "rotateX(14deg)",
@@ -376,7 +408,11 @@ export function VerticalWorkTicker({
         >
           {columns.map((col, colIdx) => {
             const isReverse = colIdx % 2 === 1;
-            const duration = durations[colIdx % durations.length];
+            const measuredHalfHeight = colHeights[colIdx] || 0;
+            const duration =
+              measuredHalfHeight > 100
+                ? Math.max(24, measuredHalfHeight / targetSpeedPxPerSec)
+                : fallbackDurations[colIdx % fallbackDurations.length];
             const isPaused = hoveredCol === colIdx || activeIndex !== null;
 
             return (
@@ -387,6 +423,9 @@ export function VerticalWorkTicker({
                 onMouseLeave={() => setHoveredCol(null)}
               >
                 <div
+                  ref={(el) => {
+                    colTrackRefs.current[colIdx] = el;
+                  }}
                   className="flex flex-col gap-5 will-change-transform"
                   style={{
                     animation: `${isReverse ? "ppd-ticker-y-down" : "ppd-ticker-y-up"

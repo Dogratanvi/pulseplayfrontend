@@ -731,6 +731,12 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                             projectName={item.title || client.projectName || "Service"}
                             columnsCount={2}
                           />
+                        ) : item.sliderType === "vertical-ticker-social" ? (
+                          <VerticalWorkTicker
+                            items={serviceMedia}
+                            projectName={item.title || client.projectName || "Service"}
+                            columnsCount={3}
+                          />
                         ) : item.sliderType === "horizontal-marquee" ? (
                           <HorizontalWorkMarquee
                             items={serviceMedia}

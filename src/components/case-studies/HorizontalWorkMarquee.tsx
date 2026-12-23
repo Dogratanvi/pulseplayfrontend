@@ -52,7 +52,7 @@ export function HorizontalWorkMarquee({
         className={`group/card relative shrink-0 overflow-hidden rounded-[16px] border border-black/[0.06] shadow-xs ${
           item.mediaType === "video"
             ? "h-[300px] w-[210px] bg-[#111111] sm:h-[340px] sm:w-[240px]"
-            : "h-[240px] w-[280px] bg-white sm:h-[260px] sm:w-[320px]"
+            : "h-[260px] w-[260px] bg-white sm:h-[280px] sm:w-[280px]"
         }`}
       >
         {item.mediaType === "video" ? (
@@ -106,7 +106,7 @@ export function HorizontalWorkMarquee({
             src={buildCdnUrl(item.url)}
             alt={item.caption || `${projectName} work ${idx + 1}`}
             loading="lazy"
-            className="size-full object-contain transition-transform duration-300 group-hover/card:scale-[1.03]"
+            className="block size-full object-cover transition-transform duration-300 group-hover/card:scale-[1.03]"
           />
         )}
 

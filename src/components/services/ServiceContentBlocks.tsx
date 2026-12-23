@@ -152,12 +152,9 @@ function ContentVideoPlayerCard({
   fallbackLabel?: string;
 }) {
   const [playing, setPlaying] = useState(false);
-  const [thumbQuality, setThumbQuality] = useState<"maxresdefault" | "hqdefault">(
-    "maxresdefault"
-  );
 
   const posterSrc = item.ytId
-    ? `https://img.youtube.com/vi/${item.ytId}/${thumbQuality}.jpg`
+    ? `https://img.youtube.com/vi/${item.ytId}/hqdefault.jpg`
     : "";
 
   const label =
@@ -202,19 +199,6 @@ function ContentVideoPlayerCard({
                 src={posterSrc}
                 alt={label}
                 loading="lazy"
-                onLoad={(e) => {
-                  if (
-                    thumbQuality === "maxresdefault" &&
-                    e.currentTarget.naturalWidth <= 120
-                  ) {
-                    setThumbQuality("hqdefault");
-                  }
-                }}
-                onError={() => {
-                  if (thumbQuality === "maxresdefault") {
-                    setThumbQuality("hqdefault");
-                  }
-                }}
                 className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
             ) : (

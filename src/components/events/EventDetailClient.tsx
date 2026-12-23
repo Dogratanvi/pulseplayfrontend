@@ -35,7 +35,6 @@ function EventVideoCard({
     const customThumb = buildCdnUrl(video.thumbnail);
     if (customThumb) list.push(customThumb);
     if (ytId) {
-      list.push(`https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`);
       list.push(`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`);
     }
     if (fallbackPoster) list.push(fallbackPoster);
