@@ -149,16 +149,17 @@ function packIntoThreeRows(
     return found;
   };
 
-  // Row 1: AI Services, SEO/ASO/GEO, Social Media Marketing, Performance Marketing, Products
+  // Row 1: AI & Digital Services (1st), Strategy & Data (2nd), SEO/ASO/GEO, Social Media Marketing, Performance Marketing
   const row1: FooterSection[] = [];
   if (aiSection) row1.push(aiSection);
+  const strategy = take((t) => t.includes("strategy"));
+  if (strategy) row1.push(strategy);
   const seo = take((t) => t.includes("seo") || t.includes("aso") || t.includes("geo"));
   if (seo) row1.push(seo);
   const social = take((t) => t.includes("social media"));
   if (social) row1.push(social);
   const perf = take((t) => t.includes("performance marketing"));
   if (perf) row1.push(perf);
-  if (productsSection) row1.push(productsSection);
 
   // Row 2: Digital Technology, Quality Assurance, Creative Design/Video, Content Marketing, CRM & MarTech
   const row2: FooterSection[] = [];
@@ -189,8 +190,9 @@ function packIntoThreeRows(
   const remaining = serviceSections.filter((s) => !used.has(s.title));
   row2.push(...remaining);
 
-  // Row 3: Company & Resources (Events only in Resources)
+  // Row 3: Company, Resources & Products
   const row3: FooterSection[] = [COMPANY_SECTION, RESOURCES_SECTION];
+  if (productsSection) row3.push(productsSection);
 
   return [row1, row2, row3];
 }
