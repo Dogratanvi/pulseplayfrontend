@@ -271,7 +271,7 @@ export function CareersClient() {
                   htmlFor="career-email"
                   className="font-[var(--font-inter)] text-[13px] font-normal leading-[15.6px] text-[#6f6f6f]"
                 >
-                  Work email
+                  Your Email
                 </label>
                 <input
                   id="career-email"
@@ -279,7 +279,7 @@ export function CareersClient() {
                   required
                   value={candidateEmail}
                   onChange={(e) => setCandidateEmail(e.target.value)}
-                  placeholder="you@brand.com"
+                  placeholder="your@email.com"
                   className="h-[52px] w-full rounded-[10px] border border-[rgba(17,17,17,0.08)] bg-[#f7f7f7] px-[16px] font-[var(--font-inter)] text-[15px] tracking-[-0.15px] text-[#111111] outline-none transition placeholder:text-[#9a9a9a] focus:border-black/25 focus:bg-white"
                 />
               </div>

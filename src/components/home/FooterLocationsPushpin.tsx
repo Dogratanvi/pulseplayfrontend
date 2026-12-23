@@ -291,9 +291,9 @@ function InteractiveFooterWordmark({
         reduceMotion
           ? undefined
           : {
-              y: wordY,
-              opacity: wordOpacity,
-            }
+            y: wordY,
+            opacity: wordOpacity,
+          }
       }
       className="relative z-0 mx-auto -mb-[0.22em] w-fit cursor-default select-none px-4"
     >
@@ -339,9 +339,9 @@ function InteractiveFooterWordmark({
           ...(reduceMotion
             ? { opacity: isHovered ? 1 : 0, transition: "opacity 350ms ease" }
             : {
-                WebkitMaskImage: colorMask,
-                maskImage: colorMask,
-              }),
+              WebkitMaskImage: colorMask,
+              maskImage: colorMask,
+            }),
         }}
         className={`pointer-events-none absolute inset-0 px-4 ${wordmarkTextClass}`}
       >
@@ -460,10 +460,10 @@ export function FooterMountainScene({
                     transition={
                       active
                         ? {
-                            duration: 0.6,
-                            delay: reduceMotion ? 0 : 0.85 + idx * 0.08,
-                            ease: EASE_OUT,
-                          }
+                          duration: 0.6,
+                          delay: reduceMotion ? 0 : 0.85 + idx * 0.08,
+                          ease: EASE_OUT,
+                        }
                         : { duration: 0.2 }
                     }
                     whileHover={reduceMotion ? undefined : { y: -4 }}
@@ -472,11 +472,10 @@ export function FooterMountainScene({
                         ? office.accentColor
                         : undefined,
                     }}
-                    className={`not-italic flex h-full cursor-pointer flex-col justify-between rounded-[18px] border-2 px-6 py-6 backdrop-blur-sm outline-none transition-all duration-300 ${
-                      isActiveCard
+                    className={`not-italic flex h-full cursor-pointer flex-col justify-between rounded-[18px] border-2 px-6 py-6 backdrop-blur-sm outline-none transition-all duration-300 ${isActiveCard
                         ? "bg-white/50 shadow-[0_24px_48px_-18px_rgba(8,24,44,0.45)]"
                         : "border-white/45 bg-white/35 shadow-[0_20px_42px_-20px_rgba(8,24,44,0.35)] hover:bg-white/50 hover:shadow-[0_24px_48px_-18px_rgba(8,24,44,0.5)]"
-                    }`}
+                      }`}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -549,11 +548,10 @@ export function FooterMountainScene({
                 style={{
                   borderColor: isActiveCard ? office.accentColor : undefined,
                 }}
-                className={`not-italic flex h-full cursor-pointer flex-col justify-between rounded-[20px] border-2 px-6 py-6 transition-colors ${
-                  isHq
+                className={`not-italic flex h-full cursor-pointer flex-col justify-between rounded-[20px] border-2 px-6 py-6 transition-colors ${isHq
                     ? "order-first bg-white shadow-[0_16px_36px_-18px_rgba(17,17,17,0.22)]"
                     : "border-black/[0.08] bg-[#faf9f7]"
-                }`}
+                  }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">

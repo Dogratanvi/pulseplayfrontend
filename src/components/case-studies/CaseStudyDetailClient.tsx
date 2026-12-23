@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   useAllActiveTeamMember,
@@ -30,6 +30,8 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
   const { data: teamData } = useAllActiveTeamMember();
   const { data: allClientsData } = useAllClientsWeb();
   const [activeServiceIdx, setActiveServiceIdx] = useState(0);
+  const navScrollRef = useRef<HTMLElement>(null);
+  const navBtnRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const [playingVideos, setPlayingVideos] = useState<Set<string>>(
     () => new Set()
   );
@@ -228,6 +230,21 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [servicesImpactList]);
+
+  // Auto-center the active pill in the horizontal mobile tab bar whenever activeServiceIdx changes
+  useEffect(() => {
+    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
+    const navEl = navScrollRef.current;
+    const activeBtn = navBtnRefs.current[activeServiceIdx];
+    if (!navEl || !activeBtn) return;
+
+    const targetLeft =
+      activeBtn.offsetLeft - navEl.clientWidth / 2 + activeBtn.clientWidth / 2;
+    navEl.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: "smooth",
+    });
+  }, [activeServiceIdx]);
 
   if (loading && !client) {
     return (
@@ -536,29 +553,6 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
       {/* Services & Measurable Impact — sticky left index when > 1 service + clean stacked blocks */}
       {servicesImpactList.length > 0 ? (
         <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 pt-4 md:px-10">
-          {/* Mobile horizontal tabs (hidden when only 1 service) */}
-          {servicesImpactList.length > 1 && (
-            <div className="mb-8 flex gap-2 overflow-x-auto pb-2 lg:hidden">
-              {servicesImpactList.map((item, idx) => {
-                const isActive = activeServiceIdx === idx;
-                return (
-                  <button
-                    key={`mobile-${item.title}-${idx}`}
-                    type="button"
-                    onClick={() => handleSelectServiceTab(idx)}
-                    className={`shrink-0 cursor-pointer rounded-full border px-4 py-2 text-[13px] transition-colors ${
-                      isActive
-                        ? "border-[#111218] bg-[#111218] font-medium text-white"
-                        : "border-black/[0.1] bg-white text-[#6f6f6f] hover:text-[#111218]"
-                    }`}
-                  >
-                    {item.title || `Service ${idx + 1}`}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
           <div
             className={
               servicesImpactList.length > 1
@@ -567,29 +561,54 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
             }
           >
             {servicesImpactList.length > 1 && (
-              <aside className="hidden lg:sticky lg:top-[104px] lg:block lg:self-start">
-                <nav
-                  aria-label="Case study services"
-                  className="flex flex-col border-l border-black/[0.08]"
+              <aside className="sticky top-[70px] z-30 -mx-6 bg-white px-4 pb-2 pt-2 shadow-[0_6px_18px_rgba(17,17,17,0.04)] md:top-[88px] md:-mx-10 md:px-10 lg:top-[104px] lg:mx-0 lg:self-start lg:bg-transparent lg:p-0 lg:shadow-none">
+                <div className="relative">
+                  <nav
+                    ref={navScrollRef}
+                    aria-label="Case study services"
+                    className="flex gap-2 overflow-x-auto pb-1 pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0 lg:overflow-visible lg:border-l lg:border-black/[0.08] lg:pb-0 lg:pr-0"
+                  >
+                    {servicesImpactList.map((item, idx) => {
+                      const isActive = activeServiceIdx === idx;
+                      return (
+                        <button
+                          key={`${item.title}-${idx}`}
+                          ref={(el) => {
+                            navBtnRefs.current[idx] = el;
+                          }}
+                          type="button"
+                          onClick={() => handleSelectServiceTab(idx)}
+                          className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-4 py-2 text-left text-[13px] transition-colors lg:relative lg:-ml-px lg:shrink lg:whitespace-normal lg:rounded-none lg:border-0 lg:border-l-2 lg:bg-transparent lg:py-2.5 lg:pl-4 lg:pr-0 lg:text-[13.5px] lg:leading-[1.4] ${
+                            isActive
+                              ? "border-[#111218] bg-[#111218] font-medium text-white lg:border-[#111218] lg:bg-transparent lg:font-semibold lg:text-[#111218]"
+                              : "border-black/[0.1] bg-white text-[#6f6f6f] hover:text-[#111218] lg:border-transparent lg:bg-transparent lg:font-normal lg:text-[#6f6f6f] lg:hover:text-[#111218]"
+                          }`}
+                        >
+                          {item.title || `Service ${idx + 1}`}
+                        </button>
+                      );
+                    })}
+                  </nav>
+
+                  {/* Right-edge scroll cue fade on mobile */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent lg:hidden"
+                  />
+                </div>
+
+                {/* Subtle reading progress bar along bottom edge on mobile */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-black/[0.05] lg:hidden"
                 >
-                  {servicesImpactList.map((item, idx) => {
-                    const isActive = activeServiceIdx === idx;
-                    return (
-                      <button
-                        key={`${item.title}-${idx}`}
-                        type="button"
-                        onClick={() => handleSelectServiceTab(idx)}
-                        className={`relative -ml-px cursor-pointer border-l-2 py-2.5 pl-4 text-left text-[13.5px] leading-[1.4] transition-colors ${
-                          isActive
-                            ? "border-[#111218] font-semibold text-[#111218]"
-                            : "border-transparent font-normal text-[#6f6f6f] hover:text-[#111218]"
-                        }`}
-                      >
-                        {item.title || `Service ${idx + 1}`}
-                      </button>
-                    );
-                  })}
-                </nav>
+                  <div
+                    className="h-full bg-[#111218] transition-all duration-300 ease-out"
+                    style={{
+                      width: `${Math.round(((activeServiceIdx + 1) / servicesImpactList.length) * 100)}%`,
+                    }}
+                  />
+                </div>
               </aside>
             )}
 
@@ -619,7 +638,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                   <div
                     key={`${item.title}-${idx}`}
                     id={`service-impact-${idx}`}
-                    className={`scroll-mt-28 origin-center rounded-[20px] border bg-white p-6 transition-all duration-500 ease-out will-change-transform md:p-8 ${
+                    className={`scroll-mt-[148px] lg:scroll-mt-28 origin-center rounded-[20px] border bg-white p-6 transition-all duration-500 ease-out will-change-transform md:p-8 ${
                       isActiveCard
                         ? "scale-[1.02] border-black/[0.12] opacity-100 shadow-[0_14px_40px_rgba(17,18,24,0.08)]"
                         : "scale-[0.98] border-black/[0.05] opacity-75 shadow-[0_2px_12px_rgba(0,0,0,0.02)]"
@@ -851,7 +870,14 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
             </h2>
           </div>
 
-          <div className="relative mx-auto grid max-w-[960px] grid-cols-1 items-center gap-8 rounded-[20px] bg-[#fbf3ec] p-6 md:grid-cols-[0.85fr_1.15fr] md:p-10">
+          <div
+            className={`relative mx-auto grid grid-cols-1 items-center gap-8 rounded-[20px] bg-[#fbf3ec] p-6 md:p-10 ${
+              client.test.youtubeUrl &&
+              !/youtube\.com\/shorts\//i.test(client.test.youtubeUrl)
+                ? "max-w-[1060px] md:grid-cols-[1.1fr_0.9fr]"
+                : "max-w-[960px] md:grid-cols-[0.85fr_1.15fr]"
+            }`}
+          >
             {(() => {
               const ytId = client.test.youtubeUrl
                 ? extractYouTubeId(client.test.youtubeUrl)
@@ -860,20 +886,23 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                 client.test.youtubeUrl &&
                   /youtube\.com\/shorts\//i.test(client.test.youtubeUrl)
               );
-              const previewSrc = ytId
-                ? `https://i.ytimg.com/vi/${ytId}/hq720.jpg`
-                : client.test.testimonialImage
-                  ? buildCdnUrl(client.test.testimonialImage)
-                  : "";
+              const customThumb = client.test.testimonialImage
+                ? buildCdnUrl(client.test.testimonialImage)
+                : "";
+              const previewSrc =
+                customThumb ||
+                (ytId ? `https://i.ytimg.com/vi/${ytId}/hq720.jpg` : "");
 
               return (
                 <div
                   className={`relative mx-auto w-full overflow-hidden rounded-[18px] ${
                     ytId || isTestimonialPlaying ? "bg-black" : "bg-white"
                   } ${
-                    isShort || ytId
-                      ? "aspect-[9/15] max-w-[290px] sm:max-w-[310px]"
-                      : "aspect-[4/4.2]"
+                    isShort
+                      ? "aspect-[9/16] max-w-[290px] sm:max-w-[310px]"
+                      : ytId
+                        ? "aspect-[16/9]"
+                        : "aspect-[4/4.2]"
                   }`}
                 >
                   {isTestimonialPlaying && client.test.youtubeUrl ? (
@@ -907,12 +936,18 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                             client.test.testimonialName || "Client testimonial"
                           }
                           onError={(e) => {
-                            if (ytId && !e.currentTarget.dataset.fallback) {
+                            if (
+                              !customThumb &&
+                              ytId &&
+                              !e.currentTarget.dataset.fallback
+                            ) {
                               e.currentTarget.dataset.fallback = "1";
                               e.currentTarget.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
                             }
                           }}
-                          className="size-full object-cover object-top"
+                          className={`size-full object-cover ${
+                            isShort ? "object-top" : "object-center"
+                          }`}
                         />
                       ) : (
                         <div className="flex size-full items-center justify-center bg-white text-[14px] text-[#888888]">

@@ -1631,11 +1631,11 @@ export function AboutUsClient() {
           </div>
         </motion.div>
 
-        {/* Two-Column Story + Founded in 2021 + Staggered Photos */}
-        <div className="mt-14 grid grid-cols-1 items-start gap-10 md:mt-20 lg:grid-cols-2 lg:gap-14">
-          {/* Left Column: Founded in 2021 + Left Photo */}
+        {/* Two-Column Story + Founded in 2021 + Bottom-Aligned Staggered Photos */}
+        <div className="mt-14 grid grid-cols-1 items-stretch gap-10 md:mt-20 lg:grid-cols-2 lg:gap-14">
+          {/* Left Column: Founded in 2021 + Taller Left Photo */}
           <motion.div
-            className="flex flex-col items-start"
+            className="flex h-full flex-col items-start"
             initial={reduceMotion ? undefined : { opacity: 0, y: 24 }}
             whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -1644,43 +1644,42 @@ export function AboutUsClient() {
             <span className="inline-flex items-center rounded-[10px] bg-[#FFD426] px-4 py-2 text-[17px] font-bold leading-none text-[#111111] md:text-[20px]">
               Founded in 2021
             </span>
-            <p className="mt-4 text-[14.5px] leading-[25px] text-[#4b4e54] md:text-[15.5px] md:leading-[27px]">
+            <p className="mb-10 mt-4 text-[14.5px] leading-[25px] text-[#4b4e54] md:mb-12 md:text-[15.5px] md:leading-[27px]">
               PulsePlay Digital helps brands, businesses, organisations and individuals build lasting digital capital through human-first, AI-powered, digital-first strategies. We help you launch, grow and stay relevant in the always-on digital economy by identifying the right audiences, building meaningful connections, strengthening engagement and turning relationships into long-term growth.
             </p>
 
-            <div className="mt-10 w-full overflow-hidden rounded-[20px] border border-black/[0.06] bg-[#f4f5f7] shadow-[0_14px_40px_-18px_rgba(15,23,42,0.12)]">
+            <div className="mt-auto w-full overflow-hidden rounded-[20px] border border-black/[0.06] bg-[#f4f5f7] shadow-[0_14px_40px_-18px_rgba(15,23,42,0.12)]">
               <img
                 src="/images/nature.png"
                 alt="PulsePlay Digital team in the Himalayan mountains"
-                className="aspect-[4/4.3] w-full object-cover"
+                className="aspect-[10/9] w-full object-cover"
               />
             </div>
           </motion.div>
 
-          {/* Right Column: Narrative + Hire Us CTA + Right Photo */}
+          {/* Right Column: Narrative + Hire Us CTA + Shorter Landscape Right Photo */}
           <motion.div
-            className="flex flex-col items-start"
+            className="flex h-full flex-col items-start"
             initial={reduceMotion ? undefined : { opacity: 0, y: 24 }}
             whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
           >
             <p className="text-[14.5px] leading-[25px] text-[#4b4e54] md:text-[15.5px] md:leading-[27px]">
-
               Combining human insight, creative thinking, technology and AI-driven innovation, we deliver tailored digital solutions that bring individual ambitions and business objectives to life. From startups and MSMEs to growing businesses, enterprise brands, organisations and personal brands, we help every ambition move forward with the right strategy, capabilities and technology.
             </p>
 
-            <div className="mt-6">
+            <div className="mb-10 mt-6">
               <ActionPill href="/contact" className="h-[42px] px-6 text-[13.5px]">
                 Hire Us
               </ActionPill>
             </div>
 
-            <div className="mt-10 w-full overflow-hidden rounded-[20px] border border-black/[0.06] bg-white shadow-[0_14px_40px_-18px_rgba(15,23,42,0.12)]">
+            <div className="mt-auto w-full overflow-hidden rounded-[20px] border border-black/[0.06] bg-white shadow-[0_14px_40px_-18px_rgba(15,23,42,0.12)]">
               <img
-                src="/images/about-team-2nd-image.png"
+                src="/images/about/about-team-2nd-sec-image.webp"
                 alt="PulsePlay Digital team and culture"
-                className="block h-auto w-full object-cover"
+                className="aspect-[3/2] w-full object-cover"
               />
             </div>
           </motion.div>

@@ -23,16 +23,35 @@ function EventVideoCard({
   fallbackPoster: string;
 }) {
   const [playing, setPlaying] = useState(false);
+  const [posterIdx, setPosterIdx] = useState(0);
 
   const rawUrl = video.url?.trim() || "";
   const ytId = extractYouTubeId(rawUrl);
   const isShort = video.videoType === "short" || /\/shorts\//i.test(rawUrl);
   const resolvedVideoSrc = ytId ? "" : buildCdnUrl(rawUrl);
 
-  const posterSrc =
-    buildCdnUrl(video.thumbnail) ||
-    (ytId ? `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg` : "") ||
-    fallbackPoster;
+  const posterCandidates = useMemo(() => {
+    const list: string[] = [];
+    const customThumb = buildCdnUrl(video.thumbnail);
+    if (customThumb) list.push(customThumb);
+    if (ytId) {
+      list.push(`https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`);
+      list.push(`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`);
+    }
+    if (fallbackPoster) list.push(fallbackPoster);
+    return Array.from(new Set(list));
+  }, [video.thumbnail, ytId, fallbackPoster]);
+
+  useEffect(() => {
+    setPosterIdx(0);
+  }, [video.thumbnail, ytId, fallbackPoster]);
+
+  const posterSrc = posterCandidates[posterIdx] || "";
+  const advancePoster = () => {
+    setPosterIdx((prev) =>
+      prev + 1 < posterCandidates.length ? prev + 1 : posterCandidates.length
+    );
+  };
 
   const aspectClass = isShort
     ? "mx-auto aspect-[9/16] max-w-[380px]"
@@ -72,6 +91,16 @@ function EventVideoCard({
               <img
                 src={posterSrc}
                 alt={video.title || "Event video preview"}
+                onError={advancePoster}
+                onLoad={(e) => {
+                  // YouTube serves a 120x90 gray placeholder when maxresdefault/hqdefault is missing
+                  if (
+                    posterSrc.includes("img.youtube.com") &&
+                    e.currentTarget.naturalWidth <= 120
+                  ) {
+                    advancePoster();
+                  }
+                }}
                 className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
               />
             ) : (

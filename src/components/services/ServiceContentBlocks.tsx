@@ -513,10 +513,14 @@ export function ServiceContentBlocks({
   let titleCounter = 0;
   let cardCounter = 0;
 
-  const getCardSurface = (isBeige: boolean) =>
-    isBeige
-      ? "border border-[#E8DCCE] bg-[#F7EFE6]"
-      : "border border-black/[0.06] bg-white/95";
+  const getCardSurface = (anchorId?: string) => {
+    const isActiveCard = !showSidebar || !anchorId || activeId === anchorId;
+    return `origin-center rounded-[20px] bg-white transition-all duration-500 ease-out will-change-transform ${
+      isActiveCard
+        ? "scale-[1.02] opacity-100 shadow-[0_14px_40px_rgba(17,18,24,0.08)]"
+        : "scale-[0.98] opacity-75 shadow-[0_2px_12px_rgba(0,0,0,0.02)]"
+    }`;
+  };
 
   const contentBody = (
     <div className="flex flex-col gap-6 md:gap-8">
@@ -560,7 +564,6 @@ export function ServiceContentBlocks({
 
         /* ── 2. DESCRIPTION BLOCK ─────────────────────────────────────── */
         if (block.type === "description") {
-          const isBeige = cardCounter % 2 === 1;
           cardCounter += 1;
           const desc = block.description?.trim() || "";
           const hasDesc = Boolean(desc && !isRichEmpty(desc));
@@ -568,12 +571,8 @@ export function ServiceContentBlocks({
             <div
               key={key}
               id={anchorId}
-              className={`scroll-mt-[148px] relative overflow-hidden rounded-[22px] px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8 lg:scroll-mt-[112px] ${getCardSurface(isBeige)}`}
+              className={`scroll-mt-[148px] relative overflow-hidden px-6 py-7 md:px-9 md:py-8 lg:scroll-mt-[112px] ${getCardSurface(anchorId)}`}
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-[#111111]/70 via-[#111111]/20 to-transparent"
-              />
 
               {block.title?.trim() && (
                 <h3 className="mb-3.5 text-[20px] font-bold leading-[1.3] tracking-[-0.015em] text-[#111111] md:text-[23px]">
@@ -605,7 +604,6 @@ export function ServiceContentBlocks({
 
         /* ── 3. LIST BLOCK ────────────────────────────────────────────── */
         if (block.type === "list") {
-          const isBeige = cardCounter % 2 === 1;
           cardCounter += 1;
           const items = (block.listItems ?? [])
             .map((i) => i?.trim())
@@ -618,7 +616,7 @@ export function ServiceContentBlocks({
             <div
               key={key}
               id={anchorId}
-              className={`scroll-mt-[148px] rounded-[22px] px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8 lg:scroll-mt-[112px] ${getCardSurface(isBeige)}`}
+              className={`scroll-mt-[148px] px-6 py-7 md:px-9 md:py-8 lg:scroll-mt-[112px] ${getCardSurface(anchorId)}`}
             >
               {block.title?.trim() && (
                 <div className="mb-5 flex items-center justify-between gap-4 border-b border-black/[0.06] pb-4">
@@ -702,7 +700,6 @@ export function ServiceContentBlocks({
 
         /* ── 4. TABLE BLOCK ───────────────────────────────────────────── */
         if (block.type === "table") {
-          const isBeige = cardCounter % 2 === 1;
           cardCounter += 1;
           const tableHtml = block.tableHtml?.trim() || "";
           const headers = (block.tableHeaders ?? []).map(
@@ -721,7 +718,7 @@ export function ServiceContentBlocks({
             <div
               key={key}
               id={anchorId}
-              className={`scroll-mt-[148px] overflow-hidden rounded-[22px] p-5 shadow-[0_12px_36px_rgba(15,23,42,0.045)] md:p-8 lg:scroll-mt-[112px] ${getCardSurface(isBeige)}`}
+              className={`scroll-mt-[148px] overflow-hidden p-5 md:p-8 lg:scroll-mt-[112px] ${getCardSurface(anchorId)}`}
             >
               {block.title?.trim() && (
                 <h3 className="mb-5 text-[19px] font-bold leading-[1.3] tracking-[-0.01em] text-[#111111] md:text-[22px]">
@@ -792,17 +789,12 @@ export function ServiceContentBlocks({
         if (block.type === "image") {
           const imgUrl = buildCdnUrl(block.image);
           if (!imgUrl && blockMedia.total === 0) return null;
-          const isBeige = cardCounter % 2 === 1;
           cardCounter += 1;
           return (
             <figure
               key={key}
               id={anchorId}
-              className={`scroll-mt-[148px] group overflow-hidden rounded-[24px] p-3 shadow-[0_18px_48px_rgba(15,23,42,0.07)] lg:scroll-mt-[112px] ${
-                isBeige
-                  ? "border border-[#E8DCCE] bg-[#F7EFE6]"
-                  : "border border-black/[0.07] bg-gradient-to-b from-white to-[#f7f7f9]"
-              }`}
+              className={`scroll-mt-[148px] group overflow-hidden p-3 lg:scroll-mt-[112px] ${getCardSurface(anchorId)}`}
             >
               {imgUrl && (
                 <div className="overflow-hidden rounded-[16px] bg-[#f4f5f7]">
@@ -836,13 +828,12 @@ export function ServiceContentBlocks({
         /* ── 6. YOUTUBE VIDEO / SHORTS BLOCK ──────────────────────────── */
         if (block.type === "video" || block.type === "shorts") {
           if (blockMedia.total === 0) return null;
-          const isBeige = cardCounter % 2 === 1;
           cardCounter += 1;
           return (
             <div
               key={key}
               id={anchorId}
-              className={`scroll-mt-[148px] rounded-[22px] px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm md:px-9 md:py-8 lg:scroll-mt-[112px] ${getCardSurface(isBeige)}`}
+              className={`scroll-mt-[148px] px-6 py-7 md:px-9 md:py-8 lg:scroll-mt-[112px] ${getCardSurface(anchorId)}`}
             >
               {block.title?.trim() && (
                 <h3 className="mb-5 text-[20px] font-bold leading-[1.3] tracking-[-0.015em] text-[#111111] md:text-[23px]">
@@ -883,68 +874,42 @@ export function ServiceContentBlocks({
   return (
     <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-2 md:px-10 md:pb-24">
       {showSidebar ? (
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[265px_1fr] lg:gap-12">
-          {/* Left Sticky Sidebar Navigation (Flush mobile sticky tab bar + desktop vertical rail) */}
-          <aside className="sticky top-[70px] z-30 -mx-6 border-b border-black/[0.08] bg-white px-4 pb-2.5 pt-2.5 shadow-[0_8px_24px_rgba(17,17,17,0.06)] md:top-[88px] md:-mx-10 md:px-10 lg:top-[110px] lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
-            <div className="lg:rounded-[18px] lg:border lg:border-black/[0.06] lg:bg-white/85 lg:p-4 lg:shadow-[0_8px_28px_rgba(15,23,42,0.04)] lg:backdrop-blur-md">
-              {/* Mobile active section counter */}
-              <div className="mb-2 flex items-center justify-between px-0.5 lg:hidden">
-                <span className="text-[10.5px] font-semibold tracking-[0.08em] text-[#858792] uppercase">
-                  On This Page
-                </span>
-                <span className="rounded-full bg-[#f5f4f1] px-2.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-[#111111]">
-                  {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                  {String(navItems.length).padStart(2, "0")}
-                </span>
-              </div>
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[220px_1fr] xl:gap-16">
+          {/* Sticky left index matching Case Study detail page */}
+          <aside className="sticky top-[70px] z-30 -mx-6 bg-white px-4 pb-2 pt-2 shadow-[0_6px_18px_rgba(17,17,17,0.04)] md:top-[88px] md:-mx-10 md:px-10 lg:top-[104px] lg:mx-0 lg:self-start lg:bg-transparent lg:p-0 lg:shadow-none">
+            <div className="relative">
+              <nav
+                ref={navScrollRef}
+                aria-label="Service sections"
+                className="flex gap-2 overflow-x-auto pb-1 pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0 lg:overflow-visible lg:border-l lg:border-black/[0.08] lg:pb-0 lg:pr-0"
+              >
+                {navItems.map((item) => {
+                  const active = item.id === activeId;
+                  return (
+                    <button
+                      key={item.id}
+                      ref={(el) => {
+                        navBtnRefs.current[item.id] = el;
+                      }}
+                      type="button"
+                      onClick={() => scrollToSection(item.id)}
+                      className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-4 py-2 text-left text-[13px] transition-colors lg:relative lg:-ml-px lg:shrink lg:whitespace-normal lg:rounded-none lg:border-0 lg:border-l-2 lg:bg-transparent lg:py-2.5 lg:pl-4 lg:pr-0 lg:text-[13.5px] lg:leading-[1.4] ${
+                        active
+                          ? "border-[#111218] bg-[#111218] font-medium text-white lg:border-[#111218] lg:bg-transparent lg:font-semibold lg:text-[#111218]"
+                          : "border-black/[0.1] bg-white text-[#6f6f6f] hover:text-[#111218] lg:border-transparent lg:bg-transparent lg:font-normal lg:text-[#6f6f6f] lg:hover:text-[#111218]"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </nav>
 
-              <p className="mb-3 hidden px-2.5 text-[11px] font-semibold tracking-[0.1em] text-[#888888] uppercase lg:block">
-                On This Page
-              </p>
-
-              <div className="relative">
-                <nav
-                  ref={navScrollRef}
-                  aria-label="Service sections"
-                  className="flex gap-2 overflow-x-auto pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pr-0"
-                >
-                  {navItems.map((item, idx) => {
-                    const active = item.id === activeId;
-                    return (
-                      <button
-                        key={item.id}
-                        ref={(el) => {
-                          navBtnRefs.current[item.id] = el;
-                        }}
-                        type="button"
-                        onClick={() => scrollToSection(item.id)}
-                        className={`flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-left text-[12.5px] transition-all lg:w-full lg:min-w-0 lg:shrink lg:gap-2.5 lg:rounded-none lg:border-l-2 lg:px-3.5 lg:py-2.5 lg:text-[13.5px] lg:whitespace-normal ${
-                          active
-                            ? "bg-[#111111] font-semibold text-white shadow-[0_4px_12px_rgba(0,0,0,0.14)] lg:border-[#111111] lg:bg-[#111111]/[0.04] lg:text-[#111111] lg:shadow-none"
-                            : "border border-black/[0.09] bg-[#f7f6f3] font-medium text-[#5c5f66] hover:border-black/20 hover:text-[#111111] lg:border-0 lg:border-l lg:border-black/[0.08] lg:bg-transparent lg:hover:bg-black/[0.02]"
-                        }`}
-                      >
-                        <span
-                          className={`shrink-0 text-[10.5px] font-bold tabular-nums ${
-                            active
-                              ? "text-white/80 lg:text-[#111111]"
-                              : "text-[#9ca3af]"
-                          }`}
-                        >
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <span className="min-w-0 break-words leading-[1.35]">{item.label}</span>
-                      </button>
-                    );
-                  })}
-                </nav>
-
-                {/* Right-edge scroll cue fade on mobile */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent lg:hidden"
-                />
-              </div>
+              {/* Right-edge scroll cue fade on mobile */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent lg:hidden"
+              />
             </div>
 
             {/* Subtle reading progress bar along bottom edge on mobile */}
@@ -953,7 +918,7 @@ export function ServiceContentBlocks({
               className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-black/[0.05] lg:hidden"
             >
               <div
-                className="h-full bg-[#111111] transition-all duration-300 ease-out"
+                className="h-full bg-[#111218] transition-all duration-300 ease-out"
                 style={{ width: `${progressPct}%` }}
               />
             </div>

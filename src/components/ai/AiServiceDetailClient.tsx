@@ -69,6 +69,8 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
     process: null,
     industries: null,
   });
+  const navScrollRef = useRef<HTMLElement>(null);
+  const navBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const solutionsList = useMemo(
     () =>
@@ -183,6 +185,21 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
     };
   }, [sidebarItems]);
 
+  // Auto-center the active pill in the horizontal mobile tab bar whenever activeNav changes
+  useEffect(() => {
+    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
+    const navEl = navScrollRef.current;
+    const activeBtn = navBtnRefs.current[activeNav];
+    if (!navEl || !activeBtn) return;
+
+    const targetLeft =
+      activeBtn.offsetLeft - navEl.clientWidth / 2 + activeBtn.clientWidth / 2;
+    navEl.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: "smooth",
+    });
+  }, [activeNav]);
+
   const scrollToSection = (id: NavSectionId) => {
     setActiveNav(id);
     sectionRefs.current[id]?.scrollIntoView({
@@ -269,34 +286,59 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
         </div>
       </section>
 
-      {/* 2. Sticky Sidebar + Stacked Content Sections */}
+      {/* 2. Sticky Sidebar + Stacked Content Sections (matching Case Study & Sub-Service Detail) */}
       {sidebarItems.length > 0 && (
         <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 pt-2 md:px-10 md:pb-24">
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[240px_1fr] lg:gap-12">
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[220px_1fr] xl:gap-16">
             {/* Left Sticky Navigation */}
-            <aside className="lg:sticky lg:top-[110px]">
-              <nav
-                aria-label="AI service sections"
-                className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0 lg:overflow-visible lg:pb-0"
+            <aside className="sticky top-[70px] z-30 -mx-6 bg-white px-4 pb-2 pt-2 shadow-[0_6px_18px_rgba(17,17,17,0.04)] md:top-[88px] md:-mx-10 md:px-10 lg:top-[104px] lg:mx-0 lg:self-start lg:bg-transparent lg:p-0 lg:shadow-none">
+              <div className="relative">
+                <nav
+                  ref={navScrollRef}
+                  aria-label="AI service sections"
+                  className="flex gap-2 overflow-x-auto pb-1 pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0 lg:overflow-visible lg:border-l lg:border-black/[0.08] lg:pb-0 lg:pr-0"
+                >
+                  {sidebarItems.map((item) => {
+                    const active = activeNav === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        ref={(el) => {
+                          navBtnRefs.current[item.id] = el;
+                        }}
+                        type="button"
+                        onClick={() => scrollToSection(item.id)}
+                        className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-4 py-2 text-left text-[13px] transition-colors lg:relative lg:-ml-px lg:shrink lg:whitespace-normal lg:rounded-none lg:border-0 lg:border-l-2 lg:bg-transparent lg:py-2.5 lg:pl-4 lg:pr-0 lg:text-[13.5px] lg:leading-[1.4] ${
+                          active
+                            ? "border-[#111218] bg-[#111218] font-medium text-white lg:border-[#111218] lg:bg-transparent lg:font-semibold lg:text-[#111218]"
+                            : "border-black/[0.1] bg-white text-[#6f6f6f] hover:text-[#111218] lg:border-transparent lg:bg-transparent lg:font-normal lg:text-[#6f6f6f] lg:hover:text-[#111218]"
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                {/* Right-edge scroll cue fade on mobile */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent lg:hidden"
+                />
+              </div>
+
+              {/* Subtle reading progress bar along bottom edge on mobile */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-black/[0.05] lg:hidden"
               >
-                {sidebarItems.map((item) => {
-                  const active = activeNav === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => scrollToSection(item.id)}
-                      className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-left text-[13.5px] transition-all lg:rounded-none lg:border-l-2 lg:px-4 lg:py-2.5 lg:whitespace-normal ${
-                        active
-                          ? "bg-[#111111] font-semibold text-white lg:border-[#111111] lg:bg-transparent lg:text-[#111111]"
-                          : "border border-black/10 bg-white/80 font-medium text-[#6f6f6f] hover:text-[#111111] lg:border-0 lg:border-l lg:border-black/[0.08] lg:bg-transparent"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </nav>
+                <div
+                  className="h-full bg-[#111218] transition-all duration-300 ease-out"
+                  style={{
+                    width: `${Math.round(((Math.max(0, sidebarItems.findIndex((s) => s.id === activeNav)) + 1) / sidebarItems.length) * 100)}%`,
+                  }}
+                />
+              </div>
             </aside>
 
             {/* Right Stacked Sections */}
@@ -308,7 +350,7 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
                   ref={(el) => {
                     sectionRefs.current["services-solutions"] = el;
                   }}
-                  className="scroll-mt-[110px]"
+                  className="scroll-mt-[148px] lg:scroll-mt-[110px]"
                 >
                   <h2 className="mb-4 text-[22px] font-bold tracking-[-0.015em] text-[#111111] md:text-[24px]">
                     {service.solutionsHeading?.trim() ||
@@ -385,7 +427,7 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
                   ref={(el) => {
                     sectionRefs.current["tech-stack"] = el;
                   }}
-                  className="scroll-mt-[110px]"
+                  className="scroll-mt-[148px] lg:scroll-mt-[110px]"
                 >
                   <h2 className="mb-4 text-[22px] font-bold tracking-[-0.015em] text-[#111111] md:text-[24px]">
                     {service.techStackHeading?.trim() || "AI Tech stack"}
@@ -442,7 +484,7 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
                   ref={(el) => {
                     sectionRefs.current["process"] = el;
                   }}
-                  className="scroll-mt-[110px]"
+                  className="scroll-mt-[148px] lg:scroll-mt-[110px]"
                 >
                   <h2 className="mb-5 text-[22px] font-bold tracking-[-0.015em] text-[#111111] md:text-[26px]">
                     {service.processHeading?.trim() || "Our Process"}
@@ -568,7 +610,7 @@ export function AiServiceDetailClient({ slug }: { slug: string }) {
                   ref={(el) => {
                     sectionRefs.current["industries"] = el;
                   }}
-                  className="scroll-mt-[110px]"
+                  className="scroll-mt-[148px] lg:scroll-mt-[110px]"
                 >
                   <h2 className="mb-4 text-[22px] font-bold tracking-[-0.015em] text-[#111111] md:text-[24px]">
                     {service.industriesHeading?.trim() || "Industries We Serve"}

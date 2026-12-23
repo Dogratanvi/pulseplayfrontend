@@ -92,6 +92,8 @@ export function ProductDetailClient({ slug }: { slug: string }) {
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const navScrollRef = useRef<HTMLElement>(null);
+  const navBtnRefs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   const cards = useMemo(
     () =>
@@ -138,6 +140,21 @@ export function ProductDetailClient({ slug }: { slug: string }) {
       observers.forEach((o) => o.disconnect());
     };
   }, [cards]);
+
+  // Auto-center the active pill in the horizontal mobile tab bar whenever activeCardIndex changes
+  useEffect(() => {
+    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
+    const navEl = navScrollRef.current;
+    const activeBtn = navBtnRefs.current[activeCardIndex];
+    if (!navEl || !activeBtn) return;
+
+    const targetLeft =
+      activeBtn.offsetLeft - navEl.clientWidth / 2 + activeBtn.clientWidth / 2;
+    navEl.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: "smooth",
+    });
+  }, [activeCardIndex]);
 
   const scrollToCard = (idx: number) => {
     setActiveCardIndex(idx);
@@ -410,19 +427,17 @@ export function ProductDetailClient({ slug }: { slug: string }) {
         )}
       </section>
 
-      {/* 2. Sticky Left Tabs + Alternating White/Beige Cards (Matches Sub-Service Detail Design) */}
+      {/* 2. Sticky Left Tabs + Scroll-Spy Cards (Matches Case Study & Sub-Service Detail Design) */}
       {showCards && (
         <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-20 pt-4 md:px-10 md:pb-24">
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[265px_1fr] lg:gap-12">
-            {/* Left Sticky Sidebar Card */}
-            <aside className="sticky top-[70px] z-30 -mx-6 border-b border-black/[0.08] bg-white px-4 pb-2.5 pt-2.5 shadow-[0_8px_24px_rgba(17,17,17,0.06)] md:top-[88px] md:-mx-10 md:px-10 lg:top-[110px] lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
-              <div className="lg:rounded-[18px] lg:border lg:border-black/[0.06] lg:bg-white/85 lg:p-4 lg:shadow-[0_8px_28px_rgba(15,23,42,0.04)] lg:backdrop-blur-md">
-                <p className="mb-3 hidden px-2.5 text-[11px] font-semibold tracking-[0.1em] text-[#888888] uppercase lg:block">
-                  {sidebarHeading}
-                </p>
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[220px_1fr] xl:gap-16">
+            {/* Left Sticky Navigation matching Case Study Detail page */}
+            <aside className="sticky top-[70px] z-30 -mx-6 bg-white px-4 pb-2 pt-2 shadow-[0_6px_18px_rgba(17,17,17,0.04)] md:top-[88px] md:-mx-10 md:px-10 lg:top-[104px] lg:mx-0 lg:self-start lg:bg-transparent lg:p-0 lg:shadow-none">
+              <div className="relative">
                 <nav
+                  ref={navScrollRef}
                   aria-label="Product sections"
-                  className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pb-0"
+                  className="flex gap-2 overflow-x-auto pb-1 pr-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-col lg:gap-0 lg:overflow-visible lg:border-l lg:border-black/[0.08] lg:pb-0 lg:pr-0"
                 >
                   {cards.map((card, idx) => {
                     const label = card.title?.trim() || `Section ${idx + 1}`;
@@ -430,40 +445,51 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                     return (
                       <button
                         key={`${label}-${idx}`}
+                        ref={(el) => {
+                          navBtnRefs.current[idx] = el;
+                        }}
                         type="button"
                         onClick={() => scrollToCard(idx)}
-                        className={`flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-left text-[12.5px] transition-all lg:w-full lg:min-w-0 lg:shrink lg:gap-2.5 lg:rounded-none lg:border-l-2 lg:px-3.5 lg:py-2.5 lg:text-[13.5px] lg:whitespace-normal ${
+                        className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-4 py-2 text-left text-[13px] transition-colors lg:relative lg:-ml-px lg:shrink lg:whitespace-normal lg:rounded-none lg:border-0 lg:border-l-2 lg:bg-transparent lg:py-2.5 lg:pl-4 lg:pr-0 lg:text-[13.5px] lg:leading-[1.4] ${
                           active
-                            ? "bg-[#111111] font-semibold text-white shadow-[0_4px_12px_rgba(0,0,0,0.14)] lg:border-[#111111] lg:bg-[#111111]/[0.04] lg:text-[#111111] lg:shadow-none"
-                            : "border border-black/[0.09] bg-[#f7f6f3] font-medium text-[#5c5f66] hover:border-black/20 hover:text-[#111111] lg:border-0 lg:border-l lg:border-black/[0.08] lg:bg-transparent lg:hover:bg-black/[0.02]"
+                            ? "border-[#111218] bg-[#111218] font-medium text-white lg:border-[#111218] lg:bg-transparent lg:font-semibold lg:text-[#111218]"
+                            : "border-black/[0.1] bg-white text-[#6f6f6f] hover:text-[#111218] lg:border-transparent lg:bg-transparent lg:font-normal lg:text-[#6f6f6f] lg:hover:text-[#111218]"
                         }`}
                       >
-                        <span
-                          className={`shrink-0 text-[10.5px] font-bold tabular-nums ${
-                            active
-                              ? "text-white/80 lg:text-[#111111]"
-                              : "text-[#9ca3af]"
-                          }`}
-                        >
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <span className="min-w-0 break-words leading-[1.35]">
-                          {label}
-                        </span>
+                        {label}
                       </button>
                     );
                   })}
                 </nav>
+
+                {/* Right-edge scroll cue fade on mobile */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent lg:hidden"
+                />
+              </div>
+
+              {/* Subtle reading progress bar along bottom edge on mobile */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-black/[0.05] lg:hidden"
+              >
+                <div
+                  className="h-full bg-[#111218] transition-all duration-300 ease-out"
+                  style={{
+                    width: `${Math.round(((activeCardIndex + 1) / cards.length) * 100)}%`,
+                  }}
+                />
               </div>
             </aside>
 
-            {/* Right Stacked Cards — alternating White & Warm Beige */}
+            {/* Right Stacked Cards — clean white cards with scroll-spy focus */}
             <div className="flex flex-col gap-6 md:gap-8">
               {cards.map((card, idx) => {
                 const cardTags = (card.tags ?? [])
                   .map((t) => t?.trim())
                   .filter((t): t is string => Boolean(t));
-                const isBeige = idx % 2 === 1;
+                const isActiveCard = idx === activeCardIndex;
 
                 return (
                   <div
@@ -471,10 +497,10 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                     ref={(el) => {
                       cardRefs.current[idx] = el;
                     }}
-                    className={`rounded-[22px] px-6 py-7 shadow-[0_8px_30px_rgba(15,23,42,0.035)] backdrop-blur-sm transition-all duration-300 md:px-9 md:py-8 ${
-                      isBeige
-                        ? "border border-[#E8DCCE] bg-[#F7EFE6]"
-                        : "border border-black/[0.06] bg-white/95"
+                    className={`scroll-mt-[148px] lg:scroll-mt-28 origin-center rounded-[20px] bg-white px-6 py-7 transition-all duration-500 ease-out will-change-transform md:px-9 md:py-8 ${
+                      isActiveCard
+                        ? "scale-[1.02] opacity-100 shadow-[0_14px_40px_rgba(17,18,24,0.08)]"
+                        : "scale-[0.98] opacity-75 shadow-[0_2px_12px_rgba(0,0,0,0.02)]"
                     }`}
                   >
                     {card.title && (

@@ -30,14 +30,16 @@ export function HomeFaqSection({
 
 export function BuildForAiEraContactSection({
   id = "contact",
+  sectionClassName = "bg-white py-[64px] xl:py-[96px]",
 }: {
   id?: string;
+  sectionClassName?: string;
 }) {
   return (
     <section
       id={id}
       aria-labelledby="contact-heading"
-      className="relative z-10 w-full bg-white py-[64px] xl:py-[96px]"
+      className={`relative z-10 w-full ${sectionClassName}`}
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-10">
         <div className="relative overflow-hidden rounded-[28px] border border-black/[0.05] bg-gradient-to-br from-[#f3effd] via-[#f9f6fb] to-[#fdf1e6] px-6 py-10 sm:p-10 lg:p-14">

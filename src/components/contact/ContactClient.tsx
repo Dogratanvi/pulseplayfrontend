@@ -16,7 +16,7 @@ export function ContactClient() {
       {/* Page Hero */}
       <section
         aria-labelledby="contact-page-heading"
-        className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pt-14 text-center md:px-10 md:pt-20"
+        className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-center px-6 pb-8 pt-14 text-center md:px-10 md:pb-12 md:pt-20"
       >
         <Reveal
           variant="up"
@@ -41,7 +41,10 @@ export function ContactClient() {
       </section>
 
       {/* Same Two-Column Pastel Contact Card as Home Page */}
-      <BuildForAiEraContactSection id="contact-form" />
+      <BuildForAiEraContactSection
+        id="contact-form"
+        sectionClassName="bg-transparent pb-10 pt-2 md:pb-12 md:pt-4"
+      />
 
       {/* Contact Us Info Bar */}
       <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 md:px-10 md:pb-20">

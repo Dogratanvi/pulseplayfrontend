@@ -321,7 +321,7 @@ export function VerticalWorkTicker({
     );
   }
 
-  const durations = [28, 34, 30];
+  const durations = [180, 210, 195];
 
   return (
     <>
