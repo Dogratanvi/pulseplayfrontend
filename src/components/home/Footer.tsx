@@ -42,7 +42,7 @@ const RESOURCES_SECTION: FooterSection = {
   title: "Resources",
   items: [
     { label: "Blog", href: "/blogs" },
-    { label: "Case Studies", href: "/case-studies" },
+    { label: "Customers", href: "/case-studies" },
     { label: "Podcast", href: "/podcast" },
     { label: "Events", href: "/events" },
     { label: "Testimonials", href: "/testimonials" },

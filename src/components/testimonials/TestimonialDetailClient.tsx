@@ -81,8 +81,9 @@ export function TestimonialDetailClient({ slug }: { slug: string }) {
   const directVideoSrc = rawVideoUrl && !ytId ? buildCdnUrl(rawVideoUrl) : "";
   const hasVideo = Boolean(ytId || directVideoSrc);
   const posterSrc =
-    avatar ||
-    (ytId ? `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg` : "");
+    (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "") ||
+    avatar;
+  const isYoutubePoster = Boolean(ytId);
 
   return (
     <div className="relative w-full overflow-x-clip bg-white">
@@ -131,10 +132,10 @@ export function TestimonialDetailClient({ slug }: { slug: string }) {
         {/* Video Testimonial Player */}
         {hasVideo && (
           <div
-            className={`mt-8 overflow-hidden rounded-[20px] border border-black/[0.07] bg-[#111218] shadow-[0_20px_50px_rgba(0,0,0,0.1)] ${
+            className={`mt-8 overflow-hidden rounded-[20px] border border-black/[0.07] bg-[#111218] shadow-[0_16px_40px_rgba(0,0,0,0.1)] ${
               /\/shorts\//i.test(rawVideoUrl)
-                ? "mx-auto max-w-[380px]"
-                : "w-full"
+                ? "mx-auto max-w-[340px]"
+                : "mx-auto max-w-[760px]"
             }`}
           >
             <div
@@ -173,7 +174,11 @@ export function TestimonialDetailClient({ slug }: { slug: string }) {
                     <img
                       src={posterSrc}
                       alt={name}
-                      className="absolute inset-0 size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                      className={`absolute inset-0 size-full transition-transform duration-500 group-hover:scale-[1.03] ${
+                        isYoutubePoster
+                          ? "object-cover object-center"
+                          : "object-contain bg-[#111218]"
+                      }`}
                     />
                   ) : (
                     <div className="absolute inset-0 size-full bg-[#1c1d1f]" />

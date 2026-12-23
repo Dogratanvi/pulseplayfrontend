@@ -202,6 +202,26 @@ export function Header() {
             className="hidden h-[46px] items-center gap-[6px] rounded-full border border-black/[0.04] bg-[rgba(241,241,241,0.65)] p-[5px] md:flex lg:gap-[10px] lg:px-[8px]"
           >
             {TOP_NAV_ITEMS.map((item) => {
+              if (item.isDirectLink) {
+                return (
+                  <div
+                    key={item.key}
+                    className="relative flex items-center"
+                    onMouseEnter={() => {
+                      clearCloseTimer();
+                      setActiveMenu(null);
+                    }}
+                  >
+                    <Link
+                      href={item.href}
+                      onClick={closeAll}
+                      className="group relative inline-flex h-[36px] cursor-pointer items-center whitespace-nowrap rounded-full px-3.5 text-[14px] font-semibold leading-[24px] tracking-[0.4px] text-[#2b2b2b] transition-colors hover:bg-white hover:text-[#111111] hover:shadow-[0_2px_8px_-2px_rgba(0,0,0,0.08)] lg:px-4 lg:text-[15.5px] lg:tracking-[0.45px]"
+                    >
+                      <span>{item.label}</span>
+                    </Link>
+                  </div>
+                );
+              }
               const isActive = activeMenu === item.key;
               return (
                 <div
@@ -301,7 +321,7 @@ export function Header() {
           open={activeMenu === "ai"}
           items={aiMenuItems}
           loading={loadingAi}
-          onMouseEnter={() => openMenu("ai")}
+          onMouseEnter={clearCloseTimer}
           onMouseLeave={scheduleClose}
           onClose={() => setActiveMenu(null)}
         />
@@ -309,7 +329,7 @@ export function Header() {
           open={activeMenu === "services"}
           categories={serviceCategories}
           loading={loadingServices}
-          onMouseEnter={() => openMenu("services")}
+          onMouseEnter={clearCloseTimer}
           onMouseLeave={scheduleClose}
           onClose={() => setActiveMenu(null)}
         />
@@ -317,7 +337,7 @@ export function Header() {
           open={activeMenu === "products"}
           products={products}
           loading={loadingProducts}
-          onMouseEnter={() => openMenu("products")}
+          onMouseEnter={clearCloseTimer}
           onMouseLeave={scheduleClose}
           onClose={() => setActiveMenu(null)}
         />

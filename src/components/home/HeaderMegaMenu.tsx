@@ -937,6 +937,29 @@ export function MobileNavDrawer({
             className="mx-auto flex max-w-lg flex-col divide-y divide-black/[0.06]"
           >
             {TOP_NAV_ITEMS.map((nav, idx) => {
+              if (nav.isDirectLink) {
+                return (
+                  <motion.div
+                    key={nav.key}
+                    initial={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+                    animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.26,
+                      delay: reduceMotion ? 0 : idx * 0.045,
+                      ease: SMOOTH_EASE,
+                    }}
+                    className="py-1"
+                  >
+                    <Link
+                      href={nav.href}
+                      onClick={onClose}
+                      className="flex w-full items-center justify-between py-3 text-left text-[16px] font-semibold text-[#111111]"
+                    >
+                      <span>{nav.label}</span>
+                    </Link>
+                  </motion.div>
+                );
+              }
               const isOpen = openSection === nav.key;
               return (
                 <motion.div

@@ -6,18 +6,20 @@ import type {
   ServiceItemData,
 } from "@/apollo/queries";
 
-export type NavMenuKey = "ai" | "services" | "products" | "about" | "resources";
+export type NavMenuKey = "ai" | "services" | "products" | "customers" | "about" | "resources";
 
 export interface TopNavItem {
   key: NavMenuKey;
   label: string;
   href: string;
+  isDirectLink?: boolean;
 }
 
 export const TOP_NAV_ITEMS: TopNavItem[] = [
   { key: "ai", label: "AI", href: "/ai" },
   { key: "services", label: "Services", href: "/services" },
   { key: "products", label: "Products", href: "/products" },
+  { key: "customers", label: "Customers", href: "/case-studies", isDirectLink: true },
   { key: "about", label: "About Us", href: "/about" },
   { key: "resources", label: "Resources", href: "/blogs" },
 ];
@@ -90,7 +92,6 @@ export const ABOUT_MENU_ITEMS: SimpleMenuItem[] = [
 
 export const RESOURCE_MENU_ITEMS: SimpleMenuItem[] = [
   { label: "Blog", href: "/blogs" },
-  { label: "Case Studies", href: "/case-studies" },
   { label: "Podcast", href: "/podcast" },
   { label: "Events", href: "/events" },
   { label: "Testimonials", href: "/testimonials" },

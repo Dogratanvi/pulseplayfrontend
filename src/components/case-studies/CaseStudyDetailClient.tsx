@@ -11,6 +11,7 @@ import { ActionPill } from "@/components/home/ActionPill";
 import { Team3DCard } from "@/components/team/TeamListingClient";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { FaArrowRight } from "@/components/shared/FaArrow";
+import { VerticalWorkTicker } from "@/components/case-studies/VerticalWorkTicker";
 import { getClientIndustries } from "@/lib/caseStudies";
 import { buildCdnUrl, extractYouTubeId, stripHtml } from "@/lib/media";
 
@@ -32,7 +33,22 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
     () => new Set()
   );
   const [isTestimonialPlaying, setIsTestimonialPlaying] = useState(false);
+  const [testimonialModalOpen, setTestimonialModalOpen] = useState(false);
   const [relatedPage, setRelatedPage] = useState(0);
+
+  useEffect(() => {
+    if (!testimonialModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setTestimonialModalOpen(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [testimonialModalOpen]);
 
   const client = data?.getSingleClientsBySlug ?? null;
 
@@ -266,7 +282,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
     }[],
     keyPrefix: string
   ) => (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
       {items.map((item, idx) => {
         const videoKey = `${keyPrefix}-${idx}`;
         const ytId =
@@ -438,12 +454,12 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
               aria-hidden="true"
               className="pointer-events-none absolute size-[340px] rounded-full bg-gradient-to-tr from-[#dff2ea]/70 via-[#eef5fb]/60 to-[#f7efe7]/70 blur-3xl"
             />
-            <div className="relative z-10 flex w-full max-w-[440px] items-center justify-center overflow-hidden rounded-[24px]">
+            <div className="relative z-10 flex w-full max-w-[440px] items-center justify-center">
               {heroShowcaseImg ? (
                 <img
                   src={heroShowcaseImg}
                   alt={`${client.projectName} feature image`}
-                  className="max-h-[420px] w-full rounded-[24px] object-contain"
+                  className="h-auto max-h-[420px] w-auto max-w-full rounded-[24px] object-contain"
                 />
               ) : (
                 <span className="text-[24px] font-bold text-[#111111]">
@@ -556,7 +572,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
               </aside>
             )}
 
-            <div className="flex min-w-0 flex-col divide-y divide-black/[0.08]">
+            <div className="flex min-w-0 flex-col gap-6 md:gap-8">
               {servicesImpactList.map((item, idx) => {
                 const serviceSections = item.sections ?? [];
                 const serviceMedia = (item.sliderMedia ?? [])
@@ -572,12 +588,16 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                     caption: m.caption?.trim() || "",
                   }));
 
+                const isActiveCard = activeServiceIdx === idx;
+
                 return (
                   <div
                     key={`${item.title}-${idx}`}
                     id={`service-impact-${idx}`}
-                    className={`scroll-mt-28 ${
-                      idx === 0 ? "pb-12" : "py-12"
+                    className={`scroll-mt-28 origin-center rounded-[20px] border bg-white p-6 transition-all duration-500 ease-out will-change-transform md:p-8 ${
+                      isActiveCard
+                        ? "scale-[1.02] border-black/[0.12] opacity-100 shadow-[0_14px_40px_rgba(17,18,24,0.08)]"
+                        : "scale-[0.98] border-black/[0.05] opacity-75 shadow-[0_2px_12px_rgba(0,0,0,0.02)]"
                     }`}
                   >
                     {/* Service Section Header */}
@@ -622,7 +642,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
 
                     {/* Single Horizontal Rounded Metrics Bar */}
                     {item.metrics && item.metrics.length > 0 && (
-                      <div className="grid grid-cols-1 gap-6 rounded-[16px] border border-black/[0.08] bg-white px-7 py-6 shadow-[0_4px_16px_rgba(0,0,0,0.02)] sm:grid-cols-3">
+                      <div className="grid grid-cols-1 gap-6 rounded-[16px] border border-black/[0.06] bg-[#fafafa] px-7 py-6 sm:grid-cols-3">
                         {item.metrics.map((metric, mIdx) => {
                           const { main, suffix } = splitMetricValue(
                             metric.value
@@ -720,20 +740,56 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
           )}
 
           {socialItems.length > 0 && (
-            <section className="mx-auto max-w-[1440px] px-6 pb-20 md:px-10">
-              <div className="mb-8 text-center">
-                <h2 className="text-[30px] font-bold text-[#111111] md:text-[36px]">
-                  {client.social?.heading?.trim() || (
-                    <>
-                      Ideas Into Action,{" "}
-                      <span className="font-serif-italic font-normal">
-                        Impact Into Evidence.
+            <section className="relative z-10 w-full bg-[#fdf6ef] py-16 md:py-24">
+              <div className="mx-auto max-w-[1440px] px-6 md:px-10">
+              <div className="mb-10 text-center">
+                <h2 className="text-[#111111]">
+                  {(() => {
+                    const customHeading = client.social?.heading?.trim();
+                    if (!customHeading) {
+                      return (
+                        <>
+                          <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
+                            Ideas Into Action,
+                          </span>
+                          <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+                            Impact Into Evidence.
+                          </span>
+                        </>
+                      );
+                    }
+                    const words = customHeading.split(/\s+/);
+                    if (words.length >= 2) {
+                      const accent = words.pop();
+                      return (
+                        <>
+                          <span className="text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
+                            {words.join(" ")}{" "}
+                          </span>
+                          <span className="font-serif-italic text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
+                            {accent}
+                          </span>
+                        </>
+                      );
+                    }
+                    return (
+                      <span className="text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
+                        {customHeading}
                       </span>
-                    </>
-                  )}
+                    );
+                  })()}
                 </h2>
+                {client.social?.subHeading?.trim() && (
+                  <p className="mx-auto mt-3 max-w-[680px] text-[15px] leading-[24px] text-[#6f6f6f] md:text-[16px]">
+                    {client.social.subHeading.trim()}
+                  </p>
+                )}
               </div>
-              {renderMediaGrid(socialItems, "legacy-social")}
+              <VerticalWorkTicker
+                items={socialItems}
+                projectName={client.projectName || "Case Study"}
+              />
+              </div>
             </section>
           )}
         </>
@@ -775,10 +831,12 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
 
               return (
                 <div
-                  className={`relative mx-auto w-full overflow-hidden rounded-[18px] bg-black ${
+                  className={`relative mx-auto w-full overflow-hidden rounded-[18px] ${
+                    ytId || isTestimonialPlaying ? "bg-black" : "bg-white"
+                  } ${
                     isShort || ytId
                       ? "aspect-[9/15] max-w-[290px] sm:max-w-[310px]"
-                      : "aspect-[4/3]"
+                      : "aspect-[4/4.2]"
                   }`}
                 >
                   {isTestimonialPlaying && client.test.youtubeUrl ? (
@@ -817,7 +875,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                               e.currentTarget.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
                             }
                           }}
-                          className="size-full object-cover object-center"
+                          className="size-full object-cover object-top"
                         />
                       ) : (
                         <div className="flex size-full items-center justify-center bg-white text-[14px] text-[#888888]">
@@ -843,28 +901,98 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
               );
             })()}
 
-            <div className="flex flex-col justify-between gap-6">
-              <p className="font-serif-italic text-[20px] leading-[1.45] text-[#111111] md:text-[24px]">
-                {stripHtml(client.test.testimonialDescription)}
-              </p>
+            {(() => {
+              const fullQuote = stripHtml(client.test.testimonialDescription);
+              const needsReadMore = fullQuote.length > 220;
+              return (
+                <div className="flex flex-col justify-between gap-6">
+                  <div>
+                    <p className="line-clamp-5 text-[15.5px] font-normal leading-[27px] text-[#4b4e54] md:text-[16.5px] md:leading-[28px]">
+                      {fullQuote}
+                    </p>
+                    {needsReadMore && (
+                      <button
+                        type="button"
+                        onClick={() => setTestimonialModalOpen(true)}
+                        className="mt-3 inline-flex cursor-pointer items-center gap-1.5 text-[13.5px] font-semibold text-[#111111] underline decoration-black/35 underline-offset-4 transition-colors hover:decoration-[#111111]"
+                      >
+                        Read more
+                      </button>
+                    )}
+                  </div>
 
-              <div>
-                {client.test.testimonialName && (
-                  <p className="text-[14px] font-semibold text-[#111111]">
-                    {client.test.testimonialName}
-                  </p>
-                )}
-                {client.test.testimoniaDesignation && (
-                  <p className="text-[12px] text-[#6f6f6f]">
-                    {stripHtml(client.test.testimoniaDesignation)}
-                  </p>
-                )}
-                <p className="text-[12px] text-[#6f6f6f]">
-                  {client.projectName}
+                  <div>
+                    {client.test.testimonialName && (
+                      <p className="text-[14px] font-semibold text-[#111111]">
+                        {client.test.testimonialName}
+                      </p>
+                    )}
+                    {client.test.testimoniaDesignation && (
+                      <p className="text-[12px] text-[#6f6f6f]">
+                        {stripHtml(client.test.testimoniaDesignation)}
+                      </p>
+                    )}
+                    <p className="text-[12px] text-[#6f6f6f]">
+                      {client.projectName}
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+
+          {testimonialModalOpen && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Client testimonial"
+              onClick={() => setTestimonialModalOpen(false)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="relative max-h-[85vh] w-full max-w-[680px] overflow-y-auto rounded-[24px] bg-white p-7 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.3)] md:p-9"
+              >
+                <button
+                  type="button"
+                  onClick={() => setTestimonialModalOpen(false)}
+                  aria-label="Close testimonial"
+                  className="absolute right-5 top-5 flex size-9 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-[#f6f6f8] text-[#111111] transition hover:bg-[#111111] hover:text-white"
+                >
+                  ✕
+                </button>
+
+                <p className="pr-8 text-[15.5px] font-normal leading-[27px] text-[#3a3d42] md:text-[16.5px] md:leading-[28px]">
+                  {stripHtml(client.test.testimonialDescription)}
                 </p>
+
+                <div className="mt-6 flex items-center gap-4 border-t border-black/[0.08] pt-5">
+                  {client.test.testimonialImage && (
+                    <img
+                      src={buildCdnUrl(client.test.testimonialImage)}
+                      alt={client.test.testimonialName || "Client"}
+                      className="size-12 shrink-0 rounded-full border border-black/[0.08] object-cover"
+                    />
+                  )}
+                  <div>
+                    {client.test.testimonialName && (
+                      <p className="text-[15px] font-semibold text-[#111111]">
+                        {client.test.testimonialName}
+                      </p>
+                    )}
+                    {client.test.testimoniaDesignation && (
+                      <p className="text-[12.5px] text-[#6f6f6f]">
+                        {stripHtml(client.test.testimoniaDesignation)}
+                      </p>
+                    )}
+                    <p className="text-[12.5px] text-[#6f6f6f]">
+                      {client.projectName}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </section>
       )}
 
@@ -940,7 +1068,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                         <img
                           src={relLogo}
                           alt={rel.projectName || "Related client"}
-                          className="h-[34px] w-auto max-w-[160px] object-contain"
+                          className="h-[52px] w-auto max-w-[220px] object-contain object-left md:h-[58px]"
                         />
                       ) : (
                         <span className="text-[18px] font-bold text-[#111111]">

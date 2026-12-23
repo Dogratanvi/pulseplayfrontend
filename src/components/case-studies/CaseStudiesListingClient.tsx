@@ -315,8 +315,8 @@ export function CaseStudiesListingClient() {
           </div>
         )}
         {loading && clients.length === 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, idx) => (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
                 className="animate-pulse rounded-[18px] border border-[#e2dcd0] bg-white p-3.5"
@@ -340,7 +340,7 @@ export function CaseStudiesListingClient() {
             </p>
           </div>
         ) : viewMode === "grid" ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {filteredClients.map((client) => {
               const cardImg = buildCdnUrl(
                 client.projectLogoTransparent || client.projectLogo
@@ -360,12 +360,12 @@ export function CaseStudiesListingClient() {
                     className="group flex h-full flex-col justify-between gap-4"
                   >
                     <div>
-                      <div className="relative flex aspect-[16/9.5] w-full items-center justify-center overflow-hidden rounded-[12px] border border-black/[0.05] bg-white">
+                      <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[12px] border border-black/[0.05] bg-white p-5">
                         {cardImg ? (
                           <img
                             src={cardImg}
                             alt={client.projectName || "Case study"}
-                            className="size-full object-contain p-7 transition-transform duration-500 group-hover:scale-105"
+                            className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
                           />
                         ) : (
                           <span className="text-[18px] font-bold text-[#111218]">
