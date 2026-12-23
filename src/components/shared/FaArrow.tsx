@@ -15,7 +15,7 @@ export function FaArrowRight({ className = "size-3.5" }: FaArrowProps) {
     <FontAwesomeIcon
       icon={faArrowRight}
       aria-hidden="true"
-      className={`inline-block shrink-0 transition-transform duration-300 ease-out group-hover:rotate-45 group-hover/link:rotate-45 group-hover/card:rotate-45 hover:rotate-45 ${className}`}
+      className={`inline-block shrink-0 -rotate-45 transition-transform duration-300 ease-out group-hover:rotate-0 group-hover/link:rotate-0 group-hover/card:rotate-0 hover:rotate-0 ${className}`}
     />
   );
 }
@@ -35,7 +35,7 @@ export function FaArrowUpRight({ className = "size-3.5" }: FaArrowProps) {
     <FontAwesomeIcon
       icon={faArrowRight}
       aria-hidden="true"
-      className={`inline-block shrink-0 transition-transform duration-300 ease-out group-hover:rotate-45 group-hover/link:rotate-45 group-hover/card:rotate-45 hover:rotate-45 ${className}`}
+      className={`inline-block shrink-0 -rotate-45 transition-transform duration-300 ease-out group-hover:rotate-0 group-hover/link:rotate-0 group-hover/card:rotate-0 hover:rotate-0 ${className}`}
     />
   );
 }

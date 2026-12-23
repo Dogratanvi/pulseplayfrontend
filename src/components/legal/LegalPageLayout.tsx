@@ -201,8 +201,7 @@ export function LegalPageLayout({
                   .
                 </p>
                 <p className="mt-2 text-[13.5px] text-[#7a7a7a]">
-                  Sushma Cottage, Ram Nagar, Dharamshala 176215, Himachal
-                  Pradesh, INDIA · Tel: +91 91751 00108
+                  Sushma Cottage, Ram Nagar, Dharamshala 176215, Himachal Pradesh, India · Tel: +91 91751 00108
                 </p>
               </div>
             </article>

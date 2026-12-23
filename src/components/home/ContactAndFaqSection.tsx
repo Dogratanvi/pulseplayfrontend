@@ -45,20 +45,18 @@ export function BuildForAiEraContactSection({
             <Reveal variant="blur" className="flex flex-col gap-5">
               <h2 id="contact-heading" className="text-[#111111]">
                 <AnimatedSplitText
-                  text="Build for the AI Era."
+                  text="Have a Vision? Let's Bring It to Life."
                   className="block text-[34px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[48px]"
                 />
                 <InteractiveItalicText
                   delay={0.2}
                   className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]"
                 >
-                  Lead What&apos;s Coming Next.
+                  Your Ideas. Our Expertise.
                 </InteractiveItalicText>
               </h2>
               <p className="max-w-[520px] text-[15.5px] font-normal leading-[26px] text-[#5c5f66] md:text-[16.5px] md:leading-[28px]">
-                Let&apos;s bring human intelligence and Agentic AI together to
-                create smarter systems, transform business operations, and unlock
-                possibilities beyond traditional technology.
+                Whether you're looking to grow your brand, strengthen your digital presence, explore creative possibilities, or build intelligent solutions, we're here to understand your needs and find the right way forward.
               </p>
               <ul className="mt-2 flex flex-col gap-3.5">
                 {AI_ERA_POINTS.map((text) => (

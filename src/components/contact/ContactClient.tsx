@@ -113,8 +113,7 @@ export function ContactClient() {
                     </svg>
                   </span>
                   <span>
-                    Sushma Cottage, Ram Nagar Dharamshala 176215 Himachal
-                    Pradesh, INDIA
+                    Sushma Cottage, Ram Nagar, Dharamshala 176215, Himachal Pradesh, India
                   </span>
                 </div>
               </div>

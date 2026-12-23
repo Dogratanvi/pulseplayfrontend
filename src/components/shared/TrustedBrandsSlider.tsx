@@ -17,42 +17,6 @@ interface TrustedBrandsSliderProps {
   subHeading: string;
 }
 
-function getColorLuminance(raw?: string | null): number | null {
-  const str = raw?.trim();
-  if (!str) return null;
-
-  let r = 0;
-  let g = 0;
-  let b = 0;
-
-  const hexMatch = str.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (hexMatch) {
-    const hex = hexMatch[1];
-    if (hex.length === 3) {
-      r = Number.parseInt(hex[0] + hex[0], 16);
-      g = Number.parseInt(hex[1] + hex[1], 16);
-      b = Number.parseInt(hex[2] + hex[2], 16);
-    } else {
-      r = Number.parseInt(hex.slice(0, 2), 16);
-      g = Number.parseInt(hex.slice(2, 4), 16);
-      b = Number.parseInt(hex.slice(4, 6), 16);
-    }
-  } else {
-    const rgbMatch = str.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-    if (!rgbMatch) return null;
-    r = Number(rgbMatch[1]);
-    g = Number(rgbMatch[2]);
-    b = Number(rgbMatch[3]);
-  }
-
-  const toLinear = (c: number) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  };
-
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-}
-
 function BrandLogoTile({
   brand,
   broken,
@@ -62,19 +26,8 @@ function BrandLogoTile({
   broken: boolean;
   onBroken: () => void;
 }) {
-  const lum = getColorLuminance(brand.bgColor);
-  const isDarkBg = lum !== null && lum < 0.48 && Boolean(brand.bgColor?.trim());
-  const tileBg = isDarkBg ? brand.bgColor!.trim() : "#ffffff";
-
   const inner = (
-    <div
-      style={{ backgroundColor: tileBg }}
-      className={`group/brand flex h-[92px] w-[176px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border px-5 py-4 shadow-[0_4px_16px_rgba(15,23,42,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(15,23,42,0.08)] md:h-[104px] md:w-[200px] ${
-        isDarkBg
-          ? "border-white/15 hover:border-white/30"
-          : "border-black/[0.07] hover:border-black/[0.15]"
-      }`}
-    >
+    <div className="group/brand flex h-[92px] w-[176px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-black/[0.07] bg-white px-5 py-4 shadow-[0_4px_16px_rgba(15,23,42,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-black/[0.15] hover:shadow-[0_12px_26px_rgba(15,23,42,0.08)] md:h-[104px] md:w-[200px]">
       {brand.logoUrl && !broken ? (
         <img
           src={brand.logoUrl}
@@ -84,11 +37,7 @@ function BrandLogoTile({
           className="max-h-[54px] w-auto max-w-[148px] object-contain opacity-90 transition-all duration-200 group-hover/brand:scale-[1.04] group-hover/brand:opacity-100"
         />
       ) : (
-        <span
-          className={`line-clamp-2 text-center text-[13px] font-semibold ${
-            isDarkBg ? "text-white" : "text-[#111111]"
-          }`}
-        >
+        <span className="line-clamp-2 text-center text-[13px] font-semibold text-[#111111]">
           {brand.label}
         </span>
       )}
