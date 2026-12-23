@@ -11,11 +11,13 @@ export interface WorkTickerItem {
   thumbnail: string;
   views: string;
   caption: string;
+  width?: "desktop" | "mobile";
 }
 
 interface VerticalWorkTickerProps {
   items: WorkTickerItem[];
   projectName: string;
+  columnsCount?: number;
 }
 
 function splitIntoColumns<T>(items: T[], count: number): T[][] {
@@ -42,6 +44,7 @@ function padColumn<T>(col: T[], minItems = 4): T[] {
 export function VerticalWorkTicker({
   items,
   projectName,
+  columnsCount,
 }: VerticalWorkTickerProps) {
   const prefersReducedMotion = useReducedMotion();
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
@@ -53,15 +56,31 @@ export function VerticalWorkTicker({
     [items]
   );
 
-  const columnCount = items.length >= 3 ? 3 : Math.max(1, items.length);
+  const hasMixedWidths = useMemo(() => {
+    const hasDesktop = indexedItems.some((i) => i.width !== "mobile");
+    const hasMobile = indexedItems.some((i) => i.width === "mobile");
+    return hasDesktop && hasMobile;
+  }, [indexedItems]);
 
-  const columns = useMemo(
-    () =>
-      splitIntoColumns(indexedItems, columnCount).map((col) =>
-        padColumn(col, 4)
-      ),
-    [indexedItems, columnCount]
-  );
+  const useTwoColWidthLayout = columnsCount === 2 && hasMixedWidths;
+
+  const columnCount =
+    columnsCount === 2
+      ? 2
+      : items.length >= 3
+        ? 3
+        : Math.max(1, items.length);
+
+  const columns = useMemo(() => {
+    if (useTwoColWidthLayout) {
+      const desktopItems = indexedItems.filter((i) => i.width !== "mobile");
+      const mobileItems = indexedItems.filter((i) => i.width === "mobile");
+      return [padColumn(desktopItems, 4), padColumn(mobileItems, 4)];
+    }
+    return splitIntoColumns(indexedItems, columnCount).map((col) =>
+      padColumn(col, 4)
+    );
+  }, [indexedItems, columnCount, useTwoColWidthLayout]);
 
   const activeItem = activeIndex !== null ? items[activeIndex] ?? null : null;
 
@@ -115,7 +134,7 @@ export function VerticalWorkTicker({
         aria-label={`View ${item.caption || `${projectName} work ${item.originalIndex + 1}`}`}
         className={`group/card relative w-full shrink-0 cursor-pointer overflow-hidden rounded-[18px] border border-black/[0.06] text-left shadow-sm transition-shadow hover:shadow-md ${item.mediaType === "video"
           ? "aspect-[9/14] bg-[#111111]"
-          : "aspect-square bg-white"
+          : "bg-white"
           }`}
       >
         {item.mediaType === "video" ? (
@@ -147,7 +166,7 @@ export function VerticalWorkTicker({
             src={buildCdnUrl(item.url)}
             alt={item.caption || `${projectName} work ${itemIdx + 1}`}
             loading="lazy"
-            className="size-full rounded-[14px] object-contain p-1.5 transition-transform duration-300 group-hover/card:scale-[1.03]"
+            className="block h-auto w-full rounded-[14px] object-contain p-1.5 transition-transform duration-300 group-hover/card:scale-[1.03]"
           />
         )}
 
@@ -307,9 +326,13 @@ export function VerticalWorkTicker({
   return (
     <>
       <div
-        className="relative overflow-hidden py-4"
+        className={`relative overflow-hidden py-4 ${
+          columnsCount === 2
+            ? "px-6 sm:px-10 lg:px-12"
+            : "px-6 sm:px-12 lg:px-20"
+        }`}
         style={{
-          perspective: "1100px",
+          perspective: columnsCount === 2 ? "1200px" : "1100px",
           maskImage:
             "linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%)",
           WebkitMaskImage:
@@ -336,15 +359,19 @@ export function VerticalWorkTicker({
         `}</style>
 
         <div
-          className={`mx-auto grid h-[560px] gap-5 sm:h-[680px] lg:h-[760px] ${columnCount === 1
-            ? "max-w-md grid-cols-1"
-            : columnCount === 2
-              ? "max-w-3xl grid-cols-2"
-              : "max-w-[1160px] grid-cols-2 lg:grid-cols-3"
-            }`}
+          className={`mx-auto grid h-[560px] gap-5 sm:h-[680px] lg:h-[760px] ${
+            columnsCount === 2
+              ? "max-w-full grid-cols-1 sm:grid-cols-[7fr_3fr]"
+              : columns.length === 1
+                ? "max-w-md grid-cols-1"
+                : columns.length === 2
+                  ? "max-w-4xl grid-cols-2"
+                  : "max-w-[1160px] grid-cols-2 lg:grid-cols-3"
+          }`}
           style={{
-            transform: "rotateX(16deg) scale(1.03)",
-            transformOrigin: "center top",
+            transform:
+              columnsCount === 2 ? "rotateX(12deg)" : "rotateX(14deg)",
+            transformOrigin: columnsCount === 2 ? "center center" : "center top",
           }}
         >
           {columns.map((col, colIdx) => {
@@ -355,7 +382,7 @@ export function VerticalWorkTicker({
             return (
               <div
                 key={colIdx}
-                className="relative h-full overflow-hidden"
+                className="relative h-full"
                 onMouseEnter={() => setHoveredCol(colIdx)}
                 onMouseLeave={() => setHoveredCol(null)}
               >

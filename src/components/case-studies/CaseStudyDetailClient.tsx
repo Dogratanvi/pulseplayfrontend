@@ -12,6 +12,7 @@ import { Team3DCard } from "@/components/team/TeamListingClient";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { FaArrowRight } from "@/components/shared/FaArrow";
 import { VerticalWorkTicker } from "@/components/case-studies/VerticalWorkTicker";
+import { HorizontalWorkMarquee } from "@/components/case-studies/HorizontalWorkMarquee";
 import { getClientIndustries } from "@/lib/caseStudies";
 import { buildCdnUrl, extractYouTubeId, stripHtml } from "@/lib/media";
 
@@ -606,6 +607,10 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                     thumbnail: m.thumbnail?.trim() || "",
                     views: m.views?.trim() || "",
                     caption: m.caption?.trim() || "",
+                    width:
+                      m.width === "mobile"
+                        ? ("mobile" as const)
+                        : ("desktop" as const),
                   }));
 
                 const isActiveCard = activeServiceIdx === idx;
@@ -701,7 +706,18 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                             </>
                           )}
                         </h3>
-                        {serviceMedia.length === 1 &&
+                        {item.sliderType === "vertical-ticker" ? (
+                          <VerticalWorkTicker
+                            items={serviceMedia}
+                            projectName={item.title || client.projectName || "Service"}
+                            columnsCount={2}
+                          />
+                        ) : item.sliderType === "horizontal-marquee" ? (
+                          <HorizontalWorkMarquee
+                            items={serviceMedia}
+                            projectName={item.title || client.projectName || "Service"}
+                          />
+                        ) : serviceMedia.length === 1 &&
                         serviceMedia[0].mediaType === "image" ? (
                           <div className="overflow-hidden rounded-[16px] border border-black/[0.06] bg-white p-3 shadow-2xs">
                             <img

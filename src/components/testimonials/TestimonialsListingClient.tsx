@@ -24,24 +24,27 @@ export function getTestimonialSlug(item: PublicTestimonial): string {
 }
 
 interface Video3DCardProps {
-  slug: string;
   name: string;
   designation?: string;
   company?: string;
   img: string;
+  videoUrl: string;
   index: number;
 }
 
 function Video3DCard({
-  slug,
   name,
   designation,
   company,
   img,
+  videoUrl,
   index,
 }: Video3DCardProps) {
   const reduceMotion = useReducedMotion();
   const cardRef = useRef<HTMLDivElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const ytId = videoUrl ? extractYouTubeId(videoUrl) : null;
 
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -106,10 +109,10 @@ function Video3DCard({
     >
       <motion.div
         ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
+        onMouseMove={isPlaying ? undefined : handleMouseMove}
+        onMouseLeave={isPlaying ? undefined : handleMouseLeave}
         style={
-          reduceMotion
+          reduceMotion || isPlaying
             ? undefined
             : {
                 rotateX,
@@ -118,7 +121,7 @@ function Video3DCard({
               }
         }
         whileHover={
-          reduceMotion
+          reduceMotion || isPlaying
             ? undefined
             : {
                 y: -8,
@@ -128,73 +131,98 @@ function Video3DCard({
         }
         className="group relative aspect-[4/5] w-full rounded-[20px] shadow-[0_14px_36px_rgba(0,0,0,0.09)] transition-shadow duration-300 hover:shadow-[0_28px_60px_rgba(0,0,0,0.22)]"
       >
-        <Link
-          href={`/testimonials/${slug}`}
-          className="relative block size-full rounded-[20px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111]"
-          style={reduceMotion ? undefined : { transformStyle: "preserve-3d" }}
-        >
-          <div className="absolute inset-0 overflow-hidden rounded-[20px] bg-[#ebe6df] ring-1 ring-black/[0.06]">
-            {img ? (
-              <motion.img
-                src={img}
-                alt={name}
-                loading="lazy"
-                style={reduceMotion ? undefined : { x: imgX, y: imgY }}
-                className="size-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+        {isPlaying ? (
+          <div className="relative size-full overflow-hidden rounded-[20px] bg-black ring-1 ring-black/[0.08]">
+            {ytId ? (
+              <iframe
+                src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`}
+                title={`${name} testimonial video`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="size-full border-0"
               />
             ) : (
-              <div className="flex size-full items-center justify-center bg-gradient-to-br from-[#ece7df] to-[#dcd5c9] text-[42px] font-bold text-[#111111]/30">
-                {name.slice(0, 1).toUpperCase()}
-              </div>
-            )}
-
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-black/85 via-black/42 to-transparent transition-opacity duration-300 group-hover:from-black/92"
-            />
-
-            {!reduceMotion && (
-              <motion.div
-                aria-hidden="true"
-                style={{ background: glareBg }}
-                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+              <video
+                src={buildCdnUrl(videoUrl)}
+                poster={img || undefined}
+                controls
+                autoPlay
+                playsInline
+                className="size-full object-cover"
               />
             )}
           </div>
-
-          <div
-            style={reduceMotion ? undefined : { transform: "translateZ(34px)" }}
-            className="pointer-events-none absolute right-3.5 top-3.5 flex size-10 items-center justify-center rounded-full bg-white/95 text-[#111111] shadow-md transition-transform duration-300 group-hover:scale-110"
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsPlaying(true)}
+            aria-label={`Play ${name} testimonial video`}
+            className="relative block size-full cursor-pointer rounded-[20px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111]"
+            style={reduceMotion ? undefined : { transformStyle: "preserve-3d" }}
           >
-            <svg
-              className="ml-0.5 size-4"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
+            <div className="absolute inset-0 overflow-hidden rounded-[20px] bg-[#ebe6df] ring-1 ring-black/[0.06]">
+              {img ? (
+                <motion.img
+                  src={img}
+                  alt={name}
+                  loading="lazy"
+                  style={reduceMotion ? undefined : { x: imgX, y: imgY }}
+                  className="size-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                />
+              ) : (
+                <div className="flex size-full items-center justify-center bg-gradient-to-br from-[#ece7df] to-[#dcd5c9] text-[42px] font-bold text-[#111111]/30">
+                  {name.slice(0, 1).toUpperCase()}
+                </div>
+              )}
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-black/85 via-black/42 to-transparent transition-opacity duration-300 group-hover:from-black/92"
+              />
+
+              {!reduceMotion && (
+                <motion.div
+                  aria-hidden="true"
+                  style={{ background: glareBg }}
+                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                />
+              )}
+            </div>
+
+            <div
+              style={reduceMotion ? undefined : { transform: "translateZ(34px)" }}
+              className="pointer-events-none absolute right-3.5 top-3.5 flex size-10 items-center justify-center rounded-full bg-white/95 text-[#111111] shadow-md transition-transform duration-300 group-hover:scale-110"
             >
-              <path d="M8 5.14v14l11-7-11-7z" />
-            </svg>
-          </div>
+              <svg
+                className="ml-0.5 size-4"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M8 5.14v14l11-7-11-7z" />
+              </svg>
+            </div>
 
-          <div
-            style={reduceMotion ? undefined : { transform: "translateZ(38px)" }}
-            className="pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-8 text-left"
-          >
-            {company && company.toLowerCase() !== name.toLowerCase() && (
-              <span className="mb-1.5 inline-block max-w-full truncate rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-medium text-white/95 backdrop-blur-md">
-                {company}
-              </span>
-            )}
-            <p className="text-[16px] font-semibold leading-[1.3] tracking-[-0.01em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] md:text-[17px]">
-              {name}
-            </p>
-            {subtitle && (
-              <p className="mt-0.5 line-clamp-2 text-[12px] font-normal leading-[1.35] text-white/80 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] md:text-[12.5px]">
-                {subtitle}
+            <div
+              style={reduceMotion ? undefined : { transform: "translateZ(38px)" }}
+              className="pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 pt-8 text-left"
+            >
+              {company && company.toLowerCase() !== name.toLowerCase() && (
+                <span className="mb-1.5 inline-block max-w-full truncate rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-medium text-white/95 backdrop-blur-md">
+                  {company}
+                </span>
+              )}
+              <p className="text-[16px] font-semibold leading-[1.3] tracking-[-0.01em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] md:text-[17px]">
+                {name}
               </p>
-            )}
-          </div>
-        </Link>
+              {subtitle && (
+                <p className="mt-0.5 line-clamp-2 text-[12px] font-normal leading-[1.35] text-white/80 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] md:text-[12.5px]">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+          </button>
+        )}
       </motion.div>
     </motion.li>
   );
@@ -545,11 +573,11 @@ export function TestimonialsListingClient() {
                     return (
                       <Video3DCard
                         key={item.id || `${slug}-${idx}`}
-                        slug={slug}
                         name={name}
                         designation={role}
                         company={company}
                         img={img}
+                        videoUrl={item.youtubeUrl || ""}
                         index={idx}
                       />
                     );

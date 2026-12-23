@@ -1019,7 +1019,7 @@ export function MobileNavDrawer({
                               <Link
                                 href={item.href}
                                 onClick={onClose}
-                                className="group flex items-center justify-between py-2.5 text-[14px] text-[#333333] transition-colors hover:text-[#111111]"
+                                className="group flex items-center justify-between py-2.5 text-[14px] font-medium text-[#333333] transition-colors hover:text-[#111111]"
                               >
                                 <span>{item.label}</span>
                                 <HoverArrow />
@@ -1031,44 +1031,45 @@ export function MobileNavDrawer({
 
                       {nav.key === "services" &&
                         (serviceCategories.length > 0 ? (
-                          <div className="flex flex-col gap-3">
+                          <div className="flex flex-col divide-y divide-black/[0.06]">
                             {serviceCategories.map((cat) => (
-                              <div
-                                key={cat.id}
-                                className="rounded-[12px] border border-black/[0.05] bg-[#faf8f6] p-3"
-                              >
+                              <div key={cat.id} className="py-2.5">
                                 <Link
                                   href={cat.href}
                                   onClick={onClose}
-                                  className="flex items-center justify-between text-[14px] font-semibold text-[#111111]"
+                                  className="group flex items-center justify-between py-1.5 text-[14px] font-semibold text-[#111111] transition-colors hover:text-[#3f3568]"
                                 >
                                   <span>{cat.title}</span>
                                   <HoverArrow />
                                 </Link>
                                 {cat.items.length > 0 && (
-                                  <div className="mt-2 flex flex-wrap gap-1.5">
+                                  <ul className="mt-0.5 divide-y divide-black/[0.05] pl-3">
                                     {cat.items.map((sub) => (
-                                      <Link
-                                        key={sub.href}
-                                        href={sub.href}
-                                        onClick={onClose}
-                                        className="rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#555555]"
-                                      >
-                                        {sub.label}
-                                      </Link>
+                                      <li key={sub.href}>
+                                        <Link
+                                          href={sub.href}
+                                          onClick={onClose}
+                                          className="group flex items-center justify-between py-2.5 text-[14px] font-medium text-[#333333] transition-colors hover:text-[#111111]"
+                                        >
+                                          <span>{sub.label}</span>
+                                          <HoverArrow />
+                                        </Link>
+                                      </li>
                                     ))}
-                                  </div>
+                                  </ul>
                                 )}
                               </div>
                             ))}
-                            <Link
-                              href="/services"
-                              onClick={onClose}
-                              className="group inline-flex items-center gap-1.5 pt-1 text-[13px] font-semibold text-[#111111]"
-                            >
-                              <span>Explore Services</span>
-                              <FaArrowRight className="size-3" />
-                            </Link>
+                            <div className="pt-3">
+                              <Link
+                                href="/services"
+                                onClick={onClose}
+                                className="group inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#111111]"
+                              >
+                                <span>Explore Services</span>
+                                <FaArrowRight className="size-3" />
+                              </Link>
+                            </div>
                           </div>
                         ) : (
                           <ul className="divide-y divide-black/[0.05]">
@@ -1090,7 +1091,7 @@ export function MobileNavDrawer({
                                 <Link
                                   href={item.href}
                                   onClick={onClose}
-                                  className="group flex items-center justify-between py-2.5 text-[14px] text-[#333333] transition-colors hover:text-[#111111]"
+                                  className="group flex items-center justify-between py-2.5 text-[14px] font-medium text-[#333333] transition-colors hover:text-[#111111]"
                                 >
                                   <span>{item.label}</span>
                                   <HoverArrow />
@@ -1120,14 +1121,10 @@ export function MobileNavDrawer({
                               <Link
                                 href={product.href}
                                 onClick={onClose}
-                                className="block py-2.5 transition-opacity hover:opacity-80"
+                                className="group flex items-center justify-between py-2.5 text-[14px] font-medium text-[#333333] transition-colors hover:text-[#111111]"
                               >
-                                <span className="block text-[14px] font-semibold text-[#111111]">
-                                  {product.title}
-                                </span>
-                                <span className="mt-0.5 block text-[12.5px] text-[#757575]">
-                                  {product.subtitle}
-                                </span>
+                                <span>{product.title}</span>
+                                <HoverArrow />
                               </Link>
                             </motion.li>
                           ))}
@@ -1154,9 +1151,10 @@ export function MobileNavDrawer({
                               <Link
                                 href={item.href}
                                 onClick={onClose}
-                                className="block py-2.5 text-[14px] text-[#333333] transition-colors hover:text-[#111111]"
+                                className="group flex items-center justify-between py-2.5 text-[14px] font-medium text-[#333333] transition-colors hover:text-[#111111]"
                               >
-                                {item.label}
+                                <span>{item.label}</span>
+                                <HoverArrow />
                               </Link>
                             </motion.li>
                           ))}
@@ -1186,17 +1184,19 @@ export function MobileNavDrawer({
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   onClick={onClose}
-                                  className="block py-2.5 text-[14px] text-[#333333] transition-colors hover:text-[#111111]"
+                                  className="group flex items-center justify-between py-2.5 text-[14px] font-medium text-[#333333] transition-colors hover:text-[#111111]"
                                 >
-                                  {item.label}
+                                  <span>{item.label}</span>
+                                  <HoverArrow />
                                 </a>
                               ) : (
                                 <Link
                                   href={item.href}
                                   onClick={onClose}
-                                  className="block py-2.5 text-[14px] text-[#333333] transition-colors hover:text-[#111111]"
+                                  className="group flex items-center justify-between py-2.5 text-[14px] font-medium text-[#333333] transition-colors hover:text-[#111111]"
                                 >
-                                  {item.label}
+                                  <span>{item.label}</span>
+                                  <HoverArrow />
                                 </Link>
                               )}
                             </motion.li>

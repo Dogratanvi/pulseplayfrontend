@@ -72,8 +72,8 @@ const PILLARS: PillarItem[] = [
         "AI Agents & Automation",
         "Data & AI Infrastructure",
         "AI Development",
-        "QA",
-        "DevOps",
+        "Quality Assurance, Security Testing & Optimisation",
+        "Cloud & DevOps Engineering",
       ],
     ],
   },
@@ -157,9 +157,8 @@ function PillarWatercolorCard({
     }
   }, [isOpen, isHovered, brushRadiusTarget, reduceMotion]);
 
-  const bgTransform = useMotionTemplate`translate3d(${parallaxBgX}px, ${parallaxBgY}px, 0) scale(${
-    isOpen || isHovered ? 1.09 : 1.04
-  })`;
+  const bgTransform = useMotionTemplate`translate3d(${parallaxBgX}px, ${parallaxBgY}px, 0) scale(${isOpen || isHovered ? 1.09 : 1.04
+    })`;
 
   const maskGradient = useMotionTemplate`radial-gradient(circle ${smoothRadius}% at ${smoothBrushX}% ${smoothBrushY}%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 44%, rgba(0,0,0,0.35) 72%, rgba(0,0,0,0) 100%)`;
 
@@ -208,11 +207,10 @@ function PillarWatercolorCard({
         flexGrow: isOpen ? 5.6 : 1,
         flexBasis: 0,
       }}
-      className={`group relative flex min-w-0 cursor-pointer flex-col justify-end overflow-hidden rounded-[12px] text-left transition-[flex-grow,height,min-height,box-shadow] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[flex-grow] ${
-        isOpen
-          ? "min-h-[380px] shadow-[0_24px_60px_-24px_rgba(17,24,39,0.45)] lg:min-h-0"
-          : "h-[92px] lg:h-full"
-      }`}
+      className={`group relative flex min-w-0 cursor-pointer flex-col justify-end overflow-hidden rounded-[12px] text-left transition-[flex-grow,height,min-height,box-shadow] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[flex-grow] ${isOpen
+        ? "min-h-[380px] shadow-[0_24px_60px_-24px_rgba(17,24,39,0.45)] lg:min-h-0"
+        : "h-[92px] lg:h-full"
+        }`}
     >
       {/* Gradient underpainting */}
       <div
@@ -244,10 +242,10 @@ function PillarWatercolorCard({
           reduceMotion
             ? { opacity: isOpen ? 1 : 0 }
             : {
-                WebkitMaskImage: maskGradient,
-                maskImage: maskGradient,
-                filter: `url(#${filterId})`,
-              }
+              WebkitMaskImage: maskGradient,
+              maskImage: maskGradient,
+              filter: `url(#${filterId})`,
+            }
         }
         className="pointer-events-none absolute inset-[-8%] transition-opacity duration-500"
       >
@@ -293,33 +291,29 @@ function PillarWatercolorCard({
       {/* Contrast vignette for readable typography */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-          isOpen
-            ? "bg-gradient-to-t from-black/78 via-black/30 to-black/10"
-            : "bg-gradient-to-t from-black/58 via-black/18 to-transparent"
-        }`}
+        className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${isOpen
+          ? "bg-gradient-to-t from-black/78 via-black/30 to-black/10"
+          : "bg-gradient-to-t from-black/58 via-black/18 to-transparent"
+          }`}
       />
 
       {/* Expanded content — always mounted so there is zero layout/DOM snap */}
       <div
         aria-hidden={!isOpen}
-        className={`relative z-10 flex flex-col gap-[12px] px-[28px] py-[26px] text-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:px-[34px] ${
-          pillar.columns.length > 1 ? "lg:min-w-[560px]" : "lg:min-w-[360px]"
-        } ${
-          isOpen
+        className={`relative z-10 flex flex-col gap-[12px] px-[28px] py-[26px] text-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:px-[34px] ${pillar.columns.length > 1 ? "lg:min-w-[560px]" : "lg:min-w-[360px]"
+          } ${isOpen
             ? "translate-y-0 opacity-100 delay-150"
             : "pointer-events-none translate-y-4 opacity-0 delay-0"
-        }`}
+          }`}
       >
         <h3 className="text-[30px] font-semibold uppercase leading-[normal] md:text-[36px]">
           {pillar.title}
         </h3>
         <div
-          className={`grid gap-x-10 gap-y-1 text-[15px] font-medium leading-[25px] text-white/95 md:text-[16px] md:leading-[26px] ${
-            pillar.columns.length > 1
-              ? "grid-cols-1 sm:grid-cols-2"
-              : "grid-cols-1"
-          }`}
+          className={`grid gap-x-10 gap-y-1 text-[15px] font-medium leading-[25px] text-white/95 md:text-[16px] md:leading-[26px] ${pillar.columns.length > 1
+            ? "grid-cols-1 sm:grid-cols-2"
+            : "grid-cols-1"
+            }`}
         >
           {pillar.columns.map((col, colIdx) => (
             <ul key={colIdx} className="space-y-0.5">
@@ -334,9 +328,8 @@ function PillarWatercolorCard({
       {/* Collapsed vertical title — always mounted & cross-faded */}
       <div
         aria-hidden={isOpen}
-        className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-4 transition-opacity duration-300 lg:items-end lg:pb-[26px] ${
-          isOpen ? "opacity-0" : "opacity-100 delay-150"
-        }`}
+        className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-4 transition-opacity duration-300 lg:items-end lg:pb-[26px] ${isOpen ? "opacity-0" : "opacity-100 delay-150"
+          }`}
       >
         <div className="flex items-center justify-center lg:h-[124px] lg:w-[34px]">
           <span className="text-[20px] font-semibold uppercase leading-[normal] text-[#f3f3f3] lg:-rotate-90 lg:whitespace-nowrap lg:text-[24px]">
@@ -545,11 +538,10 @@ export function ImagineSection() {
                 type="button"
                 aria-label={`Show ${pillar.title}`}
                 onClick={() => setActiveIndex(idx)}
-                className={`h-[6px] cursor-pointer rounded-full transition-all duration-300 ${
-                  idx === mobileActiveIdx
-                    ? "w-[26px] bg-[#111111]"
-                    : "w-[6px] bg-[#111111]/30 hover:bg-[#111111]/60"
-                }`}
+                className={`h-[6px] cursor-pointer rounded-full transition-all duration-300 ${idx === mobileActiveIdx
+                  ? "w-[26px] bg-[#111111]"
+                  : "w-[6px] bg-[#111111]/30 hover:bg-[#111111]/60"
+                  }`}
               />
             ))}
           </div>

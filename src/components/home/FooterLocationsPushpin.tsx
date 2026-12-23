@@ -472,10 +472,10 @@ export function FooterMountainScene({
                         ? office.accentColor
                         : undefined,
                     }}
-                    className={`not-italic flex h-full cursor-pointer flex-col justify-between rounded-[18px] border-2 bg-white px-6 py-6 outline-none transition-all duration-300 ${
+                    className={`not-italic flex h-full cursor-pointer flex-col justify-between rounded-[18px] border-2 px-6 py-6 backdrop-blur-sm outline-none transition-all duration-300 ${
                       isActiveCard
-                        ? "shadow-[0_24px_48px_-18px_rgba(8,24,44,0.45)]"
-                        : "border-white/95 bg-white/95 shadow-[0_20px_42px_-20px_rgba(8,24,44,0.42)] backdrop-blur-sm hover:shadow-[0_24px_48px_-18px_rgba(8,24,44,0.5)]"
+                        ? "bg-white/50 shadow-[0_24px_48px_-18px_rgba(8,24,44,0.45)]"
+                        : "border-white/45 bg-white/35 shadow-[0_20px_42px_-20px_rgba(8,24,44,0.35)] hover:bg-white/50 hover:shadow-[0_24px_48px_-18px_rgba(8,24,44,0.5)]"
                     }`}
                   >
                     <div>
@@ -499,7 +499,7 @@ export function FooterMountainScene({
                         />
                       </div>
 
-                      <div className="mt-2.5 text-[12px] leading-[18px] text-[#555860]">
+                      <div className="mt-2.5 text-[12px] leading-[18px] text-[#2f333a]">
                         {office.addressLines.map((line) => (
                           <span key={line} className="block">
                             {line}

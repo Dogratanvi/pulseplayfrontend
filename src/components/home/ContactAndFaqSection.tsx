@@ -45,7 +45,12 @@ export function BuildForAiEraContactSection({
             <Reveal variant="blur" className="flex flex-col gap-5">
               <h2 id="contact-heading" className="text-[#111111]">
                 <AnimatedSplitText
-                  text="Have a Vision? Let's Bring It to Life."
+                  text="Have a Vision?"
+                  className="block text-[34px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[48px]"
+                />
+                <AnimatedSplitText
+                  text="Let's Bring It to Life."
+                  delay={0.1}
                   className="block text-[34px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[48px]"
                 />
                 <InteractiveItalicText

@@ -247,6 +247,7 @@ export interface ClientServiceImpactItem {
   metrics?: ClientServiceImpactMetric[] | null;
   sections?: ClientCaseStudySectionItem[] | null;
   sliderHeading?: string | null;
+  sliderType?: string | null;
   sliderMedia?: ClientSocialSliderItem[] | null;
 }
 
@@ -256,6 +257,7 @@ export interface ClientSocialSliderItem {
   thumbnail?: string | null;
   views?: string | null;
   caption?: string | null;
+  width?: string | null;
 }
 
 export interface ClientSocialWork {
@@ -432,6 +434,7 @@ export const SINGLE_CLIENT_BY_SLUG = gql`
           thumbnail
           views
           caption
+          width
         }
         column1Img
         mobile
@@ -481,12 +484,14 @@ export const SINGLE_CLIENT_BY_SLUG = gql`
             paragraph
           }
           sliderHeading
+          sliderType
           sliderMedia {
             mediaType
             url
             thumbnail
             views
             caption
+            width
           }
         }
       }
