@@ -68,7 +68,7 @@ export function HorizontalWorkMarquee({
       <div
         key={`${item.url}-${idx}-${isClone ? "clone" : "orig"}`}
         aria-hidden={isClone || undefined}
-        className={`group/card relative h-[360px] w-[360px] shrink-0 overflow-hidden rounded-[16px] border border-black/[0.06] shadow-xs sm:h-[420px] sm:w-[420px] ${
+        className={`group/card relative h-[350px] w-[280px] shrink-0 overflow-hidden rounded-[16px] border border-black/[0.06] shadow-xs sm:h-[400px] sm:w-[320px] ${
           item.mediaType === "video" ? "bg-[#111111]" : "bg-white"
         }`}
       >
