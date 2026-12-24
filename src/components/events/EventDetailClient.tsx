@@ -401,15 +401,18 @@ export function EventDetailClient({ slug }: { slug: string }) {
               <span className="font-bold">Team</span>{" "}
               <span className="font-serif-italic font-normal">Behind This Event</span>
             </h2>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-4">
               {eventTeam.map((member, idx) => (
                 <Team3DCard
                   key={member.id || `event-team-${idx}`}
-                  member={member}
-                  idx={idx}
+                  slug={member.slug}
+                  name={member.memberName?.trim() || "Team Member"}
+                  designation={member.memberDesignation}
+                  img={buildCdnUrl(member.memberCover || member.memberAvatar)}
+                  index={idx}
                 />
               ))}
-            </div>
+            </ul>
           </section>
         );
       })()}
