@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   useAllActiveTeamMember,
@@ -14,7 +15,12 @@ import { FaArrowRight } from "@/components/shared/FaArrow";
 import { VerticalWorkTicker } from "@/components/case-studies/VerticalWorkTicker";
 import { HorizontalWorkMarquee } from "@/components/case-studies/HorizontalWorkMarquee";
 import { getClientIndustries } from "@/lib/caseStudies";
-import { buildCdnUrl, extractYouTubeId, stripHtml } from "@/lib/media";
+import {
+  buildCdnUrl,
+  extractYouTubeId,
+  isPlayableVideoUrl,
+  stripHtml,
+} from "@/lib/media";
 
 function splitMetricValue(val?: string | null): { main: string; suffix: string } {
   const raw = val?.trim() || "";
@@ -32,17 +38,24 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
   const [activeServiceIdx, setActiveServiceIdx] = useState(0);
   const navScrollRef = useRef<HTMLElement>(null);
   const navBtnRefs = useRef<Record<number, HTMLButtonElement | null>>({});
-  const [playingVideos, setPlayingVideos] = useState<Set<string>>(
-    () => new Set()
-  );
+  const [activeServiceVideo, setActiveServiceVideo] = useState<{
+    url: string;
+    thumbnail: string;
+    caption: string;
+    views: string;
+    title: string;
+  } | null>(null);
   const [isTestimonialPlaying, setIsTestimonialPlaying] = useState(false);
   const [testimonialModalOpen, setTestimonialModalOpen] = useState(false);
   const [relatedPage, setRelatedPage] = useState(0);
 
   useEffect(() => {
-    if (!testimonialModalOpen) return;
+    if (!testimonialModalOpen && !activeServiceVideo) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setTestimonialModalOpen(false);
+      if (e.key === "Escape") {
+        setTestimonialModalOpen(false);
+        setActiveServiceVideo(null);
+      }
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -51,7 +64,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [testimonialModalOpen]);
+  }, [testimonialModalOpen, activeServiceVideo]);
 
   const client = data?.getSingleClientsBySlug ?? null;
 
@@ -62,14 +75,21 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
       (item) => item?.url?.trim()
     );
     if (slider.length > 0) {
-      return slider.map((item) => ({
-        mediaType:
-          item.mediaType === "video" ? ("video" as const) : ("image" as const),
-        url: item.url!.trim(),
-        thumbnail: item.thumbnail?.trim() || "",
-        views: item.views?.trim() || "",
-        caption: item.caption?.trim() || "",
-      }));
+      return slider
+        .filter(
+          (item) =>
+            item.mediaType !== "video" || isPlayableVideoUrl(item.url || "")
+        )
+        .map((item) => ({
+          mediaType:
+            item.mediaType === "video"
+              ? ("video" as const)
+              : ("image" as const),
+          url: item.url!.trim(),
+          thumbnail: item.thumbnail?.trim() || "",
+          views: item.views?.trim() || "",
+          caption: item.caption?.trim() || "",
+        }));
     }
 
     const candidates = [
@@ -319,106 +339,99 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
       caption: string;
     }[],
     keyPrefix: string
-  ) => (
-    <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-      {items.map((item, idx) => {
-        const videoKey = `${keyPrefix}-${idx}`;
-        const ytId =
-          item.mediaType === "video" ? extractYouTubeId(item.url) : null;
-        const isPlaying = playingVideos.has(videoKey);
-        const thumbSrc = item.thumbnail
-          ? buildCdnUrl(item.thumbnail)
-          : ytId
-            ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
-            : "";
+  ) => {
+    const validItems = items.filter(
+      (item) => item.mediaType !== "video" || isPlayableVideoUrl(item.url)
+    );
+    return (
+      <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+        {validItems.map((item, idx) => {
+          const ytId =
+            item.mediaType === "video" ? extractYouTubeId(item.url) : null;
+          const thumbSrc = item.thumbnail
+            ? buildCdnUrl(item.thumbnail)
+            : ytId
+              ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
+              : "";
 
-        return (
-          <div
-            key={`${item.url}-${idx}`}
-            className={`group/card relative overflow-hidden rounded-[14px] border border-black/[0.06] shadow-xs ${
-              item.mediaType === "video"
-                ? "aspect-[9/14] bg-[#111111]"
-                : "aspect-square bg-white"
-            }`}
-          >
-            {item.mediaType === "video" ? (
-              ytId ? (
-                isPlaying ? (
-                  <iframe
-                    src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`}
-                    title={
-                      item.caption || `${client.projectName} video ${idx + 1}`
-                    }
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="size-full border-0"
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPlayingVideos((prev) => {
-                        const next = new Set(prev);
-                        next.add(videoKey);
-                        return next;
-                      })
-                    }
-                    aria-label={`Play ${item.caption || "video"}`}
-                    className="relative size-full cursor-pointer"
-                  >
-                    {thumbSrc && (
-                      <img
-                        src={thumbSrc}
-                        alt={
-                          item.caption ||
-                          `${client.projectName} video ${idx + 1}`
-                        }
-                        className="size-full object-cover transition-transform duration-300 group-hover/card:scale-105"
-                      />
-                    )}
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/20 transition group-hover/card:bg-black/30">
-                      <span className="flex size-12 items-center justify-center rounded-full bg-white/95 text-[16px] text-[#111111] shadow-lg transition-transform group-hover/card:scale-110">
-                        ▶
-                      </span>
+          return (
+            <div
+              key={`${keyPrefix}-${item.url}-${idx}`}
+              className={`group/card relative overflow-hidden rounded-[14px] border border-black/[0.06] shadow-xs ${
+                item.mediaType === "video"
+                  ? "aspect-[9/14] bg-[#111111]"
+                  : "aspect-square bg-white"
+              }`}
+            >
+              {item.mediaType === "video" ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveServiceVideo({
+                      url: item.url,
+                      thumbnail: item.thumbnail,
+                      caption: item.caption,
+                      views: item.views,
+                      title:
+                        item.caption ||
+                        `${client.projectName} video ${idx + 1}`,
+                    })
+                  }
+                  aria-label={`Play ${item.caption || "video"}`}
+                  className="relative size-full cursor-pointer"
+                >
+                  {thumbSrc ? (
+                    <img
+                      src={thumbSrc}
+                      alt={
+                        item.caption ||
+                        `${client.projectName} video ${idx + 1}`
+                      }
+                      className="size-full object-cover transition-transform duration-300 group-hover/card:scale-105"
+                    />
+                  ) : (
+                    <video
+                      src={buildCdnUrl(item.url)}
+                      preload="metadata"
+                      muted
+                      playsInline
+                      className="size-full object-cover"
+                    />
+                  )}
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/20 transition group-hover/card:bg-black/30">
+                    <span className="flex size-12 items-center justify-center rounded-full bg-white/95 text-[16px] text-[#111111] shadow-lg transition-transform group-hover/card:scale-110">
+                      ▶
                     </span>
-                  </button>
-                )
+                  </span>
+                </button>
               ) : (
-                <video
+                <img
                   src={buildCdnUrl(item.url)}
-                  poster={thumbSrc || undefined}
-                  controls
-                  playsInline
-                  className="size-full object-cover"
+                  alt={item.caption || `${client.projectName} work ${idx + 1}`}
+                  className="size-full object-contain transition-transform duration-300 group-hover/card:scale-[1.02]"
                 />
-              )
-            ) : (
-              <img
-                src={buildCdnUrl(item.url)}
-                alt={item.caption || `${client.projectName} work ${idx + 1}`}
-                className="size-full object-contain transition-transform duration-300 group-hover/card:scale-[1.02]"
-              />
-            )}
+              )}
 
-            {(item.views || item.caption) && !isPlaying && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3.5 pt-10 text-left">
-                {item.views && (
-                  <p className="text-[11px] font-semibold text-white">
-                    ▶ {item.views}
-                  </p>
-                )}
-                {item.caption && (
-                  <p className="mt-0.5 line-clamp-2 text-[10px] leading-[1.4] text-white/90">
-                    {item.caption}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
+              {(item.views || item.caption) && (
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3.5 pt-10 text-left">
+                  {item.views && (
+                    <p className="text-[11px] font-semibold text-white">
+                      ▶ {item.views}
+                    </p>
+                  )}
+                  {item.caption && (
+                    <p className="mt-0.5 line-clamp-2 text-[10px] leading-[1.4] text-white/90">
+                      {item.caption}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   const relatedPageCount = Math.max(1, Math.ceil(relatedClients.length / 2));
   const safeRelatedPage = relatedPage < relatedPageCount ? relatedPage : 0;
@@ -876,22 +889,11 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
             </h2>
           </div>
 
-          <div
-            className={`relative mx-auto grid grid-cols-1 items-center gap-8 rounded-[20px] bg-[#fbf3ec] p-6 md:p-10 ${
-              client.test.youtubeUrl &&
-              !/youtube\.com\/shorts\//i.test(client.test.youtubeUrl)
-                ? "max-w-[1060px] md:grid-cols-[1.1fr_0.9fr]"
-                : "max-w-[960px] md:grid-cols-[0.85fr_1.15fr]"
-            }`}
-          >
+          <div className="relative mx-auto grid max-w-[960px] grid-cols-1 items-center gap-8 rounded-[20px] bg-[#fbf3ec] p-6 md:grid-cols-[0.85fr_1.15fr] md:p-10">
             {(() => {
               const ytId = client.test.youtubeUrl
                 ? extractYouTubeId(client.test.youtubeUrl)
                 : null;
-              const isShort = Boolean(
-                client.test.youtubeUrl &&
-                  /youtube\.com\/shorts\//i.test(client.test.youtubeUrl)
-              );
               const customThumb = client.test.testimonialImage
                 ? buildCdnUrl(client.test.testimonialImage)
                 : "";
@@ -901,14 +903,8 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
 
               return (
                 <div
-                  className={`relative mx-auto w-full overflow-hidden rounded-[18px] ${
-                    ytId || isTestimonialPlaying ? "bg-black" : "bg-white"
-                  } ${
-                    isShort
-                      ? "aspect-[9/16] max-w-[290px] sm:max-w-[310px]"
-                      : ytId
-                        ? "aspect-[16/9]"
-                        : "aspect-[4/4.2]"
+                  className={`relative mx-auto aspect-[4/5] w-full max-w-[290px] overflow-hidden rounded-[18px] sm:max-w-[310px] ${
+                    isTestimonialPlaying ? "bg-black" : "bg-[#efeafd]"
                   }`}
                 >
                   {isTestimonialPlaying && client.test.youtubeUrl ? (
@@ -951,12 +947,10 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                               e.currentTarget.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
                             }
                           }}
-                          className={`size-full object-cover ${
-                            isShort ? "object-top" : "object-center"
-                          }`}
+                          className="size-full object-cover object-top"
                         />
                       ) : (
-                        <div className="flex size-full items-center justify-center bg-white text-[14px] text-[#888888]">
+                        <div className="flex size-full items-center justify-center bg-[#efeafd] text-[14px] text-[#888888]">
                           {client.projectName}
                         </div>
                       )}
@@ -1006,13 +1000,13 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                       </p>
                     )}
                     {client.test.testimoniaDesignation && (
-                      <p className="text-[12px] text-[#6f6f6f]">
-                        {stripHtml(client.test.testimoniaDesignation)}
+                      <p className="whitespace-pre-line text-[12px] text-[#6f6f6f]">
+                        {stripHtml(client.test.testimoniaDesignation).replace(
+                          /\b(CEO)\s+/i,
+                          "$1\n"
+                        )}
                       </p>
                     )}
-                    <p className="text-[12px] text-[#6f6f6f]">
-                      {client.projectName}
-                    </p>
                   </div>
                 </div>
               );
@@ -1059,13 +1053,13 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                       </p>
                     )}
                     {client.test.testimoniaDesignation && (
-                      <p className="text-[12.5px] text-[#6f6f6f]">
-                        {stripHtml(client.test.testimoniaDesignation)}
+                      <p className="whitespace-pre-line text-[12.5px] text-[#6f6f6f]">
+                        {stripHtml(client.test.testimoniaDesignation).replace(
+                          /\b(CEO)\s+/i,
+                          "$1\n"
+                        )}
                       </p>
                     )}
-                    <p className="text-[12.5px] text-[#6f6f6f]">
-                      {client.projectName}
-                    </p>
                   </div>
                 </div>
               </div>
@@ -1209,6 +1203,72 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
           )}
         </section>
       )}
+
+      {activeServiceVideo &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeServiceVideo.title}
+            onClick={() => setActiveServiceVideo(null)}
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm md:p-8"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveServiceVideo(null)}
+              aria-label="Close video"
+              className="fixed right-5 top-5 z-[10000] flex size-11 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[18px] font-bold text-[#111111] shadow-[0_8px_28px_rgba(0,0,0,0.35)] transition hover:scale-105 hover:bg-[#111111] hover:text-white md:right-7 md:top-7"
+            >
+              ✕
+            </button>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative flex max-h-[88vh] w-full max-w-[920px] flex-col items-center justify-center overflow-hidden rounded-[22px] bg-[#111111] shadow-[0_32px_90px_rgba(0,0,0,0.5)]"
+            >
+              {(() => {
+                const ytId = extractYouTubeId(activeServiceVideo.url);
+                return ytId ? (
+                  <div className="aspect-[16/9] w-full bg-black">
+                    <iframe
+                      src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`}
+                      title={activeServiceVideo.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="size-full border-0"
+                    />
+                  </div>
+                ) : (
+                  <video
+                    src={buildCdnUrl(activeServiceVideo.url)}
+                    poster={
+                      activeServiceVideo.thumbnail
+                        ? buildCdnUrl(activeServiceVideo.thumbnail)
+                        : undefined
+                    }
+                    controls
+                    autoPlay
+                    playsInline
+                    className="max-h-[80vh] w-full bg-black object-contain"
+                  />
+                );
+              })()}
+              {(activeServiceVideo.caption || activeServiceVideo.views) && (
+                <div className="flex w-full items-center justify-between gap-4 border-t border-white/10 bg-[#111111] px-5 py-3.5 text-white">
+                  <p className="text-[13.5px] text-white/90">
+                    {activeServiceVideo.caption || activeServiceVideo.title}
+                  </p>
+                  {activeServiceVideo.views && (
+                    <span className="shrink-0 text-[12px] text-white/60">
+                      {activeServiceVideo.views}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

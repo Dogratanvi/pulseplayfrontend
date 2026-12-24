@@ -5,6 +5,14 @@ export function extractYouTubeId(url: string): string | null {
   return match ? match[1] : null;
 }
 
+export function isPlayableVideoUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (extractYouTubeId(trimmed)) return true;
+  if (!/^https?:\/\//i.test(trimmed)) return true;
+  return /\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(trimmed);
+}
+
 export function buildCdnUrl(path?: string | null): string {
   const trimmed = path?.trim();
   if (!trimmed) return "";

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "framer-motion";
-import { buildCdnUrl, extractYouTubeId } from "@/lib/media";
+import { buildCdnUrl, extractYouTubeId, isPlayableVideoUrl } from "@/lib/media";
 
 export interface WorkTickerItem {
   mediaType: "image" | "video";
@@ -52,10 +52,20 @@ export function VerticalWorkTicker({
   const [colHeights, setColHeights] = useState<number[]>([]);
   const colTrackRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Map each item reference back to its index in the original `items` array for lightbox navigation
-  const indexedItems = useMemo(
-    () => items.map((item, originalIndex) => ({ ...item, originalIndex })),
+  // Filter out non-playable external video URLs (e.g. Instagram reel pages with no thumbnail)
+  const validItems = useMemo(
+    () =>
+      items.filter(
+        (item) => item.mediaType !== "video" || isPlayableVideoUrl(item.url)
+      ),
     [items]
+  );
+
+  // Map each item reference back to its index in `validItems` for lightbox navigation
+  const indexedItems = useMemo(
+    () =>
+      validItems.map((item, originalIndex) => ({ ...item, originalIndex })),
+    [validItems]
   );
 
   const hasMixedWidths = useMemo(() => {
@@ -113,7 +123,8 @@ export function VerticalWorkTicker({
     return () => observer.disconnect();
   }, [columns]);
 
-  const activeItem = activeIndex !== null ? items[activeIndex] ?? null : null;
+  const activeItem =
+    activeIndex !== null ? validItems[activeIndex] ?? null : null;
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -125,11 +136,13 @@ export function VerticalWorkTicker({
         setActiveIndex(null);
       } else if (e.key === "ArrowRight") {
         setActiveIndex((prev) =>
-          prev === null ? null : (prev + 1) % items.length
+          prev === null ? null : (prev + 1) % validItems.length
         );
       } else if (e.key === "ArrowLeft") {
         setActiveIndex((prev) =>
-          prev === null ? null : (prev - 1 + items.length) % items.length
+          prev === null
+            ? null
+            : (prev - 1 + validItems.length) % validItems.length
         );
       }
     };
@@ -139,7 +152,7 @@ export function VerticalWorkTicker({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [activeIndex, items.length]);
+  }, [activeIndex, validItems.length]);
 
   const renderCard = (
     item: WorkTickerItem & { originalIndex: number },
@@ -238,14 +251,14 @@ export function VerticalWorkTicker({
             ✕
           </button>
 
-          {items.length > 1 && (
+          {validItems.length > 1 && (
             <>
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setActiveIndex(
-                    (activeIndex - 1 + items.length) % items.length
+                    (activeIndex - 1 + validItems.length) % validItems.length
                   );
                 }}
                 aria-label="Previous item"
@@ -266,7 +279,7 @@ export function VerticalWorkTicker({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setActiveIndex((activeIndex + 1) % items.length);
+                  setActiveIndex((activeIndex + 1) % validItems.length);
                 }}
                 aria-label="Next item"
                 className="fixed right-4 top-1/2 z-[10000] flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white text-[#111111] shadow-[0_8px_28px_rgba(0,0,0,0.35)] transition hover:scale-105 hover:bg-[#111111] hover:text-white md:right-7"
@@ -330,7 +343,7 @@ export function VerticalWorkTicker({
                   {activeItem.caption || projectName}
                 </p>
                 <span className="shrink-0 text-[12px] text-white/60">
-                  {activeIndex + 1} / {items.length}
+                  {activeIndex + 1} / {validItems.length}
                 </span>
               </div>
             )}

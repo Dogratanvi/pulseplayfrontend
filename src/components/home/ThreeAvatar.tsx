@@ -150,9 +150,8 @@ export function ThreeAvatar({ glbPath, fallbackImage, name }: ThreeAvatarProps) 
         <div
           ref={containerRef}
           aria-label={`${name} 3D avatar`}
-          className={`size-full cursor-grab transition-opacity duration-300 active:cursor-grabbing ${
-            loaded ? "opacity-100" : "opacity-0"
-          }`}
+          className={`size-full cursor-grab transition-opacity duration-300 active:cursor-grabbing ${loaded ? "opacity-100" : "opacity-0"
+            }`}
         />
       )}
 
