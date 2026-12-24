@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { AboutUsClient } from "@/components/about/AboutUsClient";
 import { getPageSeoMetadata } from "@/lib/seo";
 
@@ -20,6 +21,7 @@ export default function AboutUsPage() {
       <main className="flex-1">
         <AboutUsClient />
       </main>
+      <BuildForAiEraContactSection />
       <Footer />
     </div>
   );

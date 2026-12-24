@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { CaseStudiesListingClient } from "@/components/case-studies/CaseStudiesListingClient";
 import { getPageSeoMetadata } from "@/lib/seo";
 
@@ -18,6 +19,7 @@ export default function CaseStudiesPage() {
       <main className="flex-1">
         <CaseStudiesListingClient />
       </main>
+      <BuildForAiEraContactSection />
       <Footer />
     </div>
   );

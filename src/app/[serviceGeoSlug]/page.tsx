@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { LocationServiceClient } from "@/components/locations/LocationServiceClient";
 import { GEO_SERVICES } from "@/lib/geoLocations";
 import { buildSeoMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -133,6 +134,7 @@ export default function GeoServicePage({
         >
           <GeoServiceContent params={params} />
         </Suspense>
+        <BuildForAiEraContactSection />
       </main>
       <Footer />
     </div>

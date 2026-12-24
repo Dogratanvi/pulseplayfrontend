@@ -14,6 +14,7 @@ import {
 
 export interface FooterOfficeLocation {
   city: string;
+  countryCode?: "IN" | "AE" | "US";
   accentColor: string;
   image: string;
   imageAlt: string;
@@ -24,6 +25,74 @@ export interface FooterOfficeLocation {
   phoneHref: string;
   email?: string;
   isHeadOffice?: boolean;
+}
+
+function CountryFlag({ code }: { code?: "IN" | "AE" | "US" }) {
+  if (!code) return null;
+
+  if (code === "IN") {
+    return (
+      <span
+        aria-label="India"
+        title="India"
+        className="inline-flex h-[15px] w-[22px] shrink-0 overflow-hidden rounded-[3px] border border-black/10 shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+      >
+        <svg viewBox="0 0 22 15" className="h-full w-full" aria-hidden="true">
+          <rect width="22" height="5" fill="#FF9933" />
+          <rect y="5" width="22" height="5" fill="#FFFFFF" />
+          <rect y="10" width="22" height="5" fill="#138808" />
+          <circle cx="11" cy="7.5" r="1.7" fill="none" stroke="#000080" strokeWidth="0.6" />
+          <circle cx="11" cy="7.5" r="0.45" fill="#000080" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (code === "AE") {
+    return (
+      <span
+        aria-label="United Arab Emirates"
+        title="United Arab Emirates"
+        className="inline-flex h-[15px] w-[22px] shrink-0 overflow-hidden rounded-[3px] border border-black/10 shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+      >
+        <svg viewBox="0 0 22 15" className="h-full w-full" aria-hidden="true">
+          <rect x="6" width="16" height="5" fill="#00732F" />
+          <rect x="6" y="5" width="16" height="5" fill="#FFFFFF" />
+          <rect x="6" y="10" width="16" height="5" fill="#000000" />
+          <rect width="6" height="15" fill="#FF0000" />
+        </svg>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      aria-label="United States"
+      title="United States"
+      className="inline-flex h-[15px] w-[22px] shrink-0 overflow-hidden rounded-[3px] border border-black/10 shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+    >
+      <svg viewBox="0 0 22 15" className="h-full w-full" aria-hidden="true">
+        <rect width="22" height="15" fill="#FFFFFF" />
+        <rect width="22" height="1.5" y="0" fill="#B22234" />
+        <rect width="22" height="1.5" y="3" fill="#B22234" />
+        <rect width="22" height="1.5" y="6" fill="#B22234" />
+        <rect width="22" height="1.5" y="9" fill="#B22234" />
+        <rect width="22" height="1.5" y="12" fill="#B22234" />
+        <rect width="10" height="8" fill="#3C3B6E" />
+        <g fill="#FFFFFF">
+          <circle cx="2" cy="2" r="0.55" />
+          <circle cx="4.5" cy="2" r="0.55" />
+          <circle cx="7" cy="2" r="0.55" />
+          <circle cx="3.2" cy="4" r="0.55" />
+          <circle cx="5.8" cy="4" r="0.55" />
+          <circle cx="8.2" cy="4" r="0.55" />
+          <circle cx="2" cy="6" r="0.55" />
+          <circle cx="4.5" cy="6" r="0.55" />
+          <circle cx="7" cy="6" r="0.55" />
+        </g>
+      </svg>
+    </span>
+  );
 }
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -68,10 +137,12 @@ function OfficeAnalogClock({
   now,
   timeZone,
   timeZoneLabel,
+  accentColor,
 }: {
   now: Date | null;
   timeZone: string;
   timeZoneLabel: string;
+  accentColor: string;
 }) {
   const parts = now ? getTimePartsForZone(now, timeZone) : null;
 
@@ -81,151 +152,89 @@ function OfficeAnalogClock({
 
   return (
     <div
-      className="flex shrink-0 flex-col items-center gap-1"
+      className="flex shrink-0 flex-col items-center gap-1.5"
       title={parts ? `${parts.formatted} (${timeZoneLabel})` : timeZoneLabel}
     >
-      <svg
-        width={52}
-        height={50}
-        viewBox="0 0 56 54"
-        aria-label={
-          parts
-            ? `Local time ${parts.formatted} ${timeZoneLabel}`
-            : `Local clock ${timeZoneLabel}`
-        }
-        className="block drop-shadow-[0_4px_10px_rgba(17,24,39,0.18)]"
-      >
-        {/* Minimal wristwatch crown on 3 o'clock side */}
-        <rect x="49.5" y="24" width="3.5" height="6" rx="1.2" fill="#1f2937" />
-        <rect x="48" y="25.2" width="2" height="3.6" fill="#4b5563" />
-
-        {/* Outer sculpted dark bezel */}
-        <circle cx="26" cy="27" r="23.5" fill="#111827" />
-        <circle
-          cx="26"
-          cy="27"
-          r="21"
-          fill="#ffffff"
-          stroke="rgba(255,255,255,0.28)"
-          strokeWidth="1"
-        />
-        {/* Subtle inner chapter ring */}
-        <circle
-          cx="26"
-          cy="27"
-          r="19.2"
-          fill="none"
-          stroke="rgba(17,24,39,0.08)"
-          strokeWidth="0.75"
-        />
-
-        {/* 12 crisp hour markers (skip 12, 3, 6, 9 where bold numerals sit) */}
-        {Array.from({ length: 12 }).map((_, i) => {
-          if (i % 3 === 0) return null;
-          return (
-            <line
-              key={i}
-              x1="26"
-              y1="9"
-              x2="26"
-              y2="11.6"
-              stroke="rgba(17,24,39,0.45)"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-              transform={`rotate(${i * 30} 26 27)`}
-            />
-          );
-        })}
-
-        {/* Bold cardinal numerals */}
-        <text
-          x="26"
-          y="14.2"
-          textAnchor="middle"
-          fontSize="6.4"
-          fontWeight="800"
-          fill="#111827"
-          fontFamily="ui-sans-serif, system-ui, sans-serif"
+      <div className="flex size-[44px] items-center justify-center rounded-full border border-black/[0.08] bg-white/95 shadow-[0_6px_16px_-6px_rgba(17,24,39,0.18),inset_0_1px_0_rgba(255,255,255,0.9)]">
+        <svg
+          width={40}
+          height={40}
+          viewBox="0 0 40 40"
+          aria-label={
+            parts
+              ? `Local time ${parts.formatted} ${timeZoneLabel}`
+              : `Local clock ${timeZoneLabel}`
+          }
+          className="block"
         >
-          12
-        </text>
-        <text
-          x="40.8"
-          y="29.3"
-          textAnchor="middle"
-          fontSize="6.4"
-          fontWeight="800"
-          fill="#111827"
-          fontFamily="ui-sans-serif, system-ui, sans-serif"
-        >
-          3
-        </text>
-        <text
-          x="26"
-          y="44.2"
-          textAnchor="middle"
-          fontSize="6.4"
-          fontWeight="800"
-          fill="#111827"
-          fontFamily="ui-sans-serif, system-ui, sans-serif"
-        >
-          6
-        </text>
-        <text
-          x="11.2"
-          y="29.3"
-          textAnchor="middle"
-          fontSize="6.4"
-          fontWeight="800"
-          fill="#111827"
-          fontFamily="ui-sans-serif, system-ui, sans-serif"
-        >
-          9
-        </text>
-
-        {parts && (
-          <>
-            {/* Tapered hour hand */}
-            <g transform={`rotate(${hourAngle} 26 27)`}>
-              <path
-                d="M24.6 28.5 L25.3 16.5 L26 15.4 L26.7 16.5 L27.4 28.5 Z"
-                fill="#111827"
-              />
-            </g>
-
-            {/* Tapered minute hand */}
-            <g transform={`rotate(${minuteAngle} 26 27)`}>
-              <path
-                d="M25.1 29 L25.55 12.6 L26 11.4 L26.45 12.6 L26.9 29 Z"
-                fill="#111827"
-              />
-            </g>
-
-            {/* Coral-red sweeping second hand with counterweight */}
-            <g transform={`rotate(${secondAngle} 26 27)`}>
+          {/* Minimalist Braun-inspired tick marks */}
+          {Array.from({ length: 12 }).map((_, i) => {
+            const isCardinal = i % 3 === 0;
+            return (
               <line
-                x1="26"
-                y1="32"
-                x2="26"
-                y2="10.2"
-                stroke="#e8432e"
-                strokeWidth="1.05"
+                key={i}
+                x1="20"
+                y1={isCardinal ? "3.2" : "4.2"}
+                x2="20"
+                y2={isCardinal ? "6.6" : "5.8"}
+                stroke={isCardinal ? "#111827" : "rgba(17,24,39,0.28)"}
+                strokeWidth={isCardinal ? "1.35" : "0.9"}
                 strokeLinecap="round"
+                transform={`rotate(${i * 30} 20 20)`}
               />
-              <circle cx="26" cy="31.5" r="1.15" fill="#e8432e" />
-            </g>
-          </>
-        )}
+            );
+          })}
 
-        {/* Center pinion cap */}
-        <circle cx="26" cy="27" r="2.2" fill="#e8432e" />
-        <circle cx="26" cy="27" r="0.9" fill="#ffffff" />
-      </svg>
+          {parts && (
+            <>
+              {/* Clean capsule hour hand */}
+              <line
+                x1="20"
+                y1="20"
+                x2="20"
+                y2="11.2"
+                stroke="#111827"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                transform={`rotate(${hourAngle} 20 20)`}
+              />
 
-      {/* High-contrast live time pill badge */}
-      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#111827] px-2 py-[3px] text-[10px] font-bold leading-none tracking-[0.02em] text-white shadow-[0_2px_6px_rgba(17,24,39,0.2)] tabular-nums">
+              {/* Clean capsule minute hand */}
+              <line
+                x1="20"
+                y1="20"
+                x2="20"
+                y2="7.6"
+                stroke="#111827"
+                strokeWidth="1.45"
+                strokeLinecap="round"
+                transform={`rotate(${minuteAngle} 20 20)`}
+              />
+
+              {/* Refined accent second hand */}
+              <line
+                x1="20"
+                y1="23.2"
+                x2="20"
+                y2="6.2"
+                stroke={accentColor}
+                strokeWidth="0.9"
+                strokeLinecap="round"
+                transform={`rotate(${secondAngle} 20 20)`}
+              />
+            </>
+          )}
+
+          {/* Subtle center pin */}
+          <circle cx="20" cy="20" r="1.9" fill={accentColor} />
+          <circle cx="20" cy="20" r="0.7" fill="#ffffff" />
+        </svg>
+      </div>
+
+      {/* Crisp light frosted live time pill */}
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-black/[0.07] bg-white/90 px-2 py-[3px] text-[9.5px] font-semibold leading-none tracking-[0.02em] text-[#111827] shadow-[0_2px_6px_rgba(17,24,39,0.08)] tabular-nums">
         {parts ? parts.formatted : "--:--"}
-        <span className="text-[8.5px] font-semibold text-white/75">
+        <span className="text-[8.5px] font-medium text-[#6b7280]">
           {timeZoneLabel}
         </span>
       </span>
@@ -472,33 +481,36 @@ export function FooterMountainScene({
                         ? office.accentColor
                         : undefined,
                     }}
-                    className={`not-italic flex h-full cursor-pointer flex-col justify-between rounded-[18px] border-2 px-6 py-6 backdrop-blur-sm outline-none transition-all duration-300 ${isActiveCard
-                        ? "bg-white/50 shadow-[0_24px_48px_-18px_rgba(8,24,44,0.45)]"
-                        : "border-white/45 bg-white/35 shadow-[0_20px_42px_-20px_rgba(8,24,44,0.35)] hover:bg-white/50 hover:shadow-[0_24px_48px_-18px_rgba(8,24,44,0.5)]"
+                    className={`not-italic flex h-full cursor-pointer flex-col justify-between rounded-[18px] border-2 px-6 py-5 backdrop-blur-md outline-none transition-all duration-300 ${isActiveCard
+                        ? "bg-white/90 shadow-[0_24px_48px_-18px_rgba(8,24,44,0.28)]"
+                        : "border-white/75 bg-white/78 shadow-[0_20px_42px_-20px_rgba(8,24,44,0.2)] hover:bg-white/90 hover:shadow-[0_24px_48px_-18px_rgba(8,24,44,0.3)]"
                       }`}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
+                          <div className="mb-2 flex items-center gap-2">
+                            <CountryFlag code={office.countryCode} />
+                            {isHq && (
+                              <span className="rounded-full bg-[#111111]/[0.06] px-2 py-[2px] text-[10px] font-semibold text-[#333333]">
+                                Head office
+                              </span>
+                            )}
+                          </div>
                           <h3 className="text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-[#111111]">
                             {office.city}
                           </h3>
-
-                          {isHq && (
-                            <p className="mt-1 text-[12px] font-semibold text-[#111111]">
-                              Head office
-                            </p>
-                          )}
                         </div>
 
                         <OfficeAnalogClock
                           now={now}
                           timeZone={office.timeZone}
                           timeZoneLabel={office.timeZoneLabel}
+                          accentColor={office.accentColor}
                         />
                       </div>
 
-                      <div className="mt-2.5 text-[12px] leading-[18px] text-[#2f333a]">
+                      <div className="mt-2.5 text-[12px] leading-[18px] text-[#3f444d]">
                         {office.addressLines.map((line) => (
                           <span key={line} className="block">
                             {line}
@@ -514,10 +526,10 @@ export function FooterMountainScene({
                       >
                         {office.phone}
                       </a>
-                      {isHq && office.email && (
+                      {office.email && (
                         <a
                           href={`mailto:${office.email}`}
-                          className="inline-block w-fit text-[12.5px] font-bold text-[#111111] underline-offset-4 transition-colors hover:text-[#e8432e] hover:underline"
+                          className="inline-block w-fit text-[12.5px] font-semibold text-[#374151] underline-offset-4 transition-colors hover:text-[#111111] hover:underline"
                         >
                           {office.email}
                         </a>
@@ -556,19 +568,23 @@ export function FooterMountainScene({
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
+                      <div className="mb-2 flex items-center gap-2">
+                        <CountryFlag code={office.countryCode} />
+                        {isHq && (
+                          <span className="rounded-full bg-[#111111]/[0.06] px-2 py-[2px] text-[10px] font-semibold text-[#333333]">
+                            Head office
+                          </span>
+                        )}
+                      </div>
                       <h3 className="text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-[#111111]">
                         {office.city}
                       </h3>
-                      {isHq && (
-                        <p className="mt-1 text-[12px] font-semibold text-[#111111]">
-                          Head office
-                        </p>
-                      )}
                     </div>
                     <OfficeAnalogClock
                       now={now}
                       timeZone={office.timeZone}
                       timeZoneLabel={office.timeZoneLabel}
+                      accentColor={office.accentColor}
                     />
                   </div>
                   <div className="mt-2 text-[12.5px] leading-[19px] text-[#555860]">
@@ -586,10 +602,10 @@ export function FooterMountainScene({
                   >
                     {office.phone}
                   </a>
-                  {isHq && office.email && (
+                  {office.email && (
                     <a
                       href={`mailto:${office.email}`}
-                      className="w-fit text-[13px] font-bold text-[#111111]"
+                      className="w-fit text-[12.5px] font-semibold text-[#374151]"
                     >
                       {office.email}
                     </a>

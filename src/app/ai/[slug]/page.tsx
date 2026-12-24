@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { AiServiceDetailClient } from "@/components/ai/AiServiceDetailClient";
 import { getAiServiceSeoMetadata } from "@/lib/seo";
 
@@ -42,6 +43,7 @@ export default function AiServiceDetailPage({
           <AiServiceDetailContent params={params} />
         </Suspense>
       </main>
+      <BuildForAiEraContactSection />
       <Footer />
     </div>
   );

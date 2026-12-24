@@ -9,7 +9,7 @@ import {
   useSingleClientBySlug,
 } from "@/apollo/actions";
 import { ActionPill } from "@/components/home/ActionPill";
-import { Team3DCard } from "@/components/team/TeamListingClient";
+import { TeamCardsSlider } from "@/components/shared/TeamCardsSlider";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { FaArrowRight } from "@/components/shared/FaArrow";
 import { VerticalWorkTicker } from "@/components/case-studies/VerticalWorkTicker";
@@ -48,6 +48,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
   const [isTestimonialPlaying, setIsTestimonialPlaying] = useState(false);
   const [testimonialModalOpen, setTestimonialModalOpen] = useState(false);
   const [relatedPage, setRelatedPage] = useState(0);
+  const relatedDragStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!testimonialModalOpen && !activeServiceVideo) return;
@@ -1082,28 +1083,25 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
             </h2>
           </div>
 
-          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {workedTeam.map((member, index) => (
-              <Team3DCard
-                key={member.id}
-                slug={member.slug}
-                name={member.name}
-                designation={member.role}
-                img={member.photo}
-                index={index}
-              />
-            ))}
-          </ul>
+          <TeamCardsSlider
+            members={workedTeam.map((member) => ({
+              id: member.id,
+              slug: member.slug,
+              name: member.name,
+              designation: member.role,
+              img: member.photo,
+            }))}
+          />
         </section>
       )}
 
-      {/* Related Case Studies */}
+      {/* Similar Case Studies */}
       {relatedClients.length > 0 && (
         <section className="mx-auto max-w-[1440px] px-6 pb-20 md:px-10">
           <div className="mb-10 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]">
-                Related
+                Similar
               </span>
               <span className="font-serif-italic block text-[36px] font-normal leading-[1.15] md:text-[44px] xl:text-[48px]">
                 Case Studies
@@ -1111,16 +1109,52 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div
+            onPointerDown={(e) => {
+              relatedDragStartXRef.current = e.clientX;
+            }}
+            onPointerUp={(e) => {
+              if (relatedDragStartXRef.current === null || relatedPageCount <= 1) return;
+              const diff = relatedDragStartXRef.current - e.clientX;
+              relatedDragStartXRef.current = null;
+              if (Math.abs(diff) < 45) return;
+              if (diff > 0) {
+                setRelatedPage((safeRelatedPage + 1) % relatedPageCount);
+              } else {
+                setRelatedPage((safeRelatedPage - 1 + relatedPageCount) % relatedPageCount);
+              }
+            }}
+            onPointerCancel={() => {
+              relatedDragStartXRef.current = null;
+            }}
+            onTouchStart={(e) => {
+              relatedDragStartXRef.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (relatedDragStartXRef.current === null || relatedPageCount <= 1) return;
+              const endX = e.changedTouches[0]?.clientX ?? relatedDragStartXRef.current;
+              const diff = relatedDragStartXRef.current - endX;
+              relatedDragStartXRef.current = null;
+              if (Math.abs(diff) < 45) return;
+              if (diff > 0) {
+                setRelatedPage((safeRelatedPage + 1) % relatedPageCount);
+              } else {
+                setRelatedPage((safeRelatedPage - 1 + relatedPageCount) % relatedPageCount);
+              }
+            }}
+            className="grid cursor-grab grid-cols-1 gap-6 touch-pan-y select-none active:cursor-grabbing md:grid-cols-2"
+          >
             {visibleRelated.map((rel, idx) => {
               const relLogo = buildCdnUrl(
                 rel.projectLogoTransparent || rel.projectLogo
               );
               const relTag =
-                rel.services?.[0]?.label?.trim() ||
                 getClientIndustries(rel)[0] ||
+                rel.services?.[0]?.label?.trim() ||
                 "Case Study";
-              const relDesc = stripHtml(rel.landingDescription);
+              const relServices = (rel.services ?? []).filter(
+                (s) => s.label?.trim()
+              );
               const relKpis =
                 rel.kpi?.kpi !== false ? (rel.kpi?.list ?? []).slice(0, 3) : [];
               const bgTint =
@@ -1139,7 +1173,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                       {relLogo ? (
                         <img
                           src={relLogo}
-                          alt={rel.projectName || "Related client"}
+                          alt={rel.projectName || "Similar client"}
                           className="h-[52px] w-auto max-w-[220px] object-contain object-left md:h-[58px]"
                         />
                       ) : (
@@ -1153,10 +1187,22 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
                       </span>
                     </div>
 
-                    {relDesc && (
-                      <p className="mt-4 line-clamp-3 text-[13px] leading-[1.6] text-[#555555]">
-                        {relDesc}
-                      </p>
+                    {relServices.length > 0 && (
+                      <div className="mt-5 flex flex-wrap items-center gap-2">
+                        {relServices.slice(0, 3).map((svc, sIdx) => (
+                          <span
+                            key={`${svc.value || svc.label}-${sIdx}`}
+                            className="inline-flex items-center rounded-full border border-black/[0.06] bg-white/85 px-3 py-1 text-[12px] font-medium text-[#333333]"
+                          >
+                            {svc.label}
+                          </span>
+                        ))}
+                        {relServices.length > 3 && (
+                          <span className="inline-flex items-center rounded-full border border-dashed border-black/20 bg-white/60 px-3 py-1 text-[11.5px] font-semibold text-[#555555]">
+                            +{relServices.length - 3} more
+                          </span>
+                        )}
+                      </div>
                     )}
 
                     {relKpis.length > 0 && (
@@ -1177,7 +1223,7 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
 
                   <div className="mt-7">
                     <ActionPill href={`/case-studies/${rel.slug}`} className="h-[42px] px-[22px] text-[14px]">
-                      View Project
+                      View Case Study
                     </ActionPill>
                   </div>
                 </div>
@@ -1186,19 +1232,61 @@ export function CaseStudyDetailClient({ slug }: { slug: string }) {
           </div>
 
           {relatedPageCount > 1 && (
-            <div className="mt-6 flex items-center justify-center gap-2">
-              {Array.from({ length: relatedPageCount }).map((_, pIdx) => (
-                <button
-                  key={pIdx}
-                  type="button"
-                  aria-label={`Show related case studies page ${pIdx + 1}`}
-                  onClick={() => setRelatedPage(pIdx)}
-                  className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${pIdx === safeRelatedPage
-                    ? "w-6 bg-[#111111]"
-                    : "w-2 bg-black/20 hover:bg-black/40"
-                    }`}
-                />
-              ))}
+            <div className="mt-7 flex items-center justify-center gap-4">
+              <button
+                type="button"
+                aria-label="Previous similar case studies"
+                onClick={() =>
+                  setRelatedPage(
+                    (safeRelatedPage - 1 + relatedPageCount) % relatedPageCount
+                  )
+                }
+                className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.05)] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M10 3.5L5.5 8L10 12.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+
+              <div className="flex items-center gap-2">
+                {Array.from({ length: relatedPageCount }).map((_, pIdx) => (
+                  <button
+                    key={pIdx}
+                    type="button"
+                    aria-label={`Show similar case studies page ${pIdx + 1}`}
+                    onClick={() => setRelatedPage(pIdx)}
+                    className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${pIdx === safeRelatedPage
+                      ? "w-6 bg-[#111111]"
+                      : "w-2 bg-black/20 hover:bg-black/40"
+                      }`}
+                  />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                aria-label="Next similar case studies"
+                onClick={() =>
+                  setRelatedPage((safeRelatedPage + 1) % relatedPageCount)
+                }
+                className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.05)] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M6 3.5L10.5 8L6 12.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
             </div>
           )}
         </section>

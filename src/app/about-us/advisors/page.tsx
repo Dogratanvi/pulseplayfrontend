@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { AdvisorsListingClient } from "@/components/advisors/AdvisorsListingClient";
 import { getPageSeoMetadata } from "@/lib/seo";
 
@@ -29,6 +30,7 @@ export default function AdvisorsPage() {
           <AdvisorsListingClient />
         </Suspense>
       </main>
+      <BuildForAiEraContactSection />
       <Footer />
     </div>
   );

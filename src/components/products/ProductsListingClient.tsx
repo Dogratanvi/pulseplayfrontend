@@ -12,7 +12,7 @@ import {
 import { Reveal } from "@/components/home/Reveal";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
-import { resolveProductCardTags } from "@/lib/products";
+import { resolveProductCardTags, resolveProductTagline } from "@/lib/products";
 
 const CARD_PASTEL_BG = [
   "#ebe6f5",
@@ -115,12 +115,14 @@ export function ProductsListingClient() {
         ) : (
           <div className="flex w-full flex-col gap-[24px]">
             {products.map((product, idx) => {
-              const number = String(idx + 1).padStart(2, "0");
               const cardBg = allSameDefaultBg
                 ? CARD_PASTEL_BG[idx % CARD_PASTEL_BG.length]
                 : product.cardBgColor?.trim() ||
                   CARD_PASTEL_BG[idx % CARD_PASTEL_BG.length];
+              const logoUrl = buildCdnUrl(product.logo);
+              const tagline = resolveProductTagline(product);
               const description =
+                product.shortDescription?.trim() ||
                 product.heroSection?.paragraph?.trim() ||
                 stripHtml(product.para) ||
                 "";
@@ -140,19 +142,35 @@ export function ProductsListingClient() {
                 >
                   {/* Left content column */}
                   <div className="flex flex-1 flex-col justify-between gap-8 p-[12px] sm:p-[20px]">
-                    <p className="text-[40px] font-bold leading-none text-black md:text-[48px]">
-                      {number}
-                    </p>
+                    {logoUrl ? (
+                      <Link
+                        href={`/products/${product.slug}`}
+                        className="inline-flex w-fit items-center rounded-[10px] border border-black/[0.06] bg-white px-4 py-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)]"
+                      >
+                        <img
+                          src={logoUrl}
+                          alt={`${product.productName || "Product"} logo`}
+                          className="h-9 w-auto max-w-[180px] object-contain object-left md:h-10"
+                        />
+                      </Link>
+                    ) : (
+                      <div aria-hidden="true" />
+                    )}
 
                     <div className="flex flex-col items-start gap-[32px] md:gap-[42px]">
-                      <div className="flex flex-col gap-[12px]">
+                      <div className="flex flex-col gap-[10px]">
                         <Link href={`/products/${product.slug}`}>
-                          <h2 className="text-[28px] font-bold leading-[1.15] tracking-[-1px] text-black transition-opacity hover:opacity-80 md:text-[32px] md:tracking-[-1.5px]">
+                          <h2 className="text-[28px] font-bold leading-[1.2] tracking-[-1px] text-black transition-opacity hover:opacity-80 md:text-[34px] md:tracking-[-1.5px]">
                             {product.productName}
+                            {tagline && (
+                              <span className="text-[14px] font-normal tracking-normal text-black/65 md:text-[16px]">
+                                {" "}- {tagline}
+                              </span>
+                            )}
                           </h2>
                         </Link>
                         {description && (
-                          <p className="text-[16px] font-normal leading-[26px] text-black/85 md:text-[18px] md:leading-[30px]">
+                          <p className="mt-1 text-[16px] font-normal leading-[26px] text-black/85 md:text-[18px] md:leading-[30px]">
                             {description}
                           </p>
                         )}

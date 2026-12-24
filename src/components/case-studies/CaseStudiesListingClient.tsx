@@ -2,16 +2,129 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useAllClientsWeb } from "@/apollo/actions";
+import { useAllClientsWeb, useAllServices } from "@/apollo/actions";
 import { TiltCard } from "@/components/home/PremiumMotion";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { FaArrowRight } from "@/components/shared/FaArrow";
 import { FaqSection } from "@/components/shared/FaqSection";
 import { getClientIndustries } from "@/lib/caseStudies";
-import { buildCdnUrl, stripHtml } from "@/lib/media";
+import { buildCdnUrl } from "@/lib/media";
+
+interface ServiceLinkItem {
+  value?: string | null;
+  label?: string | null;
+}
+
+function CaseStudyGridCard({
+  slug,
+  projectName,
+  cardImg,
+  industry,
+  services,
+  getServiceHref,
+}: {
+  slug: string;
+  projectName: string;
+  cardImg: string;
+  industry: string;
+  services: ServiceLinkItem[];
+  getServiceHref: (svc: ServiceLinkItem) => string;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const MAX_VISIBLE = 2;
+  const visibleServices = expanded ? services : services.slice(0, MAX_VISIBLE);
+  const hiddenCount = Math.max(0, services.length - MAX_VISIBLE);
+
+  return (
+    <TiltCard className="group/card flex h-full flex-col rounded-[22px] border border-black/[0.06] bg-white p-3 shadow-[0_6px_24px_-12px_rgba(17,17,17,0.08)] transition-all duration-300 hover:border-black/[0.12] hover:shadow-[0_22px_48px_-18px_rgba(17,17,17,0.14)]">
+      {/* Logo Stage */}
+      <Link
+        href={`/case-studies/${slug}`}
+        className="relative flex aspect-[16/10] w-full shrink-0 items-center justify-center overflow-hidden rounded-[16px] border border-black/[0.04] bg-gradient-to-br from-[#faf8f4] via-[#f6f5f9] to-[#f4f7f5] p-7 transition-colors duration-300 group-hover/card:from-[#f5f0fb] group-hover/card:via-[#f8f5f1] group-hover/card:to-[#eef5f1]"
+      >
+        {/* Subtle decorative mesh glow */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full bg-white/70 blur-2xl transition-transform duration-500 group-hover/card:scale-125"
+        />
+
+        {cardImg ? (
+          <img
+            src={cardImg}
+            alt={projectName || "Case study"}
+            className="relative z-10 max-h-[60%] max-w-[68%] object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-105"
+          />
+        ) : (
+          <span className="relative z-10 text-[16px] font-bold text-[#111218]">
+            {projectName}
+          </span>
+        )}
+
+        {/* Light Theme Industry Badge */}
+        <span className="absolute left-3 top-3 z-20 inline-flex items-center rounded-full border border-black/[0.06] bg-white/90 px-2.5 py-1 text-[10px] font-semibold tracking-[0.02em] text-[#333333] shadow-[0_2px_10px_rgba(0,0,0,0.05)] backdrop-blur-md">
+          {industry}
+        </span>
+      </Link>
+
+      {/* Content */}
+      <div className="flex flex-1 flex-col px-2 pb-1 pt-4">
+        <Link href={`/case-studies/${slug}`} className="block">
+          <h2 className="line-clamp-1 text-[17.5px] font-bold leading-[1.3] tracking-[-0.015em] text-[#111218] transition-colors group-hover/card:text-black">
+            {projectName}
+          </h2>
+        </Link>
+
+        {/* Creative Compact Service Chips */}
+        {services.length > 0 && (
+          <div className="mt-3">
+            <span className="mb-1.5 block text-[9.5px] font-semibold tracking-[0.1em] text-[#9a9a9a] uppercase">
+              Scope
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {visibleServices.map((svc, sIdx) => (
+                <Link
+                  key={`${svc.value || svc.label}-${sIdx}`}
+                  href={getServiceHref(svc)}
+                  className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#e7e2f2] bg-[#f7f4fc] px-2.5 py-0.5 text-[11px] font-medium leading-[17px] text-[#3a3545] transition-all hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+                >
+                  <span className="truncate">{svc.label}</span>
+                </Link>
+              ))}
+              {hiddenCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setExpanded((prev) => !prev)}
+                  className="inline-flex cursor-pointer items-center rounded-full border border-dashed border-black/20 bg-white px-2.5 py-0.5 text-[10.5px] font-semibold leading-[17px] text-[#555555] transition-colors hover:border-[#111111] hover:text-[#111111]"
+                >
+                  {expanded ? "Show less" : `+${hiddenCount} more`}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Perfectly Aligned Bottom Bar */}
+        <div className="mt-auto pt-4">
+          <div className="border-t border-black/[0.06] pt-3">
+            <Link
+              href={`/case-studies/${slug}`}
+              className="group/cta inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#111218]"
+            >
+              <span className="underline-offset-4 group-hover/cta:underline">
+                View Case Study
+              </span>
+              <FaArrowRight className="size-3 transition-transform duration-300 group-hover/card:translate-x-0.5" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </TiltCard>
+  );
+}
 
 export function CaseStudiesListingClient() {
   const { data, loading } = useAllClientsWeb();
+  const { data: servicesData } = useAllServices();
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [selectedService, setSelectedService] = useState<string>("All");
   const [selectedIndustry, setSelectedIndustry] = useState<string>("All");
@@ -39,6 +152,34 @@ export function CaseStudiesListingClient() {
     () => (data?.getAllClientsWeb ?? []).filter((c) => c.slug),
     [data]
   );
+
+  const serviceHrefMap = useMemo(() => {
+    const byId = new Map<string, string>();
+    const byName = new Map<string, string>();
+    const all = servicesData?.getAllServices ?? [];
+    for (const svc of all) {
+      if (!svc.slug) continue;
+      const href = svc.parentCategory?.slug
+        ? `/services/${svc.parentCategory.slug}/${svc.slug}`
+        : `/services/${svc.slug}`;
+      if (svc.id) byId.set(svc.id, href);
+      if (svc.servicesName) {
+        byName.set(svc.servicesName.trim().toLowerCase(), href);
+      }
+    }
+    return { byId, byName };
+  }, [servicesData]);
+
+  const getServiceHref = (svc: { value?: string | null; label?: string | null }) => {
+    if (svc.value && serviceHrefMap.byId.has(svc.value)) {
+      return serviceHrefMap.byId.get(svc.value)!;
+    }
+    const labelKey = svc.label?.trim().toLowerCase();
+    if (labelKey && serviceHrefMap.byName.has(labelKey)) {
+      return serviceHrefMap.byName.get(labelKey)!;
+    }
+    return "/services";
+  };
 
   const servicesList = useMemo(() => {
     const set = new Set<string>();
@@ -340,64 +481,26 @@ export function CaseStudiesListingClient() {
             </p>
           </div>
         ) : viewMode === "grid" ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {filteredClients.map((client) => {
               const cardImg = buildCdnUrl(
                 client.projectLogoTransparent || client.projectLogo
               );
               const industry = getClientIndustries(client)[0] || "Case Study";
-              const desc =
-                stripHtml(client.projectDescription) ||
-                stripHtml(client.landingDescription);
+              const clientServices = (client.services ?? []).filter(
+                (s) => s.label?.trim()
+              );
 
               return (
-                <TiltCard
+                <CaseStudyGridCard
                   key={client.id}
-                  className="rounded-[18px] border border-black/[0.07] bg-white p-3.5 shadow-[0_4px_18px_rgba(0,0,0,0.03)] transition-shadow duration-300 hover:shadow-[0_18px_40px_rgba(0,0,0,0.08)]"
-                >
-                  <Link
-                    href={`/case-studies/${client.slug}`}
-                    className="group flex h-full flex-col justify-between gap-4"
-                  >
-                    <div>
-                      <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[12px] border border-black/[0.05] bg-white p-5">
-                        {cardImg ? (
-                          <img
-                            src={cardImg}
-                            alt={client.projectName || "Case study"}
-                            className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <span className="text-[18px] font-bold text-[#111218]">
-                            {client.projectName}
-                          </span>
-                        )}
-                        <span className="absolute left-3 top-3 rounded-full bg-black/55 px-3 py-1 text-[10.5px] font-medium leading-[14px] text-white backdrop-blur-sm">
-                          {industry}
-                        </span>
-                      </div>
-
-                      <div className="mt-4 px-1">
-                        <h2 className="line-clamp-1 text-[17px] font-bold leading-[1.35] text-[#111218] transition-colors group-hover:text-black/75">
-                          {client.projectName}
-                        </h2>
-
-                        {desc && (
-                          <p className="mt-1.5 line-clamp-3 text-[13px] leading-[20px] text-[#6f6f6f]">
-                            {desc}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="px-1 pb-0.5">
-                      <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#111218] underline-offset-4 group-hover:underline">
-                        <span>View Case Study</span>
-                        <FaArrowRight className="size-3" />
-                      </span>
-                    </div>
-                  </Link>
-                </TiltCard>
+                  slug={client.slug!}
+                  projectName={client.projectName || "Case Study"}
+                  cardImg={cardImg}
+                  industry={industry}
+                  services={clientServices}
+                  getServiceHref={getServiceHref}
+                />
               );
             })}
           </div>
@@ -408,49 +511,64 @@ export function CaseStudiesListingClient() {
                 client.projectLogoTransparent || client.projectLogo
               );
               const industry = getClientIndustries(client)[0] || "Case Study";
-              const desc =
-                stripHtml(client.projectDescription) ||
-                stripHtml(client.landingDescription);
+              const clientServices = (client.services ?? []).filter(
+                (s) => s.label?.trim()
+              );
 
               return (
-                <Link
+                <div
                   key={client.id}
-                  href={`/case-studies/${client.slug}`}
                   className="group flex flex-col items-start justify-between gap-4 rounded-[20px] border border-[#e2dcd0] bg-white p-5 transition-all hover:shadow-[0_10px_28px_rgba(0,0,0,0.06)] sm:flex-row sm:items-center"
                 >
                   <div className="flex items-center gap-5">
-                    <div className="flex h-[76px] w-[120px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-[#e2dcd0]/60 bg-white p-2">
+                    <Link
+                      href={`/case-studies/${client.slug}`}
+                      className="flex h-[76px] w-[120px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-[#e2dcd0]/60 bg-white p-3"
+                    >
                       {cardImg ? (
                         <img
                           src={cardImg}
                           alt={client.projectName || "Case study"}
-                          className="max-h-full max-w-full object-contain"
+                          className="max-h-[72%] max-w-[78%] object-contain"
                         />
                       ) : (
                         <span className="text-[13px] font-bold text-[#111218]">
                           {client.projectName}
                         </span>
                       )}
-                    </div>
+                    </Link>
                     <div>
-                      <span className="inline-block rounded-full bg-[#f4f1ea] px-3 py-1 text-[12px] font-medium tracking-[0.3px] text-[#111218]">
+                      <span className="inline-block rounded-full border border-black/[0.06] bg-[#f5f4f1] px-3 py-0.5 text-[11px] font-medium tracking-[0.2px] text-[#333333]">
                         {industry}
                       </span>
-                      <h2 className="mt-1.5 text-[18px] font-bold text-[#111218]">
-                        {client.projectName}
-                      </h2>
-                      {desc && (
-                        <p className="mt-1 line-clamp-1 max-w-[600px] text-[14px] text-[#858792]">
-                          {desc}
-                        </p>
+                      <Link href={`/case-studies/${client.slug}`} className="block">
+                        <h2 className="mt-1.5 text-[18px] font-bold text-[#111218] transition-colors hover:text-black/75">
+                          {client.projectName}
+                        </h2>
+                      </Link>
+                      {clientServices.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {clientServices.map((svc, sIdx) => (
+                            <Link
+                              key={`${svc.value || svc.label}-${sIdx}`}
+                              href={getServiceHref(svc)}
+                              className="inline-flex items-center rounded-full border border-black/[0.06] bg-[#f5f4f1] px-2.5 py-0.5 text-[11px] font-medium leading-[16px] text-[#444444] transition-colors hover:border-black/20 hover:bg-white hover:text-[#111111]"
+                            >
+                              {svc.label}
+                            </Link>
+                          ))}
+                        </div>
                       )}
                     </div>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-[#111218] underline-offset-4 group-hover:underline">
+                  <Link
+                    href={`/case-studies/${client.slug}`}
+                    className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-[#111218] underline-offset-4 hover:underline"
+                  >
                     <span>View Case Study</span>
                     <FaArrowRight className="size-3" />
-                  </span>
-                </Link>
+                  </Link>
+                </div>
               );
             })}
           </div>

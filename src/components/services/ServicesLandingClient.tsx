@@ -3,13 +3,21 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { useAllClientsWeb, useAllServices } from "@/apollo/actions";
+import {
+  useAllActiveTeamMember,
+  useAllClientsWeb,
+  useAllServices,
+} from "@/apollo/actions";
 import type { ServiceItemData } from "@/apollo/queries";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { FaArrowRight } from "@/components/shared/FaArrow";
 import { FaqSection } from "@/components/shared/FaqSection";
+import { TrustedBrandsSlider } from "@/components/shared/TrustedBrandsSlider";
 import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
+import { ClientTestimonialsSlider } from "@/components/shared/ClientTestimonialsSlider";
+import { compareTeamMembers } from "@/components/home/TeamSection";
+import { TeamCardsSlider } from "@/components/shared/TeamCardsSlider";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
 import { matchClientsForServiceCard, sortMainServices } from "@/lib/services";
 
@@ -107,6 +115,7 @@ export function ServicesLandingClient({
 } = {}) {
   const { data, loading } = useAllServices();
   const { data: clientsData } = useAllClientsWeb();
+  const { data: teamData } = useAllActiveTeamMember();
   const reduceMotion = useReducedMotion();
   const [activeStep, setActiveStep] = useState(0);
   const [isProcessPaused, setIsProcessPaused] = useState(false);
@@ -142,6 +151,52 @@ export function ServicesLandingClient({
     () => rawServices.filter((s) => s.status !== false),
     [rawServices]
   );
+
+  const trustedBrands = useMemo(
+    () =>
+      allClients.map((client, idx) => ({
+        key: client.id || `${client.slug}-${idx}`,
+        label: client.projectName?.trim() || "Client",
+        logoUrl: buildCdnUrl(
+          client.projectLogoTransparent ||
+            client.projectLogo ||
+            client.blackAndWhiteLogo?.logo
+        ),
+        slug: client.slug || null,
+        bgColor: client.clientColorTheme || null,
+      })),
+    [allClients]
+  );
+
+  const teamMembers = useMemo(() => {
+    const allMembers = teamData?.getAllActiveTeamMember ?? [];
+    if (allMembers.length === 0) return [];
+
+    const expertIds = new Set<string>();
+    const expertNames = new Set<string>();
+
+    for (const svc of allServicesList) {
+      for (const ref of svc.expert ?? []) {
+        if (ref?.value?.trim()) expertIds.add(ref.value.trim());
+        if (ref?.label?.trim()) {
+          expertNames.add(ref.label.trim().toLowerCase());
+        }
+      }
+    }
+
+    if (expertIds.size === 0 && expertNames.size === 0) return [];
+
+    return allMembers
+      .filter((m) => {
+        if (!m.slug) return false;
+        const idMatch = Boolean(m.id && expertIds.has(m.id));
+        const nameMatch = Boolean(
+          m.memberName && expertNames.has(m.memberName.trim().toLowerCase())
+        );
+        return idMatch || nameMatch;
+      })
+      .sort(compareTeamMembers);
+  }, [teamData, allServicesList]);
 
   return (
     <div className="relative w-full overflow-hidden bg-white">
@@ -212,11 +267,6 @@ export function ServicesLandingClient({
                 stripHtml(service.servicesPara1) ||
                 service.capabilitiesDescription?.trim() ||
                 "";
-              const coverImg = buildCdnUrl(
-                service.servicesAvatar ||
-                service.servicesCover ||
-                service.servicesImg1
-              );
               const capabilityTags = (service.capabilities ?? [])
                 .map((c) => c.label?.trim())
                 .filter((label): label is string => Boolean(label));
@@ -236,19 +286,6 @@ export function ServicesLandingClient({
                   className={`group flex flex-col justify-between rounded-[20px] border border-[#e2dcd0] bg-gradient-to-br ${gradient} p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(0,0,0,0.07)] md:p-7`}
                 >
                   <div>
-                    {coverImg && (
-                      <Link
-                        href={`/services/${service.slug}`}
-                        className="mb-5 block h-[180px] w-full overflow-hidden rounded-[14px] bg-white/70"
-                      >
-                        <img
-                          src={coverImg}
-                          alt={service.servicesName || "Service"}
-                          className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </Link>
-                    )}
-
                     <Link href={`/services/${service.slug}`}>
                       <h2 className="text-[22px] font-bold leading-[1.3] text-[#111218] transition-colors group-hover:text-black/75">
                         {service.servicesName}
@@ -519,6 +556,49 @@ export function ServicesLandingClient({
           </div>
         </div>
       </section>
+
+      {/* Trusted By Brands / Case Studies Logos Slider (matching Service Detail design) */}
+      <TrustedBrandsSlider
+        brands={trustedBrands}
+        heading="Trusted By Brands,"
+        subHeading="Chosen for Performance."
+      />
+
+      {/* Testimonials Slider (matching Case Study detail card design) */}
+      <ClientTestimonialsSlider />
+
+      {/* Team Section (matching Service Detail card grid design) */}
+      {teamMembers.length > 0 && (
+        <section
+          id="service-team"
+          className="relative z-10 mx-auto max-w-[1440px] scroll-mt-[112px] px-6 py-16 md:px-10 md:py-20"
+        >
+          <div className="mb-10 text-center">
+            <h2 className="text-[#111111]">
+              <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[40px]">
+                The People Behind,
+              </span>
+              <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[42px]">
+                Every Winning Campaign.
+              </span>
+            </h2>
+          </div>
+
+          <TeamCardsSlider
+            members={teamMembers.map((member) => ({
+              id: member.id,
+              slug: member.slug,
+              name: member.memberName?.trim() || "Team Member",
+              designation: member.memberDesignation,
+              img: buildCdnUrl(member.memberCover || member.memberAvatar),
+            }))}
+          />
+
+          <div className="mt-10 flex justify-center">
+            <ActionPill href="/team">View Full Team</ActionPill>
+          </div>
+        </section>
+      )}
 
       {/* FAQ Section */}
       <FaqSection borderTop />

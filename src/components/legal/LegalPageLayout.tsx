@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { Reveal } from "@/components/home/Reveal";
 
@@ -208,6 +209,8 @@ export function LegalPageLayout({
           </div>
         </section>
       </main>
+
+      <BuildForAiEraContactSection />
 
       <Footer />
     </div>

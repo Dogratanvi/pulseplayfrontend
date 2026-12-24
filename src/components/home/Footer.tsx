@@ -52,6 +52,7 @@ const RESOURCES_SECTION: FooterSection = {
 const OFFICE_LOCATIONS: FooterOfficeLocation[] = [
   {
     city: "Dharamshala",
+    countryCode: "IN",
     accentColor: "#e8432e",
     isHeadOffice: true,
     image: "/images/pulseplay-website-footer.png",
@@ -69,6 +70,7 @@ const OFFICE_LOCATIONS: FooterOfficeLocation[] = [
   },
   {
     city: "Dubai",
+    countryCode: "AE",
     accentColor: "#EC008C",
     image: "/images/dubai.webp",
     imageAlt: "Dubai skyline with Burj Khalifa and palm trees",
@@ -81,9 +83,11 @@ const OFFICE_LOCATIONS: FooterOfficeLocation[] = [
     ],
     phone: "+971 54 379 6055",
     phoneHref: "tel:+971543796055",
+    email: "info@pulseplaydigital.com",
   },
   {
     city: "Pune",
+    countryCode: "IN",
     accentColor: "#C88A00",
     image: "/images/pune.webp",
     imageAlt: "Pune cityscape with Shaniwar Wada and Sahyadri hills",
@@ -96,9 +100,11 @@ const OFFICE_LOCATIONS: FooterOfficeLocation[] = [
     ],
     phone: "+91 98346 62720",
     phoneHref: "tel:+919834662720",
+    email: "info@pulseplaydigital.com",
   },
   {
     city: "New Jersey",
+    countryCode: "US",
     accentColor: "#184898",
     image: "/images/new_jersey.webp",
     imageAlt: "New Jersey waterfront skyline along the Hudson River",
@@ -111,6 +117,7 @@ const OFFICE_LOCATIONS: FooterOfficeLocation[] = [
     ],
     phone: "+1 732 645 1250",
     phoneHref: "tel:+17326451250",
+    email: "info@pulseplaydigital.com",
   },
 ];
 
@@ -377,53 +384,135 @@ export function Footer() {
           </div>
         </div>
 
-        {/* 3-Row Directory Menu */}
+        {/* Directory Menu */}
         <div className="flex w-full flex-col gap-10 pt-2">
-          {rows.map((row, rowIdx) => (
-            <div
-              key={rowIdx}
-              className={`grid w-full grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 ${rowIdx === 2 ? "border-t border-black/[0.06] pt-8" : ""
-                }`}
-            >
-              {row.map((sec) => (
-                <nav
-                  key={sec.title}
-                  aria-label={sec.title}
-                  className="flex flex-col gap-2.5"
-                >
-                  {sec.href ? (
-                    <Link
-                      href={sec.href}
-                      className="w-fit text-[13.5px] font-bold leading-[18px] text-[#111827] transition-opacity hover:opacity-75"
-                    >
-                      {sec.title}
-                    </Link>
-                  ) : (
-                    <h3 className="text-[13.5px] font-bold leading-[18px] text-[#111827]">
-                      {sec.title}
-                    </h3>
-                  )}
+          {/* Row 1 */}
+          <div className="grid w-full grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {rows[0].map((sec) => (
+              <nav
+                key={sec.title}
+                aria-label={sec.title}
+                className="flex flex-col gap-2.5"
+              >
+                {sec.href ? (
+                  <Link
+                    href={sec.href}
+                    className="w-fit text-[13.5px] font-bold leading-[18px] text-[#111827] transition-opacity hover:opacity-75"
+                  >
+                    {sec.title}
+                  </Link>
+                ) : (
+                  <h3 className="text-[13.5px] font-bold leading-[18px] text-[#111827]">
+                    {sec.title}
+                  </h3>
+                )}
 
-                  <ul className="flex flex-col gap-[6px] text-[12.5px] font-normal leading-[18px] text-[#6b7280]">
-                    {sec.items.map((item) => (
-                      <li key={`${sec.title}-${item.label}`}>
-                        {item.href ? (
-                          <Link
-                            href={item.href}
-                            className="inline-block transition-all duration-150 hover:translate-x-1 hover:text-[#111111]"
-                          >
-                            {item.label}
-                          </Link>
-                        ) : (
-                          <span>{item.label}</span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              ))}
-            </div>
-          ))}
+                <ul className="flex flex-col gap-[6px] text-[12.5px] font-normal leading-[18px] text-[#6b7280]">
+                  {sec.items.map((item) => (
+                    <li key={`${sec.title}-${item.label}`}>
+                      {item.href ? (
+                        <Link
+                          href={item.href}
+                          className="inline-block transition-all duration-150 hover:translate-x-1 hover:text-[#111111]"
+                        >
+                          {item.label}
+                        </Link>
+                      ) : (
+                        <span>{item.label}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+
+          {/* Row 2 with Company, Resources & Products stacked neatly under cols 3, 4 & 5 */}
+          <div className="grid w-full grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            {rows[1].map((sec, colIdx) => {
+              const stackedBottom =
+                colIdx === 2
+                  ? rows[2][0]
+                  : colIdx === 3
+                    ? rows[2][1]
+                    : colIdx === 4
+                      ? rows[2][2]
+                      : undefined;
+
+              return (
+                <div key={sec.title} className="flex flex-col gap-8">
+                  <nav aria-label={sec.title} className="flex flex-col gap-2.5">
+                    {sec.href ? (
+                      <Link
+                        href={sec.href}
+                        className="w-fit text-[13.5px] font-bold leading-[18px] text-[#111827] transition-opacity hover:opacity-75"
+                      >
+                        {sec.title}
+                      </Link>
+                    ) : (
+                      <h3 className="text-[13.5px] font-bold leading-[18px] text-[#111827]">
+                        {sec.title}
+                      </h3>
+                    )}
+
+                    <ul className="flex flex-col gap-[6px] text-[12.5px] font-normal leading-[18px] text-[#6b7280]">
+                      {sec.items.map((item) => (
+                        <li key={`${sec.title}-${item.label}`}>
+                          {item.href ? (
+                            <Link
+                              href={item.href}
+                              className="inline-block transition-all duration-150 hover:translate-x-1 hover:text-[#111111]"
+                            >
+                              {item.label}
+                            </Link>
+                          ) : (
+                            <span>{item.label}</span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+
+                  {stackedBottom && (
+                    <nav
+                      aria-label={stackedBottom.title}
+                      className="flex flex-col gap-2.5"
+                    >
+                      {stackedBottom.href ? (
+                        <Link
+                          href={stackedBottom.href}
+                          className="w-fit text-[13.5px] font-bold leading-[18px] text-[#111827] transition-opacity hover:opacity-75"
+                        >
+                          {stackedBottom.title}
+                        </Link>
+                      ) : (
+                        <h3 className="text-[13.5px] font-bold leading-[18px] text-[#111827]">
+                          {stackedBottom.title}
+                        </h3>
+                      )}
+
+                      <ul className="flex flex-col gap-[6px] text-[12.5px] font-normal leading-[18px] text-[#6b7280]">
+                        {stackedBottom.items.map((item) => (
+                          <li key={`${stackedBottom.title}-${item.label}`}>
+                            {item.href ? (
+                              <Link
+                                href={item.href}
+                                className="inline-block transition-all duration-150 hover:translate-x-1 hover:text-[#111111]"
+                              >
+                                {item.label}
+                              </Link>
+                            ) : (
+                              <span>{item.label}</span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </nav>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -486,6 +575,26 @@ export function Footer() {
           </div>
         </div>
       </div>
+
+      {/* Floating WhatsApp Button (bottom-right) */}
+      <a
+        href="https://wa.me/919175100108"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp (+91 91751 00108)"
+        title="Chat on WhatsApp (+91 91751 00108)"
+        className="fixed bottom-6 right-6 z-50 inline-flex size-[52px] items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_28px_-6px_rgba(37,211,102,0.55)] transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-105 hover:bg-[#1fb858] hover:shadow-[0_16px_34px_-6px_rgba(37,211,102,0.65)] active:scale-95"
+      >
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.94L0 24l6.34-1.66a11.86 11.86 0 0 0 5.72 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.87 9.87 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.89-9.89 9.89Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z" />
+        </svg>
+      </a>
     </footer>
   );
 }

@@ -1263,6 +1263,8 @@ export interface ProductKeyFeature {
 export interface ProductItemData {
   id: string;
   productName?: string | null;
+  logo?: string | null;
+  shortDescription?: string | null;
   slug?: string | null;
   status?: boolean | null;
   sort?: number | null;
@@ -1313,6 +1315,8 @@ export interface ProductItemData {
 const PRODUCT_FIELDS = `
   id
   productName
+  logo
+  shortDescription
   slug
   status
   sort
@@ -1557,6 +1561,7 @@ export interface EventItemData {
   featuredImage?: string | null;
   galleryImages?: EventGalleryImage[] | null;
   videos?: EventVideoItem[] | null;
+  team?: BackendTeamMember[] | null;
   status?: boolean | null;
   sort?: number | null;
   createdAt?: string | null;
@@ -1584,6 +1589,16 @@ const EVENT_FIELDS = `
     url
     title
     thumbnail
+  }
+  team {
+    id
+    memberName
+    memberDesignation
+    memberAvatar
+    slug
+    social {
+      linkedin
+    }
   }
   status
   sort

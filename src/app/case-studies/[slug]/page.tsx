@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { CaseStudyDetailClient } from "@/components/case-studies/CaseStudyDetailClient";
 import { getCaseStudySeoMetadata } from "@/lib/seo";
 
@@ -42,6 +43,7 @@ export default function CaseStudyDetailPage({
           <CaseStudyDetailContent params={params} />
         </Suspense>
       </main>
+      <BuildForAiEraContactSection />
       <Footer />
     </div>
   );

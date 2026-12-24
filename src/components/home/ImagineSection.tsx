@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   motion,
   useMotionTemplate,
@@ -8,6 +9,7 @@ import {
   useReducedMotion,
   useSpring,
 } from "framer-motion";
+import { useAllServices } from "@/apollo/actions";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
 import { Reveal } from "./Reveal";
 
@@ -17,6 +19,7 @@ interface PillarItem {
   gradient: string;
   pigment: string;
   pigmentSecondary: string;
+  serviceMatcher: RegExp;
   columns: string[][];
 }
 
@@ -27,6 +30,7 @@ const PILLARS: PillarItem[] = [
     gradient: "from-[#0b6ea8] to-[#114e82]",
     pigment: "rgba(56, 189, 248, 0.42)",
     pigmentSecondary: "rgba(37, 99, 235, 0.28)",
+    serviceMatcher: /strategy/i,
     columns: [
       [
         "Blue Sky Thinking",
@@ -44,14 +48,15 @@ const PILLARS: PillarItem[] = [
     gradient: "from-[#fde7ea] to-[#f9b8d3]",
     pigment: "rgba(244, 114, 182, 0.42)",
     pigmentSecondary: "rgba(192, 132, 252, 0.3)",
+    serviceMatcher: /creative|branding/i,
     columns: [
       [
+        "AI-Powered Creative Design",
+        "Generative AI & Visual Content",
         "Brand Identity",
         "Brand Experience",
         "Brand Transformation",
         "UI / UX Design",
-        "AI-Powered Creative Design",
-        "Generative AI & Visual Content",
         "Videos & Motion Design",
       ],
     ],
@@ -62,16 +67,17 @@ const PILLARS: PillarItem[] = [
     gradient: "from-[#cfe8da] to-[#42ff9e]",
     pigment: "rgba(52, 211, 153, 0.42)",
     pigmentSecondary: "rgba(16, 185, 129, 0.26)",
+    serviceMatcher: /digital.*technology|website\s*design|web\s*development/i,
     columns: [
       [
-        "Custom Products",
-        "Headless CMS",
-        "Websites",
-        "Mobile Apps",
         "Generative AI Development",
         "AI Agents & Automation",
         "Data & AI Infrastructure",
         "AI Development",
+        "Custom Products",
+        "Headless CMS",
+        "Websites",
+        "Mobile Apps",
         "Quality Assurance, Security Testing & Optimisation",
         "Cloud & DevOps Engineering",
       ],
@@ -83,6 +89,7 @@ const PILLARS: PillarItem[] = [
     gradient: "from-[#d3e7f2] to-[#b3ceff]",
     pigment: "rgba(96, 165, 250, 0.42)",
     pigmentSecondary: "rgba(99, 102, 241, 0.32)",
+    serviceMatcher: /performance/i,
     columns: [
       [
         "Performance Marketing",
@@ -91,7 +98,7 @@ const PILLARS: PillarItem[] = [
         "Martech, Adtech / Ad Ops",
         "Paid Social",
         "Paid Search",
-        "ChatGPT Advertising",
+        "Paid Ads",
       ],
       [
         "SEO / Content Marketing",
@@ -110,14 +117,16 @@ function PillarWatercolorCard({
   pillar,
   isOpen,
   filterId,
+  href,
   onActivate,
 }: {
   pillar: PillarItem;
   isOpen: boolean;
   filterId: string;
+  href: string;
   onActivate: () => void;
 }) {
-  const cardRef = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const [isHovered, setIsHovered] = useState(false);
 
@@ -164,7 +173,7 @@ function PillarWatercolorCard({
 
   const pigmentGlow = useMotionTemplate`radial-gradient(circle at ${smoothBrushX}% ${smoothBrushY}%, ${pillar.pigment} 0%, ${pillar.pigmentSecondary} 34%, rgba(0,0,0,0) 70%)`;
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reduceMotion || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -180,7 +189,7 @@ function PillarWatercolorCard({
     pointerNormY.set((0.5 - relY) * 18);
   };
 
-  const handlePointerEnter = (e: React.PointerEvent<HTMLButtonElement>) => {
+  const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
     setIsHovered(true);
     handlePointerMove(e);
     onActivate();
@@ -195,14 +204,21 @@ function PillarWatercolorCard({
   };
 
   return (
-    <button
+    <div
       ref={cardRef}
-      type="button"
+      role="button"
+      tabIndex={0}
       aria-expanded={isOpen}
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onClick={onActivate}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onActivate();
+        }
+      }}
       style={{
         flexGrow: isOpen ? 5.6 : 1,
         flexBasis: 0,
@@ -325,6 +341,33 @@ function PillarWatercolorCard({
         </div>
       </div>
 
+      {/* Circular redirect arrow (visible on open/hover) */}
+      <Link
+        href={href}
+        onClick={(e) => e.stopPropagation()}
+        aria-label={`Explore ${pillar.title} services`}
+        className={`absolute right-5 top-5 z-20 flex size-11 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white backdrop-blur-md transition-all duration-300 hover:scale-110 hover:bg-white hover:text-[#111111] ${isOpen
+          ? "translate-y-0 scale-100 opacity-100 delay-150"
+          : "pointer-events-none -translate-y-1 scale-90 opacity-0 delay-0"
+          }`}
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 20 20"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M6 14L14 6M14 6H7.5M14 6V12.5"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </Link>
+
       {/* Collapsed vertical title — always mounted & cross-faded */}
       <div
         aria-hidden={isOpen}
@@ -337,7 +380,7 @@ function PillarWatercolorCard({
           </span>
         </div>
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -346,6 +389,20 @@ export function ImagineSection() {
   const touchStartXRef = useRef<number | null>(null);
   const rawFilterId = useId().replace(/:/g, "");
   const watercolorFilterId = `pp-watercolor-${rawFilterId}`;
+  const { data: servicesData } = useAllServices();
+
+  const pillarHrefs = useMemo(() => {
+    const services = servicesData?.getAllServices ?? [];
+    return PILLARS.map((pillar) => {
+      const matched = services.find((svc) => {
+        if (!svc.slug) return false;
+        const haystack = `${svc.servicesName ?? ""} ${svc.slug}`;
+        return pillar.serviceMatcher.test(haystack);
+      });
+      return matched?.slug ? `/services/${matched.slug}` : "/services";
+    });
+  }, [servicesData]);
+
   // Start with all cards closed; first card opens smoothly when section reaches viewport
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const hasAutoOpened = useRef(false);
@@ -489,7 +546,7 @@ export function ImagineSection() {
                 transform: `translate3d(-${mobileActiveIdx * 100}%, 0, 0)`,
               }}
             >
-              {PILLARS.map((pillar) => (
+              {PILLARS.map((pillar, idx) => (
                 <div
                   key={pillar.title}
                   className="relative flex min-h-[400px] w-full shrink-0 flex-col justify-end overflow-hidden rounded-[16px] text-left"
@@ -511,6 +568,27 @@ export function ImagineSection() {
                     aria-hidden="true"
                     className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10"
                   />
+                  <Link
+                    href={pillarHrefs[idx] ?? "/services"}
+                    aria-label={`Explore ${pillar.title} services`}
+                    className="absolute right-4 top-4 z-20 flex size-10 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white backdrop-blur-md transition hover:bg-white hover:text-[#111111]"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M6 14L14 6M14 6H7.5M14 6V12.5"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </Link>
                   <div className="relative z-10 flex flex-col gap-[10px] px-6 py-6 text-white">
                     <h3 className="text-[28px] font-semibold uppercase leading-tight">
                       {pillar.title}
@@ -556,6 +634,7 @@ export function ImagineSection() {
                 pillar={pillar}
                 isOpen={activeIndex === idx}
                 filterId={watercolorFilterId}
+                href={pillarHrefs[idx] ?? "/services"}
                 onActivate={() => setActiveIndex(idx)}
               />
             ))}

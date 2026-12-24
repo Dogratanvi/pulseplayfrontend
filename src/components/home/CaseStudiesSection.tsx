@@ -846,25 +846,61 @@ export function CaseStudiesSection() {
           />
         </div>
 
-        {/* Carousel indicator dots */}
+        {/* Carousel indicator dots with prev/next arrows */}
         {totalCount > 1 && (
-          <div className="mt-6 flex items-center justify-center gap-1.5">
-            {visibleDotIndices.map((dotIdx) => {
-              const cs = caseStudies[dotIdx];
-              const isCurrent = dotIdx === safeActiveIndex;
-              return (
-                <button
-                  key={`dot-${cs.id}`}
-                  type="button"
-                  aria-label={`Highlight ${cs.brand} case study`}
-                  onClick={() => setActiveIndex(dotIdx)}
-                  className={`h-[5px] cursor-pointer rounded-full transition-all duration-300 ${isCurrent
-                    ? "w-[26px] bg-[#1e1e1e]"
-                    : "w-[5px] bg-[#1e1e1e]/40 hover:bg-[#1e1e1e]/70"
-                    }`}
+          <div className="mt-7 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              aria-label="Previous case study"
+              onClick={stepPrev}
+              className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.05)] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M10 3.5L5.5 8L10 12.5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
-              );
-            })}
+              </svg>
+            </button>
+
+            <div className="flex items-center gap-1.5">
+              {visibleDotIndices.map((dotIdx) => {
+                const cs = caseStudies[dotIdx];
+                const isCurrent = dotIdx === safeActiveIndex;
+                return (
+                  <button
+                    key={`dot-${cs.id}`}
+                    type="button"
+                    aria-label={`Highlight ${cs.brand} case study`}
+                    onClick={() => setActiveIndex(dotIdx)}
+                    className={`h-[5px] cursor-pointer rounded-full transition-all duration-300 ${isCurrent
+                      ? "w-[26px] bg-[#1e1e1e]"
+                      : "w-[5px] bg-[#1e1e1e]/40 hover:bg-[#1e1e1e]/70"
+                      }`}
+                  />
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              aria-label="Next case study"
+              onClick={stepNext}
+              className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.05)] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M6 3.5L10.5 8L6 12.5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
           </div>
         )}
       </Reveal>

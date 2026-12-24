@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { TestimonialDetailClient } from "@/components/testimonials/TestimonialDetailClient";
 
 async function TestimonialDetailContent({
@@ -31,6 +32,7 @@ export default function TestimonialDetailPage({
           <TestimonialDetailContent params={params} />
         </Suspense>
       </main>
+      <BuildForAiEraContactSection />
       <Footer />
     </div>
   );

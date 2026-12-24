@@ -31,6 +31,28 @@ interface CategoryOption {
 const INPUT_CLASS =
   "h-[44px] w-full rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] px-3.5 text-[14px] text-[#111111] placeholder:text-[#9a9da6] outline-none transition focus:border-[#111111] focus:bg-white";
 
+const SELECT_CLASS =
+  "h-[44px] w-full appearance-none truncate rounded-[10px] border border-black/[0.06] bg-[#f4f4f6] pl-3.5 pr-10 text-[14px] text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white cursor-pointer";
+
+function SelectChevron() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-[#555555]"
+    >
+      <path
+        d="M4 6l4 4 4-4"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function ContactFormCard() {
   const pathname = usePathname();
   const hasAutoSelectedRef = useRef(false);
@@ -363,30 +385,26 @@ export function ContactFormCard() {
         </label>
 
         {/* Row 4: Service / AI Service -> Dynamic Inner Service or Other */}
-        <div
-          className={`grid grid-cols-1 gap-4 ${
-            (activeCategory && activeCategory.children.length > 0) ||
-            selectedCategory === "other"
-              ? "sm:grid-cols-2"
-              : ""
-          }`}
-        >
+        <div className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
             Service / AI Service
-            <select
-              value={selectedCategory}
-              onChange={(e) => handleCategoryChange(e.target.value)}
-              className={`${INPUT_CLASS} cursor-pointer`}
-            >
-              <option value="">Your Query</option>
-              {mounted &&
-                categoryOptions.map((cat) => (
-                  <option key={cat.key} value={cat.key}>
-                    {cat.label}
-                  </option>
-                ))}
-              <option value="other">Other</option>
-            </select>
+            <div className="relative">
+              <select
+                value={selectedCategory}
+                onChange={(e) => handleCategoryChange(e.target.value)}
+                className={SELECT_CLASS}
+              >
+                <option value="">Your Query</option>
+                {mounted &&
+                  categoryOptions.map((cat) => (
+                    <option key={cat.key} value={cat.key}>
+                      {cat.label}
+                    </option>
+                  ))}
+                <option value="other">Other</option>
+              </select>
+              <SelectChevron />
+            </div>
           </label>
 
           {selectedCategory === "other" && (
@@ -404,36 +422,37 @@ export function ContactFormCard() {
 
           {activeCategory && activeCategory.children.length > 0 && (
             <label className="flex flex-col gap-1.5 text-[12.5px] font-medium text-[#555555]">
-              {activeCategory.isAi
-                ? "AI Service Detail"
-                : `${activeCategory.label} Detail`}
-              <select
-                value={selectedInnerService}
-                onChange={(e) => setSelectedInnerService(e.target.value)}
-                className={`${INPUT_CLASS} cursor-pointer`}
-              >
-                <option value="">
-                  {activeCategory.isAi
-                    ? "Select AI Service"
-                    : `Select ${activeCategory.label} Service`}
-                </option>
-                <option
-                  value={
-                    activeCategory.isAi
-                      ? "All AI Services"
-                      : `All ${activeCategory.label} Services`
-                  }
+              {activeCategory.isAi ? "AI Service Detail" : "Service Detail"}
+              <div className="relative">
+                <select
+                  value={selectedInnerService}
+                  onChange={(e) => setSelectedInnerService(e.target.value)}
+                  className={SELECT_CLASS}
                 >
-                  {activeCategory.isAi
-                    ? "All AI Services"
-                    : `All ${activeCategory.label} Services`}
-                </option>
-                {activeCategory.children.map((child) => (
-                  <option key={child.id} value={child.label}>
-                    {child.label}
+                  <option value="">
+                    {activeCategory.isAi
+                      ? "Select AI Service"
+                      : `Select ${activeCategory.label} Service`}
                   </option>
-                ))}
-              </select>
+                  <option
+                    value={
+                      activeCategory.isAi
+                        ? "All AI Services"
+                        : `All ${activeCategory.label} Services`
+                    }
+                  >
+                    {activeCategory.isAi
+                      ? "All AI Services"
+                      : `All ${activeCategory.label} Services`}
+                  </option>
+                  {activeCategory.children.map((child) => (
+                    <option key={child.id} value={child.label}>
+                      {child.label}
+                    </option>
+                  ))}
+                </select>
+                <SelectChevron />
+              </div>
             </label>
           )}
         </div>

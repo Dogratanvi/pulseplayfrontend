@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useAllActiveProducts } from "@/apollo/actions";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
-import { resolveProductCardTags } from "@/lib/products";
+import { resolveProductCardTags, resolveProductTagline } from "@/lib/products";
 import { ActionPill } from "./ActionPill";
 import { Reveal } from "./Reveal";
 import {
@@ -13,8 +13,10 @@ import {
 } from "./PremiumMotion";
 
 interface ProductItem {
-  number: string;
+  key: string;
   title: string;
+  tagline?: string;
+  logo?: string;
   description: string;
   tags: string[];
   bgColor: string;
@@ -33,8 +35,9 @@ const FALLBACK_BG_COLORS = [
 
 const FALLBACK_PRODUCTS: ProductItem[] = [
   {
-    number: "01",
+    key: "thrico",
     title: "Thrico - Thriving Communities",
+    tagline: "Community as a Service (CaaS)",
     description:
       "Gamified community infrastructure – social, commerce-ready platform – your audience, your data, your community.",
     tags: [
@@ -52,7 +55,7 @@ const FALLBACK_PRODUCTS: ProductItem[] = [
     href: "/products",
   },
   {
-    number: "02",
+    key: "ai-agents",
     title: "AI Agents",
     description:
       "We build intelligent AI agents that think, act, and collaborate across sales, marketing, customer support, HR, finance etc.",
@@ -71,7 +74,7 @@ const FALLBACK_PRODUCTS: ProductItem[] = [
     href: "/products",
   },
   {
-    number: "03",
+    key: "event-tech-pulse",
     title: "Event Tech Pulse",
     description:
       "Plan, manage, and deliver seamless events with one intelligent platform - from registrations and ticketing to scheduling and more..",
@@ -87,7 +90,7 @@ const FALLBACK_PRODUCTS: ProductItem[] = [
     href: "/products",
   },
   {
-    number: "04",
+    key: "university-software",
     title: "University Software's",
     description:
       "We build purpose-driven platforms that simplify scholarship management and modernize university admissions.",
@@ -98,7 +101,7 @@ const FALLBACK_PRODUCTS: ProductItem[] = [
     href: "/products",
   },
   {
-    number: "05",
+    key: "knowledge-management-portal",
     title: "Knowledge Management Portal",
     description:
       "Bring knowledge, documents, resources, and organizational expertise together in one intelligent hub — enabling seamless information discovery, stronger collaboration, and smarter decision-making.",
@@ -131,10 +134,15 @@ export function ProductsSection() {
       const tags = resolveProductCardTags(p, 6);
 
       return {
-        number: String(idx + 1).padStart(2, "0"),
+        key: p.id || p.slug || String(idx),
         title: p.productName?.trim() || "Product",
+        tagline: resolveProductTagline(p) || undefined,
+        logo: buildCdnUrl(p.logo) || undefined,
         description:
-          p.heroSection?.paragraph?.trim() || stripHtml(p.para) || "",
+          p.shortDescription?.trim() ||
+          p.heroSection?.paragraph?.trim() ||
+          stripHtml(p.para) ||
+          "",
         tags,
         bgColor:
           p.cardBgColor?.trim() ||
@@ -275,7 +283,7 @@ export function ProductsSection() {
         <div className="flex w-full flex-col gap-[20px]">
           {products.map((product, idx) => (
             <article
-              key={`${product.number}-${product.title}`}
+              key={`${product.key}-${product.title}`}
               ref={(el) => {
                 cardRefs.current[idx] = el;
               }}
@@ -287,16 +295,29 @@ export function ProductsSection() {
             >
               {/* Left content column */}
               <div className="flex flex-1 flex-col justify-between gap-8 p-[12px] sm:p-[20px]">
-                <p className="text-[40px] font-bold leading-none text-black md:text-[48px]">
-                  {product.number}
-                </p>
+                {product.logo ? (
+                  <div className="inline-flex w-fit items-center rounded-[10px] border border-black/[0.06] bg-white px-4 py-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
+                    <img
+                      src={product.logo}
+                      alt={`${product.title} logo`}
+                      className="h-9 w-auto max-w-[180px] object-contain object-left md:h-10"
+                    />
+                  </div>
+                ) : (
+                  <div aria-hidden="true" />
+                )}
 
                 <div className="flex flex-col items-start gap-[36px] md:gap-[48px]">
-                  <div className="flex flex-col gap-[12px]">
-                    <h3 className="text-[28px] font-bold leading-[1.15] tracking-[-1px] text-black md:text-[32px] md:tracking-[-2px]">
+                  <div className="flex flex-col gap-[10px]">
+                    <h3 className="text-[28px] font-bold leading-[1.2] tracking-[-1px] text-black md:text-[34px] md:tracking-[-1.5px]">
                       {product.title}
+                      {product.tagline && (
+                        <span className="text-[14px] font-normal tracking-normal text-black/65 md:text-[16px]">
+                          {" "}- {product.tagline}
+                        </span>
+                      )}
                     </h3>
-                    <p className="text-[16px] font-normal leading-[26px] text-black md:text-[18px] md:leading-[30px]">
+                    <p className="mt-1 text-[16px] font-normal leading-[26px] text-black md:text-[18px] md:leading-[30px]">
                       {product.description}
                     </p>
                   </div>

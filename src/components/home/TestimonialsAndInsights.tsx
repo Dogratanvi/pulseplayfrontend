@@ -584,7 +584,11 @@ function toPlainText(value: string | null | undefined): string {
     .trim();
 }
 
-export function TestimonialsAndInsights() {
+export function TestimonialsAndInsights({
+  showInsights = true,
+}: {
+  showInsights?: boolean;
+} = {}) {
   const [mode, setMode] = useState<"Video" | "Written">("Video");
   const [playingCardId, setPlayingCardId] = useState<string | null>(null);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
@@ -897,12 +901,14 @@ export function TestimonialsAndInsights() {
       )}
 
       {/* Insights / Blog Section */}
-      <SectionShadowDivider />
-      <section
-        id="insights"
-        aria-labelledby="insights-heading"
-        className="w-full bg-white py-[80px] xl:py-[110px]"
-      >
+      {showInsights && (
+        <>
+          <SectionShadowDivider />
+          <section
+            id="insights"
+            aria-labelledby="insights-heading"
+            className="w-full bg-white py-[80px] xl:py-[110px]"
+          >
         <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-[40px] px-6 md:px-10">
           <Reveal
             variant="blur"
@@ -989,6 +995,8 @@ export function TestimonialsAndInsights() {
           <ActionPill href="/blogs">View All </ActionPill>
         </div>
       </section>
+        </>
+      )}
     </>
   );
 }

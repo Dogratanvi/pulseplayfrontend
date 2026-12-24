@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { FaArrowUpRight } from "@/components/shared/FaArrow";
 import { Reveal } from "@/components/home/Reveal";
@@ -289,6 +290,8 @@ export default async function SitemapPage() {
           </div>
         </section>
       </main>
+
+      <BuildForAiEraContactSection />
 
       <Footer />
     </div>

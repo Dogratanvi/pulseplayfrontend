@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { ContactFormCard } from "@/components/shared/ContactFormCard";
 import { FaqSection } from "@/components/shared/FaqSection";
 import { AnimatedSplitText, InteractiveItalicText } from "./PremiumMotion";
@@ -97,7 +98,13 @@ export function BuildForAiEraContactSection({
             </Reveal>
 
             <Reveal variant="card" delay={120}>
-              <ContactFormCard />
+              <Suspense
+                fallback={
+                  <div className="min-h-[520px] animate-pulse rounded-[20px] border border-black/[0.05] bg-white p-6 shadow-[0_12px_36px_-14px_rgba(17,17,17,0.08)] sm:p-8" />
+                }
+              >
+                <ContactFormCard />
+              </Suspense>
             </Reveal>
           </div>
         </div>

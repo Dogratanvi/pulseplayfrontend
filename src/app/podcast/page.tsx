@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { PodcastClient } from "@/components/podcast/PodcastClient";
 import { getPageSeoMetadata } from "@/lib/seo";
 
@@ -20,6 +21,7 @@ export default function PodcastPage() {
       <main className="flex-1">
         <PodcastClient />
       </main>
+      <BuildForAiEraContactSection />
       <Footer />
     </div>
   );

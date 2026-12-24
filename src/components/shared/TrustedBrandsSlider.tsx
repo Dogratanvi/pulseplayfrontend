@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 
 export interface TrustedBrandItem {
@@ -61,6 +61,7 @@ export function TrustedBrandsSlider({
   subHeading,
 }: TrustedBrandsSliderProps) {
   const [brokenKeys, setBrokenKeys] = useState<Record<string, boolean>>({});
+  const scrollerRef = useRef<HTMLDivElement>(null);
 
   if (brands.length === 0) return null;
 
@@ -76,6 +77,12 @@ export function TrustedBrandsSlider({
     : brands;
   const trackItems = shouldScroll ? [...halfTrack, ...halfTrack] : brands;
   const durationSeconds = Math.max(32, Math.round(halfTrack.length * 3.8));
+
+  const scrollByStep = (direction: -1 | 1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * 340, behavior: "smooth" });
+  };
 
   return (
     <section
@@ -94,33 +101,75 @@ export function TrustedBrandsSlider({
       </div>
 
       {shouldScroll ? (
-        <div className="group relative flex w-full items-center overflow-hidden">
-          <div
-            style={{ animationDuration: `${durationSeconds}s` }}
-            className="animate-marquee flex w-max shrink-0 items-center gap-4 pr-4 group-hover:[animation-play-state:paused] md:gap-5 md:pr-5"
-          >
-            {trackItems.map((brand, idx) => (
-              <BrandLogoTile
-                key={`${brand.key}-${idx}`}
-                brand={brand}
-                broken={Boolean(brokenKeys[brand.key])}
-                onBroken={() =>
-                  setBrokenKeys((prev) => ({ ...prev, [brand.key]: true }))
-                }
-              />
-            ))}
+        <>
+          <div className="group relative flex w-full items-center overflow-hidden">
+            <div
+              ref={scrollerRef}
+              className="flex w-full overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              <div
+                style={{ animationDuration: `${durationSeconds}s` }}
+                className="animate-marquee flex w-max shrink-0 items-center gap-4 px-6 pr-4 group-hover:[animation-play-state:paused] md:gap-5 md:px-10 md:pr-5"
+              >
+                {trackItems.map((brand, idx) => (
+                  <BrandLogoTile
+                    key={`${brand.key}-${idx}`}
+                    brand={brand}
+                    broken={Boolean(brokenKeys[brand.key])}
+                    onBroken={() =>
+                      setBrokenKeys((prev) => ({ ...prev, [brand.key]: true }))
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Soft left & right edge fades */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-[64px] bg-gradient-to-r from-white to-transparent md:w-[120px]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-[64px] bg-gradient-to-l from-white to-transparent md:w-[120px]"
+            />
           </div>
 
-          {/* Soft left & right edge fades */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-[64px] bg-gradient-to-r from-white to-transparent md:w-[120px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-[64px] bg-gradient-to-l from-white to-transparent md:w-[120px]"
-          />
-        </div>
+          <div className="mt-7 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              aria-label="Scroll brands left"
+              onClick={() => scrollByStep(-1)}
+              className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.05)] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M10 3.5L5.5 8L10 12.5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              aria-label="Scroll brands right"
+              onClick={() => scrollByStep(1)}
+              className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.05)] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M6 3.5L10.5 8L6 12.5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </>
       ) : (
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-center gap-4 px-6 md:gap-5 md:px-10">
           {brands.map((brand) => (

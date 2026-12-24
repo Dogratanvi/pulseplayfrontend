@@ -9,6 +9,7 @@ import {
 } from "@/components/events/EventCard";
 import { ActionPill } from "@/components/home/ActionPill";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
+import { Team3DCard } from "@/components/team/TeamListingClient";
 import { buildCdnUrl, extractYouTubeId } from "@/lib/media";
 
 function isHtmlString(value: string): boolean {
@@ -34,10 +35,12 @@ function EventVideoCard({
     const list: string[] = [];
     const customThumb = buildCdnUrl(video.thumbnail);
     if (customThumb) list.push(customThumb);
+    if (fallbackPoster) list.push(fallbackPoster);
     if (ytId) {
+      list.push(`https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`);
+      list.push(`https://img.youtube.com/vi/${ytId}/sddefault.jpg`);
       list.push(`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`);
     }
-    if (fallbackPoster) list.push(fallbackPoster);
     return Array.from(new Set(list));
   }, [video.thumbnail, ytId, fallbackPoster]);
 
@@ -290,15 +293,21 @@ export function EventDetailClient({ slug }: { slug: string }) {
           )}
         </header>
 
-        {/* Featured Cover Image (16:9 matching 1280x720 in screenshot) */}
-        {coverSrc && (
-          <div className="mt-6 aspect-[16/9] w-full overflow-hidden rounded-[16px] border border-black/[0.06] bg-[#f4f4f6]">
-            <img
-              src={coverSrc}
-              alt={event.title}
-              className="size-full object-cover"
-            />
+        {/* Featured Media (Video player when available, otherwise cover image) */}
+        {videos.length > 0 ? (
+          <div className="mt-6">
+            <EventVideoCard video={videos[0]} fallbackPoster={coverSrc} />
           </div>
+        ) : (
+          coverSrc && (
+            <div className="mt-6 aspect-[16/9] w-full overflow-hidden rounded-[16px] border border-black/[0.06] bg-[#f4f4f6]">
+              <img
+                src={coverSrc}
+                alt={event.title}
+                className="size-full object-cover"
+              />
+            </div>
+          )
         )}
 
         {/* Description / Body Content */}
@@ -319,22 +328,16 @@ export function EventDetailClient({ slug }: { slug: string }) {
           </div>
         )}
 
-        {/* Videos Section (matching Screenshot 2 & 3) */}
-        {videos.length > 0 && (
-          <div className="mt-10 space-y-6">
-            {videos.length === 1 ? (
-              <EventVideoCard video={videos[0]} fallbackPoster={coverSrc} />
-            ) : (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {videos.map((video, idx) => (
-                  <EventVideoCard
-                    key={`${video.url}-${idx}`}
-                    video={video}
-                    fallbackPoster={coverSrc}
-                  />
-                ))}
-              </div>
-            )}
+        {/* Additional Videos (only when more than 1 video exists) */}
+        {videos.length > 1 && (
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {videos.slice(1).map((video, idx) => (
+              <EventVideoCard
+                key={`${video.url}-${idx}`}
+                video={video}
+                fallbackPoster={coverSrc}
+              />
+            ))}
           </div>
         )}
 
@@ -385,6 +388,31 @@ export function EventDetailClient({ slug }: { slug: string }) {
           </section>
         )}
       </article>
+
+      {/* Event Team Members Section */}
+      {(() => {
+        const eventTeam = (event.team ?? []).filter((m) =>
+          m?.memberName?.trim()
+        );
+        if (eventTeam.length === 0) return null;
+        return (
+          <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-4 md:px-10">
+            <h2 className="mb-8 text-center text-[30px] leading-[1.15] text-[#111111] md:text-[38px]">
+              <span className="font-bold">Team</span>{" "}
+              <span className="font-serif-italic font-normal">Behind This Event</span>
+            </h2>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-4">
+              {eventTeam.map((member, idx) => (
+                <Team3DCard
+                  key={member.id || `event-team-${idx}`}
+                  member={member}
+                  idx={idx}
+                />
+              ))}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* More Events Section (matching Screenshot 3) */}
       {moreEvents.length > 0 && (

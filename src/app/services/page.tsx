@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { ServicesLandingClient } from "@/components/services/ServicesLandingClient";
 import { getPageSeoMetadata } from "@/lib/seo";
 import { fetchAllServicesServer } from "@/lib/server-services";
@@ -19,6 +20,7 @@ export default async function ServicesPage() {
       <Header />
       <main className="flex-1">
         <ServicesLandingClient initialServices={initialServices} />
+        <BuildForAiEraContactSection />
       </main>
       <Footer />
     </div>

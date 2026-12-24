@@ -62,3 +62,17 @@ export function resolveProductCardTags(
   return extra > 0 ? [...visible, `+${extra}`] : visible;
 }
 
+/**
+ * Resolves a short tagline displayed directly below the product name
+ * on product cards (Home & Products index).
+ */
+export function resolveProductTagline(
+  product: Pick<ProductItemData, "productName" | "slug">
+): string {
+  const nameKey = `${product.productName ?? ""} ${product.slug ?? ""}`.toLowerCase();
+  if (nameKey.includes("thrico")) {
+    return "Community as a Service (CaaS)";
+  }
+  return "";
+}
+

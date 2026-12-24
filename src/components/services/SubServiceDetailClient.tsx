@@ -17,7 +17,7 @@ import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSect
 import { TiltCard } from "@/components/home/PremiumMotion";
 import { ServiceContentBlocks } from "@/components/services/ServiceContentBlocks";
 import { AnimatedProcessSection } from "@/components/services/AnimatedProcessSection";
-import { Team3DCard } from "@/components/team/TeamListingClient";
+import { TeamCardsSlider } from "@/components/shared/TeamCardsSlider";
 import { AmbientPastelBg } from "@/components/shared/AmbientPastelBg";
 import { TrustedBrandsSlider } from "@/components/shared/TrustedBrandsSlider";
 import { buildCdnUrl, stripHtml } from "@/lib/media";
@@ -1101,18 +1101,15 @@ export function SubServiceDetailClient({
             </h2>
           </div>
 
-          <ul className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-            {experts.map((member, idx) => (
-              <Team3DCard
-                key={member.id}
-                slug={member.slug}
-                name={member.memberName?.trim() || "Team Member"}
-                designation={member.memberDesignation}
-                img={buildCdnUrl(member.memberCover || member.memberAvatar)}
-                index={idx}
-              />
-            ))}
-          </ul>
+          <TeamCardsSlider
+            members={experts.map((member) => ({
+              id: member.id,
+              slug: member.slug,
+              name: member.memberName?.trim() || "Team Member",
+              designation: member.memberDesignation,
+              img: buildCdnUrl(member.memberCover || member.memberAvatar),
+            }))}
+          />
         </section>
       )}
 

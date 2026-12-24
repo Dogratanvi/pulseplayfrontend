@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { AdvisorDetailClient } from "@/components/advisors/AdvisorDetailClient";
 import { findFallbackAdvisorBySlug } from "@/lib/advisors";
 import { stripHtml } from "@/lib/media";
@@ -54,6 +55,7 @@ export default function AdvisorDetailPage({
           <AdvisorDetailContent params={params} />
         </Suspense>
       </main>
+      <BuildForAiEraContactSection />
       <Footer />
     </div>
   );

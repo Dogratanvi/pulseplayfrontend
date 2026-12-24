@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
+import { BuildForAiEraContactSection } from "@/components/home/ContactAndFaqSection";
 import { SubServiceDetailClient } from "@/components/services/SubServiceDetailClient";
 import { getServiceSeoMetadata } from "@/lib/seo";
 import {
@@ -57,6 +58,7 @@ export default function SubServiceDetailPage({
         >
           <SubServiceDetailContent params={params} />
         </Suspense>
+        <BuildForAiEraContactSection />
       </main>
       <Footer />
     </div>
