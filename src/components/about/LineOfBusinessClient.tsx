@@ -376,7 +376,7 @@ export function LineOfBusinessClient() {
       >
         <h1 id="ventures-heading" className="text-[#111111]">
           <span className="block text-[38px] font-bold leading-[1.12] tracking-[-0.025em] md:text-[50px] xl:text-[56px]">
-            Seven brands.
+            Seven brands,
           </span>
           <span className="font-serif-italic mt-1 block text-[40px] font-normal leading-[1.12] md:text-[52px] xl:text-[58px]">
             One Connected Vision.

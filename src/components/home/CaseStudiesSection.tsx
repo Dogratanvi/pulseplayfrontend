@@ -523,7 +523,7 @@ export function CaseStudiesSection() {
         >
           <h2 id="case-studies-heading" className="text-[#111111]">
             <AnimatedSplitText
-              text="Turning Vision Into Value."
+              text="Turning Vision Into Value,"
               className="block text-[34px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[46px]"
             />
             <InteractiveItalicText

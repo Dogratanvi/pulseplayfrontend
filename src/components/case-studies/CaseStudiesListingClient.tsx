@@ -111,7 +111,7 @@ export function CaseStudiesListingClient() {
         </span>
         <h1 className="text-[#111111]">
           <span className="block text-[40px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[54px] xl:text-[64px] xl:leading-[1.12]">
-            Collaborative Journeys.
+            Collaborative Journeys,
           </span>
           <span className="font-serif-italic mt-1 block text-[44px] font-normal leading-[1.15] md:text-[58px] xl:text-[64px] xl:leading-[1.15]">
             Meaningful Outcomes.

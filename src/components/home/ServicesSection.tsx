@@ -282,7 +282,7 @@ export function ServicesSection() {
         >
           <h2 id="services-heading" className="text-[#111111]">
             <AnimatedSplitText
-              text="Built to Solve."
+              text="Built to Solve,"
               className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
             />
             <InteractiveItalicText

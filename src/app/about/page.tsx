@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { AboutUsClient } from "@/components/about/AboutUsClient";
+import { getPageSeoMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About Us | PulsePlay Digital",
-  description:
-    "We imagine what's next and build what moves you forward. Discover PulsePlay Digital's values, functions, SAMRAF Digital Framework, and journey.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageSeoMetadata("about us", {
+    canonical: "/about",
+    fallbackTitle: "About Us | PulsePlay Digital",
+    fallbackDescription:
+      "We imagine what's next and build what moves you forward. Discover PulsePlay Digital's values, functions, SAMRAF Digital Framework, and journey.",
+  });
+}
 
 export default function AboutPage() {
   return (

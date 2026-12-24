@@ -1182,7 +1182,7 @@ function FunctionsScrollSection() {
         </span>
         <h2 className="text-[#111111]">
           <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[42px]">
-            Imagine the Possibilities.
+            Imagine the Possibilities,
           </span>
           <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px]">
             Deliver the Extraordinary.
@@ -1712,7 +1712,7 @@ export function AboutUsClient() {
           </span>
           <h2 className="text-[#111111]">
             <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[42px]">
-              What Makes Us, Us.
+              What Makes Us, Us,
             </span>
             <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px]">
               The Values Behind Everything We Do.

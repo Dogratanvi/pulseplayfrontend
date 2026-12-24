@@ -66,7 +66,7 @@ export function AiCapabilitySection() {
         >
           <h2 id="ai-capability-heading" className="text-[#111111]">
             <AnimatedSplitText
-              text="Build Your Own AI Capability."
+              text="Build Your Own AI Capability,"
               className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
             />
             <InteractiveItalicText

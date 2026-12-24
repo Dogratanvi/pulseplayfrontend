@@ -229,7 +229,7 @@ export function TeamSection() {
         >
           <h2 id="team-heading" className="text-[#111111]">
             <span className="block text-[34px] font-bold leading-[1.15] tracking-[-0.015em] md:text-[44px] xl:text-[50px]">
-              The People Behind the Vision.
+              The People Behind the Vision,
             </span>
             <span className="font-serif-italic mt-1 block text-[36px] font-normal leading-[1.15] md:text-[46px] xl:text-[52px]">
               The Minds Behind the Magic.

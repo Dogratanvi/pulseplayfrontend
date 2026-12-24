@@ -259,7 +259,7 @@ export function ProductsSection() {
         >
           <h2 id="products-heading" className="text-[#111111]">
             <AnimatedSplitText
-              text="Delivering Products."
+              text="Delivering Products,"
               className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
             />
             <InteractiveItalicText

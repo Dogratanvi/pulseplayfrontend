@@ -723,7 +723,7 @@ export function ProductsMegaMenu({
               <div className="flex flex-col justify-between border-b border-black/[0.06] bg-[#faf7f2] p-7 lg:border-b-0 lg:border-r">
                 <div>
                   <h3 className="text-[22px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111]">
-                    Delivering Products.
+                    Delivering Products,
                     <span className="font-serif-italic mt-0.5 block text-[23px] font-normal text-[#222222]">
                       For an Intelligent World.
                     </span>

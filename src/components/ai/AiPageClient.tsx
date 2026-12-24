@@ -231,7 +231,7 @@ export function AiPageClient() {
         <div className="mx-auto mb-12 flex max-w-[720px] flex-col items-center gap-3 text-center">
           <h2 className="text-[#111111]">
             <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[46px]">
-              Intelligent Solutions.
+              Intelligent Solutions,
             </span>
             <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px] xl:text-[46px]">
               Real Business Impact.
@@ -318,7 +318,7 @@ export function AiPageClient() {
           <div className="mx-auto mb-12 flex max-w-[660px] flex-col items-center gap-3 text-center">
             <h2 className="text-[#111111]">
               <span className="block text-[32px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[42px] xl:text-[46px]">
-                Smarter AI.
+                Smarter AI,
 
               </span>
               <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] md:text-[44px] xl:text-[46px]">

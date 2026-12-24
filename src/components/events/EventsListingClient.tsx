@@ -77,7 +77,7 @@ export function EventsListingClient() {
 
         <h1 className="text-[#111111]">
           <span className="block text-[36px] font-bold leading-[1.15] tracking-[-0.02em] md:text-[50px] xl:text-[58px] xl:leading-[1.12]">
-            People. Places. Experiences.
+            People. Places. Experiences,
 
           </span>
           <span className="font-serif-italic mt-1 block text-[38px] font-normal leading-[1.15] md:text-[52px] xl:text-[58px] xl:leading-[1.15]">

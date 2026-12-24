@@ -127,7 +127,7 @@ export function KpiSection() {
           <Reveal variant="up" className="flex max-w-[900px] flex-col items-center gap-[15px]">
             <h2 id="kpi-heading" className="text-[#111111]">
               <AnimatedSplitText
-                text="Creating Value."
+                text="Creating Value,"
                 className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
               />
               <InteractiveItalicText

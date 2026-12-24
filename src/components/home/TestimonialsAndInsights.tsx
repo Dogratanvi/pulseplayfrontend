@@ -741,7 +741,7 @@ export function TestimonialsAndInsights() {
           >
             <h2 id="testimonials-heading" className="text-[#111111]">
               <AnimatedSplitText
-                text="Shared Journeys."
+                text="Shared Journeys,"
                 className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
               />
               <InteractiveItalicText
@@ -910,7 +910,7 @@ export function TestimonialsAndInsights() {
           >
             <h2 id="insights-heading" className="text-[#111111]">
               <AnimatedSplitText
-                text="Beyond the Trends."
+                text="Beyond the Trends,"
                 className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
               />
               <InteractiveItalicText

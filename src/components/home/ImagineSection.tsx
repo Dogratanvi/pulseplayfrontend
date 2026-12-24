@@ -461,7 +461,7 @@ export function ImagineSection() {
         <Reveal variant="up" className="flex flex-col items-center gap-[15px] text-center">
           <h2 id="imagine-heading" className="text-[#111111]">
             <AnimatedSplitText
-              text="Human Imagination."
+              text="Human Imagination,"
               className="block text-[34px] font-bold leading-[1.15] md:text-[42px] xl:text-[48px]"
             />
             <InteractiveItalicText

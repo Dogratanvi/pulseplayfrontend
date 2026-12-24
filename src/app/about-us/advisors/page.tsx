@@ -3,13 +3,16 @@ import type { Metadata } from "next";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
 import { AdvisorsListingClient } from "@/components/advisors/AdvisorsListingClient";
+import { getPageSeoMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "PulsePlay Digital | Global Advisors & Mentors",
-  description:
-    "PulsePlay Digital global advisors & mentors to advise team on strategies for global expansion, digital & tech - services and offerings to clients.",
-  keywords: ["PulsePlay Digital", "Mentors", "Advisors"],
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageSeoMetadata("advisor", {
+    canonical: "/about-us/advisors",
+    fallbackTitle: "PulsePlay Digital | Global Advisors & Mentors",
+    fallbackDescription:
+      "PulsePlay Digital global advisors & mentors to advise team on strategies for global expansion, digital & tech - services and offerings to clients.",
+  });
+}
 
 export default function AdvisorsPage() {
   return (
