@@ -98,7 +98,11 @@ export function ProductDetailClient({ slug }: { slug: string }) {
   const cards = useMemo(
     () =>
       (product?.cardsSection?.list ?? []).filter(
-        (c) => c.title?.trim() || c.description?.trim()
+        (c) =>
+          c.title?.trim() ||
+          c.description?.trim() ||
+          c.tableHtml?.trim() ||
+          (c.contentBlocks ?? []).some((b) => b?.content?.trim())
       ),
     [product]
   );
@@ -509,24 +513,80 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                       </h2>
                     )}
 
-                    {card.description &&
-                      (/<[a-z][\s\S]*>/i.test(card.description) ? (
-                        <div
-                          className="mt-2.5 text-[14px] leading-[23px] text-[#555555] md:text-[14.5px] [&_a]:underline [&_a]:underline-offset-2 [&_h2]:mt-3 [&_h2]:text-[17px] [&_h2]:font-bold [&_h2]:text-[#111218] [&_h3]:mt-2.5 [&_h3]:text-[15.5px] [&_h3]:font-semibold [&_h3]:text-[#111218] [&_li]:my-1 [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p+p]:mt-2 [&_strong]:font-semibold [&_strong]:text-[#111218] [&_ul]:mt-2.5 [&_ul]:grid [&_ul]:grid-cols-1 [&_ul]:list-disc [&_ul]:gap-x-8 [&_ul]:pl-5 sm:[&_ul]:grid-cols-2"
-                          dangerouslySetInnerHTML={{ __html: card.description }}
-                        />
-                      ) : (
-                        <p className="mt-2 text-[14px] leading-[23px] text-[#555555] md:text-[14.5px]">
-                          {card.description}
-                        </p>
-                      ))}
+                    {(() => {
+                      const orderedBlocks = (card.contentBlocks ?? [])
+                        .filter(
+                          (b): b is NonNullable<typeof b> =>
+                            Boolean(b && b.content?.trim())
+                        )
+                        .map((b, bIdx) => ({
+                          type: b.type === "table" ? "table" : "description",
+                          content: b.content!.trim(),
+                          order: typeof b.order === "number" ? b.order : bIdx,
+                        }))
+                        .sort((a, b) => a.order - b.order);
 
-                    {card.tableHtml?.trim() && (
-                      <div
-                        className="mt-5 overflow-x-auto rounded-[12px] border border-black/[0.08] bg-white [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-[13.5px] [&_tbody_tr]:border-t [&_tbody_tr]:border-black/[0.06] [&_tbody_tr:hover]:bg-[#faf8f4] [&_td]:px-4 [&_td]:py-3 [&_td]:align-top [&_td]:text-[#3a3c42] [&_th]:bg-[#f7f4ee] [&_th]:px-4 [&_th]:py-3 [&_th]:font-semibold [&_th]:text-[#111218] [&_thead_tr]:border-b [&_thead_tr]:border-black/[0.08]"
-                        dangerouslySetInnerHTML={{ __html: card.tableHtml }}
-                      />
-                    )}
+                      const descClass =
+                        "mt-3 text-[14px] leading-[23px] text-[#555555] md:text-[14.5px] [&_a]:underline [&_a]:underline-offset-2 [&_h2]:mt-3 [&_h2]:text-[17px] [&_h2]:font-bold [&_h2]:text-[#111218] [&_h3]:mt-2.5 [&_h3]:text-[15.5px] [&_h3]:font-semibold [&_h3]:text-[#111218] [&_li]:my-1 [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p+p]:mt-2 [&_strong]:font-semibold [&_strong]:text-[#111218] [&_ul]:mt-2.5 [&_ul]:grid [&_ul]:grid-cols-1 [&_ul]:list-disc [&_ul]:gap-x-8 [&_ul]:pl-5 sm:[&_ul]:grid-cols-2";
+                      const tableClass =
+                        "mt-5 overflow-x-auto rounded-[12px] border border-black/[0.08] bg-white [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-[13.5px] [&_tbody_tr]:border-t [&_tbody_tr]:border-black/[0.06] [&_tbody_tr:hover]:bg-[#faf8f4] [&_td]:px-4 [&_td]:py-3 [&_td]:align-top [&_td]:text-[#3a3c42] [&_th]:bg-[#f7f4ee] [&_th]:px-4 [&_th]:py-3 [&_th]:font-semibold [&_th]:text-[#111218] [&_thead_tr]:border-b [&_thead_tr]:border-black/[0.08]";
+
+                      if (orderedBlocks.length > 0) {
+                        return orderedBlocks.map((block, bIdx) =>
+                          block.type === "table" ? (
+                            <div
+                              key={`blk-tbl-${idx}-${bIdx}`}
+                              className={tableClass}
+                              dangerouslySetInnerHTML={{
+                                __html: block.content,
+                              }}
+                            />
+                          ) : /<[a-z][\s\S]*>/i.test(block.content) ? (
+                            <div
+                              key={`blk-desc-${idx}-${bIdx}`}
+                              className={descClass}
+                              dangerouslySetInnerHTML={{
+                                __html: block.content,
+                              }}
+                            />
+                          ) : (
+                            <p
+                              key={`blk-desc-${idx}-${bIdx}`}
+                              className="mt-3 text-[14px] leading-[23px] text-[#555555] md:text-[14.5px]"
+                            >
+                              {block.content}
+                            </p>
+                          )
+                        );
+                      }
+
+                      return (
+                        <>
+                          {card.description &&
+                            (/<[a-z][\s\S]*>/i.test(card.description) ? (
+                              <div
+                                className={descClass}
+                                dangerouslySetInnerHTML={{
+                                  __html: card.description,
+                                }}
+                              />
+                            ) : (
+                              <p className="mt-2 text-[14px] leading-[23px] text-[#555555] md:text-[14.5px]">
+                                {card.description}
+                              </p>
+                            ))}
+
+                          {card.tableHtml?.trim() && (
+                            <div
+                              className={tableClass}
+                              dangerouslySetInnerHTML={{
+                                __html: card.tableHtml,
+                              }}
+                            />
+                          )}
+                        </>
+                      );
+                    })()}
 
                     {cardTags.length > 0 && (
                       <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">

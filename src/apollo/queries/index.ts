@@ -145,6 +145,7 @@ export interface PublicTestimonial {
   testimonialName?: string | null;
   testimonialDescription?: string | null;
   testimoniaDesignation?: string | null;
+  company?: string | null;
   testimonialImage?: string | null;
   youtubeUrl?: string | null;
   status?: boolean | null;
@@ -168,6 +169,7 @@ export const PUBLIC_TESTIMONIALS = gql`
       testimonialName
       testimonialDescription
       testimoniaDesignation
+      company
       testimonialImage
       youtubeUrl
       status
@@ -1136,10 +1138,17 @@ export interface ProductHeroSection {
   note?: string | null;
 }
 
+export interface ProductCardContentBlock {
+  type?: "description" | "table" | string | null;
+  content?: string | null;
+  order?: number | null;
+}
+
 export interface ProductCardItem {
   title?: string | null;
   description?: string | null;
   tableHtml?: string | null;
+  contentBlocks?: (ProductCardContentBlock | null)[] | null;
   tags?: (string | null)[] | null;
   link?: string | null;
   bgColor?: string | null;
@@ -1346,6 +1355,11 @@ const PRODUCT_FIELDS = `
       title
       description
       tableHtml
+      contentBlocks {
+        type
+        content
+        order
+      }
       tags
       link
       bgColor

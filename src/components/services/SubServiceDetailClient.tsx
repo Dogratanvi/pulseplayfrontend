@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   useAllActiveTeamMember,
   useAllClientsWeb,
@@ -39,6 +40,38 @@ const CAPABILITY_CARD_PALETTES = [
   "from-[#fff8f1] via-[#fcf1e6] to-[#f8e9db]",
   "from-[#f9f5fd] via-[#f3ecfa] to-[#ece3f7]",
 ];
+
+const PULSEPLAY_PASTELS = [
+  "#efeafd",
+  "#e8f5ee",
+  "#edf3fb",
+  "#fdeff3",
+  "#f5f2eb",
+];
+
+function renderAccentHeadingLines(raw?: string | null) {
+  const trimmed = raw?.trim() || "";
+  if (!trimmed) return null;
+  const words = trimmed.split(/\s+/);
+  if (words.length >= 2) {
+    const lastWord = words.pop();
+    return (
+      <>
+        <span className="block text-[32px] font-bold leading-[1.15] text-[#111111] md:text-[42px] xl:text-[48px]">
+          {words.join(" ")}
+        </span>
+        <span className="font-serif-italic mt-1 block text-[34px] font-normal leading-[1.15] text-[#111111] md:text-[44px] xl:text-[48px]">
+          {lastWord}
+        </span>
+      </>
+    );
+  }
+  return (
+    <span className="block text-[32px] font-bold leading-[1.15] text-[#111111] md:text-[42px] xl:text-[48px]">
+      {trimmed}
+    </span>
+  );
+}
 
 function CapabilityMiniPreview({
   label,
@@ -139,6 +172,7 @@ export function SubServiceDetailClient({
   initialService = null,
   initialAllServices = [],
 }: SubServiceDetailClientProps) {
+  const prefersReducedMotion = useReducedMotion();
   const { data: serviceData, loading } = useServiceBySlug(subSlug);
   const { data: allServicesData } = useAllServices();
   const { data: allTeamData } = useAllActiveTeamMember();
@@ -543,7 +577,7 @@ export function SubServiceDetailClient({
       {/* 3. Overview Section */}
       {showOverview && (
         <section className="relative z-10 mx-auto max-w-[1440px] px-6 pb-16 pt-4 md:px-10 md:pb-20">
-          <div className="mx-auto max-w-[1040px]">
+          <div className="mx-auto max-w-[1320px]">
             {overviewSection?.heading?.trim() && (
               <h2 className="text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111] md:text-[36px] xl:text-[40px]">
                 {overviewSection.heading.trim()}
@@ -560,57 +594,119 @@ export function SubServiceDetailClient({
         </section>
       )}
 
-      {/* 3. Offerings Section (3-col service cards on warm beige band) */}
+      {/* 3. Offerings Section (Creative balanced Bento grid on warm beige band) */}
       {showOfferings && (
-        <section className="relative z-10 w-full bg-[#FAF4EE] py-16 md:py-20">
+        <section className="relative z-10 w-full overflow-x-clip bg-[#FAF4EE] py-16 md:py-24">
           <div className="mx-auto max-w-[1440px] px-6 md:px-10">
-            <div className="mx-auto max-w-[1040px]">
-              {offeringsSection?.heading?.trim() && (
-                <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111] md:text-[34px]">
-                  {offeringsSection.heading.trim()}
-                </h2>
-              )}
-              {offeringsSection?.description?.trim() && (
-                <p className="mt-3 max-w-[740px] text-[15px] leading-[25px] text-[#5c5f66]">
-                  {stripHtml(offeringsSection.description)}
-                </p>
+            <div className="mx-auto max-w-[1320px]">
+              {(offeringsSection?.heading?.trim() ||
+                offeringsSection?.description?.trim()) && (
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="mx-auto mb-12 flex max-w-[820px] flex-col items-center gap-[14px] text-center md:mb-14"
+                >
+                  {offeringsSection?.heading?.trim() && (
+                    <h2 className="text-[#111111]">
+                      {renderAccentHeadingLines(offeringsSection.heading)}
+                    </h2>
+                  )}
+                  {offeringsSection?.description?.trim() && (
+                    <p className="max-w-[680px] text-[16px] font-normal leading-[26px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
+                      {stripHtml(offeringsSection.description)}
+                    </p>
+                  )}
+                </motion.div>
               )}
 
               {offeringsItems.length > 0 && (
-                <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                <div
+                  className={`grid grid-cols-1 gap-5 md:grid-cols-2 ${
+                    offeringsItems.length === 5
+                      ? "lg:grid-cols-6"
+                      : offeringsItems.length === 4 ||
+                          offeringsItems.length === 2
+                        ? "lg:grid-cols-2"
+                        : "lg:grid-cols-3"
+                  }`}
+                >
                   {offeringsItems.map((item, idx) => {
                     const iconUrl = item.icon?.trim()
                       ? buildCdnUrl(item.icon.trim())
                       : "";
+                    const pastel =
+                      PULSEPLAY_PASTELS[idx % PULSEPLAY_PASTELS.length];
+                    const isFiveBento = offeringsItems.length === 5;
+                    const bentoSpan = isFiveBento
+                      ? idx < 2
+                        ? "lg:col-span-3"
+                        : "lg:col-span-2"
+                      : "";
+
                     return (
-                      <div
+                      <motion.article
                         key={`${item.title}-${idx}`}
-                        className="flex flex-col rounded-[16px] border border-black/[0.04] bg-white p-6 shadow-[0_6px_24px_-14px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_-12px_rgba(0,0,0,0.1)]"
+                        initial={
+                          prefersReducedMotion ? false : { opacity: 0, y: 22 }
+                        }
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{
+                          duration: 0.45,
+                          delay: Math.min(idx * 0.06, 0.3),
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className={`group relative flex flex-col overflow-hidden rounded-[24px] border border-black/[0.06] bg-white p-7 shadow-[0_6px_28px_-18px_rgba(17,18,24,0.12)] transition-all duration-300 hover:-translate-y-1 hover:border-black/[0.12] hover:shadow-[0_22px_48px_-20px_rgba(17,18,24,0.14)] md:p-8 ${bentoSpan}`}
                       >
-                        <div className="mb-4 flex size-10 items-center justify-center rounded-full border border-black/[0.08] bg-[#fafafa]">
-                          {iconUrl ? (
-                            <img
-                              src={iconUrl}
-                              alt=""
-                              className="size-5 object-contain"
+                        {/* Subtle pastel radial bloom on hover */}
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            background: `radial-gradient(ellipse at top right, ${pastel} 0%, rgba(255,255,255,0) 70%)`,
+                          }}
+                          className="pointer-events-none absolute inset-0 opacity-55 transition-opacity duration-300 group-hover:opacity-100"
+                        />
+
+                        <div className="relative z-10 flex h-full flex-col">
+                          <div className="mb-6 flex items-center justify-between gap-4">
+                            {iconUrl ? (
+                              <span
+                                style={{ backgroundColor: pastel }}
+                                className="flex size-12 items-center justify-center rounded-[14px] border border-black/[0.05] transition-transform duration-300 group-hover:scale-105"
+                              >
+                                <img
+                                  src={iconUrl}
+                                  alt=""
+                                  className="size-6 object-contain"
+                                />
+                              </span>
+                            ) : (
+                              <span className="font-serif-italic text-[34px] leading-none text-[#111218]/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-[#111218]">
+                                {String(idx + 1).padStart(2, "0")}
+                              </span>
+                            )}
+
+                            <span
+                              aria-hidden="true"
+                              className="h-px w-10 bg-black/[0.1] transition-all duration-300 group-hover:w-16 group-hover:bg-[#111218]"
                             />
-                          ) : (
-                            <span className="text-[13px] font-bold text-[#111111]">
-                              {String(idx + 1).padStart(2, "0")}
-                            </span>
+                          </div>
+
+                          {item.title?.trim() && (
+                            <h3 className="text-[19px] font-bold leading-[1.3] tracking-[-0.015em] text-[#111218] md:text-[21px]">
+                              {item.title.trim()}
+                            </h3>
+                          )}
+
+                          {item.description?.trim() && (
+                            <p className="mt-3 text-[14.5px] leading-[24px] text-[#5c5f66] md:text-[15px] md:leading-[25px]">
+                              {stripHtml(item.description)}
+                            </p>
                           )}
                         </div>
-                        {item.title?.trim() && (
-                          <h3 className="text-[15.5px] font-bold leading-[1.35] text-[#111111]">
-                            {item.title.trim()}
-                          </h3>
-                        )}
-                        {item.description?.trim() && (
-                          <p className="mt-2 text-[13.5px] leading-[21px] text-[#6f6f6f]">
-                            {stripHtml(item.description)}
-                          </p>
-                        )}
-                      </div>
+                      </motion.article>
                     );
                   })}
                 </div>
@@ -629,57 +725,88 @@ export function SubServiceDetailClient({
         />
       )}
 
-      {/* 5. AI-Enhanced Section (4-col cards on warm beige band) */}
+      {/* 5. AI-Enhanced Section (Creative interactive cards on warm beige band) */}
       {showAiSection && (
-        <section className="relative z-10 w-full bg-[#FAF4EE] py-16 md:py-20">
+        <section className="relative z-10 w-full overflow-x-clip bg-[#FAF4EE] py-16 md:py-24">
           <div className="mx-auto max-w-[1440px] px-6 md:px-10">
-            <div className="mx-auto max-w-[1040px]">
-              {aiSection?.heading?.trim() && (
-                <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.02em] text-[#111111] md:text-[34px]">
-                  {aiSection.heading.trim()}
-                </h2>
-              )}
-              {aiSection?.description?.trim() && (
-                <p className="mt-2.5 max-w-[760px] text-[14.5px] leading-[24px] text-[#5c5f66]">
-                  {stripHtml(aiSection.description)}
-                </p>
+            <div className="mx-auto max-w-[1320px]">
+              {(aiSection?.heading?.trim() ||
+                aiSection?.description?.trim()) && (
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="mx-auto mb-12 flex max-w-[820px] flex-col items-center gap-[14px] text-center md:mb-14"
+                >
+                  {aiSection?.heading?.trim() && (
+                    <h2 className="text-[#111111]">
+                      {renderAccentHeadingLines(aiSection.heading)}
+                    </h2>
+                  )}
+                  {aiSection?.description?.trim() && (
+                    <p className="max-w-[680px] text-[16px] font-normal leading-[26px] text-[#6f6f6f] md:text-[18px] md:leading-[30px]">
+                      {stripHtml(aiSection.description)}
+                    </p>
+                  )}
+                </motion.div>
               )}
 
               {aiItems.length > 0 && (
-                <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 md:gap-5">
                   {aiItems.map((item, idx) => {
                     const iconUrl = item.icon?.trim()
                       ? buildCdnUrl(item.icon.trim())
                       : "";
+                    const pastel =
+                      PULSEPLAY_PASTELS[idx % PULSEPLAY_PASTELS.length];
+
                     return (
-                      <div
+                      <motion.article
                         key={`${item.title}-${idx}`}
-                        className="flex flex-col rounded-[16px] border border-black/[0.04] bg-white p-5 shadow-[0_6px_20px_-14px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-12px_rgba(0,0,0,0.1)]"
+                        initial={
+                          prefersReducedMotion ? false : { opacity: 0, y: 20 }
+                        }
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{
+                          duration: 0.42,
+                          delay: Math.min(idx * 0.05, 0.3),
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="group relative flex min-h-[140px] flex-col justify-between overflow-hidden rounded-[22px] border border-black/[0.06] bg-white p-6 shadow-[0_6px_22px_-16px_rgba(17,18,24,0.1)] transition-all duration-300 hover:-translate-y-1 hover:border-[#111218] hover:bg-[#111218] hover:shadow-[0_22px_44px_-18px_rgba(17,18,24,0.28)]"
                       >
-                        <div className="mb-3.5 flex size-9 items-center justify-center rounded-full border border-black/[0.08] bg-[#fafafa]">
-                          {iconUrl ? (
+                        {iconUrl ? (
+                          <span
+                            style={{ backgroundColor: pastel }}
+                            className="flex size-10 shrink-0 items-center justify-center rounded-[12px] border border-black/[0.05] text-[#111218] transition-all duration-300 group-hover:scale-105 group-hover:border-white/15 group-hover:!bg-white/15 group-hover:text-white"
+                          >
                             <img
                               src={iconUrl}
                               alt=""
-                              className="size-4 object-contain"
+                              className="size-4 object-contain transition group-hover:brightness-0 group-hover:invert"
                             />
-                          ) : (
-                            <span className="text-[12px] font-bold text-[#111111]">
-                              ✦
-                            </span>
+                          </span>
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className="h-[2.5px] w-7 rounded-full bg-[#111218]/20 transition-all duration-300 group-hover:w-12 group-hover:bg-white/60"
+                          />
+                        )}
+
+                        <div className="mt-6">
+                          {item.title?.trim() && (
+                            <h3 className="text-[15.5px] font-bold leading-[1.35] text-[#111218] transition-colors duration-300 group-hover:text-white md:text-[16.5px]">
+                              {item.title.trim()}
+                            </h3>
+                          )}
+                          {item.description?.trim() && (
+                            <p className="mt-2 text-[13.5px] leading-[21px] text-[#6f6f6f] transition-colors duration-300 group-hover:text-white/75">
+                              {stripHtml(item.description)}
+                            </p>
                           )}
                         </div>
-                        {item.title?.trim() && (
-                          <h3 className="text-[14.5px] font-bold leading-[1.35] text-[#111111]">
-                            {item.title.trim()}
-                          </h3>
-                        )}
-                        {item.description?.trim() && (
-                          <p className="mt-1.5 text-[13px] leading-[20px] text-[#6f6f6f]">
-                            {stripHtml(item.description)}
-                          </p>
-                        )}
-                      </div>
+                      </motion.article>
                     );
                   })}
                 </div>
@@ -693,7 +820,7 @@ export function SubServiceDetailClient({
       {showTechStack && (
         <section className="relative z-10 w-full bg-white py-16 md:py-20">
           <div className="mx-auto max-w-[1440px] px-6 md:px-10">
-            <div className="mx-auto max-w-[1040px]">
+            <div className="mx-auto max-w-[1320px]">
               <div className="mb-10 text-center">
                 <h2 className="text-[#111111]">
                   {techStackSection?.heading?.trim() && (

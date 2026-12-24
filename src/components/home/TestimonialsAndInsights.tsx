@@ -639,7 +639,12 @@ export function TestimonialsAndInsights() {
     .filter((testimonial) => testimonial.youtubeUrl?.trim())
     .map((testimonial, index) => ({
       name: toPlainText(testimonial.testimonialName) || "Client",
-      role: toPlainText(testimonial.testimoniaDesignation) || "",
+      role: [
+        toPlainText(testimonial.testimoniaDesignation),
+        toPlainText(testimonial.company),
+      ]
+        .filter(Boolean)
+        .join(", "),
       image: resolveTestimonialAsset(testimonial.testimonialImage) || "/images/home/ac965.png",
       videoUrl: resolveTestimonialAsset(testimonial.youtubeUrl),
       bgClass: ["bg-[#efeafd]", "bg-[#fdf4ec]", "bg-[#fdeff3]", "bg-[#eef7f2]"][index % 4],
@@ -648,8 +653,15 @@ export function TestimonialsAndInsights() {
     .filter((testimonial) => testimonial.testimonialDescription?.trim())
     .map((testimonial, index) => {
       const name = toPlainText(testimonial.testimonialName) || "Client";
+      const companyText = toPlainText(testimonial.company);
       const company =
-        toPlainText(testimonial.caseStudies?.label) || name;
+        companyText || toPlainText(testimonial.caseStudies?.label) || name;
+      const role = [
+        toPlainText(testimonial.testimoniaDesignation),
+        companyText,
+      ]
+        .filter(Boolean)
+        .join(", ");
       const image = resolveTestimonialAsset(testimonial.testimonialImage);
       const slugVal =
         testimonial.slug?.trim() || testimonial.id || undefined;
@@ -659,7 +671,7 @@ export function TestimonialsAndInsights() {
         company,
         quote: toPlainText(testimonial.testimonialDescription),
         author: name,
-        role: toPlainText(testimonial.testimoniaDesignation) || "",
+        role,
         avatar: image || "/images/home/ac965.png",
       };
     });
@@ -669,8 +681,28 @@ export function TestimonialsAndInsights() {
   const videoSplit = splitIntoTwoRows
     ? Math.ceil(videoTestimonials.length / 2)
     : videoTestimonials.length;
-  const videoRow1 = videoTestimonials.slice(0, videoSplit);
-  const videoRow2 = splitIntoTwoRows ? videoTestimonials.slice(videoSplit) : [];
+  const rawRow1 = videoTestimonials.slice(0, videoSplit);
+  const rawRow2 = splitIntoTwoRows ? videoTestimonials.slice(videoSplit) : [];
+  const isForceRow1 = (name: string) => {
+    const n = name.toLowerCase();
+    return n.includes("nitin") || n.includes("sreenivas");
+  };
+  const isForceRow2 = (name: string) => {
+    const n = name.toLowerCase();
+    return n.includes("hardik") || n.includes("sweta");
+  };
+  const videoRow1 = splitIntoTwoRows
+    ? [
+        ...rawRow1.filter((v) => !isForceRow2(v.name)),
+        ...rawRow2.filter((v) => isForceRow1(v.name)),
+      ]
+    : rawRow1;
+  const videoRow2 = splitIntoTwoRows
+    ? [
+        ...rawRow2.filter((v) => !isForceRow1(v.name)),
+        ...rawRow1.filter((v) => isForceRow2(v.name)),
+      ]
+    : [];
 
   // Close modals on Escape key
   useEffect(() => {
