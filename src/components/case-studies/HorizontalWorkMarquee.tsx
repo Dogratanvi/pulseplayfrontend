@@ -68,10 +68,8 @@ export function HorizontalWorkMarquee({
       <div
         key={`${item.url}-${idx}-${isClone ? "clone" : "orig"}`}
         aria-hidden={isClone || undefined}
-        className={`group/card relative shrink-0 overflow-hidden rounded-[16px] border border-black/[0.06] shadow-xs ${
-          item.mediaType === "video"
-            ? "h-[300px] w-[210px] bg-[#111111] sm:h-[340px] sm:w-[240px]"
-            : "h-[260px] w-[260px] bg-white sm:h-[280px] sm:w-[280px]"
+        className={`group/card relative h-[360px] w-[360px] shrink-0 overflow-hidden rounded-[16px] border border-black/[0.06] shadow-xs sm:h-[420px] sm:w-[420px] ${
+          item.mediaType === "video" ? "bg-[#111111]" : "bg-white"
         }`}
       >
         {item.mediaType === "video" ? (
@@ -227,7 +225,10 @@ export function HorizontalWorkMarquee({
         <div
           className="flex w-max items-center gap-4 will-change-transform"
           style={{
-            animation: `ppd-marquee-left ${duration}s linear infinite`,
+            animationName: "ppd-marquee-left",
+            animationDuration: `${duration}s`,
+            animationTimingFunction: "linear",
+            animationIterationCount: "infinite",
             animationPlayState:
               hovered || activeVideo ? "paused" : "running",
           }}

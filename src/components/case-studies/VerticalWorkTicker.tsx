@@ -441,8 +441,12 @@ export function VerticalWorkTicker({
                   }}
                   className="flex flex-col gap-5 will-change-transform"
                   style={{
-                    animation: `${isReverse ? "ppd-ticker-y-down" : "ppd-ticker-y-up"
-                      } ${duration}s linear infinite`,
+                    animationName: isReverse
+                      ? "ppd-ticker-y-down"
+                      : "ppd-ticker-y-up",
+                    animationDuration: `${duration}s`,
+                    animationTimingFunction: "linear",
+                    animationIterationCount: "infinite",
                     animationPlayState: isPaused ? "paused" : "running",
                   }}
                 >
